@@ -5,6 +5,7 @@ import { Form } from '../../components/Form';
 import { Confirm, Dialog, Toast } from '../../components/UI';
 import { caregivingApi } from '../../services/api/caregiving';
 import { ServiceError } from '../../services/contracts';
+import { ViuEmailCode } from '../../components/EmailVerification';
 
 /** The account waiting for its care link; the id is only sent to the server, never shown. */
 const pendingSchema = z.object({ id: z.string().uuid(), name: z.string(), email: z.string() });
@@ -34,6 +35,8 @@ export function ApiCreateLinkedUser({
   // Shown over the list once the dialog has closed.
   const [done, setDone] = useState('');
   const [discard, setDiscard] = useState(false);
+  // BR-70: step one sends a code to this address; the account is created with that code.
+  const [viuEmail, setViuEmail] = useState('');
   const save = (next: Pending | null) => {
     setPending(next);
     try {
@@ -93,69 +96,79 @@ export function ApiCreateLinkedUser({
                 {notice}
               </p>
             )}
-            {!pending ? (
-              <Form
-                key="create"
-                submit={t('Bước 1: Tạo tài khoản người khiếm thị')}
-                fields={[
-                  { key: 'fullName', label: t('Họ và tên'), required: true, min: 2, max: 200 },
-                  {
-                    key: 'email',
-                    label: 'Email',
-                    type: 'email',
-                    required: true,
-                    max: 255,
-                    autoComplete: 'off',
-                  },
-                  {
-                    key: 'phoneNumber',
-                    label: t('Số điện thoại'),
-                    hint: t('10 chữ số, bắt đầu bằng 03, 05, 07, 08 hoặc 09.'),
-                  },
-                  {
-                    key: 'password',
-                    label: t('Mật khẩu'),
-                    type: 'password',
-                    required: true,
-                    autoComplete: 'new-password',
-                    hint: t('Ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.'),
-                  },
-                  {
-                    key: 'confirmation',
-                    label: t('Nhập lại mật khẩu'),
-                    type: 'password',
-                    autoComplete: 'new-password',
-                    required: true,
-                  },
-                ]}
-                onSubmit={async (values) => {
-                  if (values.password !== values.confirmation)
-                    throw new Error(t('Mật khẩu nhập lại không khớp.'));
-                  try {
-                    const person = await caregivingApi.createUser(
-                      {
-                        fullName: String(values.fullName),
-                        email: String(values.email),
-                        phoneNumber: String(values.phoneNumber),
-                        password: String(values.password),
-                      },
-                      caregiverId,
-                    );
-                    save({ id: person.id, name: person.fullName, email: person.email });
-                  } catch (error) {
-                    // The email is unique on the server, so sending the same form again cannot
-                    // create a second account.
-                    if (error instanceof ServiceError && error.status >= 500)
-                      throw new Error(
-                        t(
-                          'Chưa chắc tài khoản đã được tạo. Hãy thử lại với cùng email; nếu báo email đã được đăng ký, hãy nhờ quản trị viên liên kết giúp.',
-                        ),
-                        { cause: error },
+            {!pending && !viuEmail ? (
+              // A fragment like the next branch, so the code step keeps its resend countdown.
+              <>
+                <ViuEmailCode email="" onSent={setViuEmail} />
+              </>
+            ) : !pending ? (
+              <>
+                <ViuEmailCode email={viuEmail} onSent={setViuEmail} />
+                <Form
+                  key={'create' + viuEmail}
+                  submit={t('Bước 1: Tạo tài khoản người khiếm thị')}
+                  fields={[
+                    {
+                      key: 'emailVerificationCode',
+                      label: t('Mã xác thực email'),
+                      required: true,
+                      max: 6,
+                      autoComplete: 'one-time-code',
+                      hint: t('6 chữ số trong email vừa gửi tới người khiếm thị.'),
+                    },
+                    { key: 'fullName', label: t('Họ và tên'), required: true, min: 2, max: 200 },
+                    {
+                      key: 'phoneNumber',
+                      label: t('Số điện thoại'),
+                      hint: t('10 chữ số, bắt đầu bằng 03, 05, 07, 08 hoặc 09.'),
+                    },
+                    {
+                      key: 'password',
+                      label: t('Mật khẩu'),
+                      type: 'password',
+                      required: true,
+                      autoComplete: 'new-password',
+                      hint: t('Ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.'),
+                    },
+                    {
+                      key: 'confirmation',
+                      label: t('Nhập lại mật khẩu'),
+                      type: 'password',
+                      autoComplete: 'new-password',
+                      required: true,
+                    },
+                  ]}
+                  onSubmit={async (values) => {
+                    if (values.password !== values.confirmation)
+                      throw new Error(t('Mật khẩu nhập lại không khớp.'));
+                    try {
+                      const person = await caregivingApi.createUser(
+                        {
+                          fullName: String(values.fullName),
+                          email: viuEmail,
+                          phoneNumber: String(values.phoneNumber),
+                          password: String(values.password),
+                          emailVerificationCode: String(values.emailVerificationCode),
+                        },
+                        caregiverId,
                       );
-                    throw error;
-                  }
-                }}
-              />
+                      save({ id: person.id, name: person.fullName, email: person.email });
+                      setViuEmail('');
+                    } catch (error) {
+                      // The email is unique on the server, so sending the same form again cannot
+                      // create a second account.
+                      if (error instanceof ServiceError && error.status >= 500)
+                        throw new Error(
+                          t(
+                            'Chưa chắc tài khoản đã được tạo. Hãy thử lại với cùng email; nếu báo email đã được đăng ký, hãy nhờ quản trị viên liên kết giúp.',
+                          ),
+                          { cause: error },
+                        );
+                      throw error;
+                    }
+                  }}
+                />
+              </>
             ) : (
               <>
                 <p>

@@ -1572,8 +1572,6 @@ export const en = {
     'The new password must be 8–100 characters with uppercase, lowercase, a number, a special character and differ from the old one.',
   'Mật khẩu hiện tại không đúng.': 'The current password is incorrect.',
   'Không thể hoàn tất đăng ký.': 'Could not complete sign-up.',
-  ' Nếu tài khoản đã được tạo, hãy thử đăng nhập; không gửi lại đăng ký liên tục.':
-    ' If the account was created, try signing in; do not resubmit sign-up repeatedly.',
   'Đã khởi tạo': 'Initiated',
   'Đang đổ chuông': 'Ringing',
   'Đã chấp nhận': 'Accepted',
@@ -3370,11 +3368,87 @@ export const en = {
     'This person has no caregiver yet, so this link will be the primary one.',
   'Nếu người này chưa có người chăm sóc nào, liên kết sẽ là chăm sóc chính và có đủ quyền.':
     'If this person has no caregiver yet, the link will be the primary one with every permission.',
-  'Chọn người khiếm thị ở trên để xem và thêm liên hệ cho đúng người.': 'Choose a visually impaired person above to view and add contacts for the right person.',
+  'Chọn người khiếm thị ở trên để xem và thêm liên hệ cho đúng người.':
+    'Choose a visually impaired person above to view and add contacts for the right person.',
   'Chọn người khiếm thị': 'Choose a visually impaired person',
-  'Danh bạ khẩn cấp của người khiếm thị trong trung tâm. Lưu liên hệ không thực hiện cuộc gọi.': "Emergency contacts of the centre's visually impaired people. Saving a contact does not place a call.",
-  'Trung tâm chưa có người khiếm thị phù hợp.': 'The centre has no matching visually impaired person.',
+  'Danh bạ khẩn cấp của người khiếm thị trong trung tâm. Lưu liên hệ không thực hiện cuộc gọi.':
+    "Emergency contacts of the centre's visually impaired people. Saving a contact does not place a call.",
+  'Trung tâm chưa có người khiếm thị phù hợp.':
+    'The centre has no matching visually impaired person.',
   'Tìm người khiếm thị': 'Find a visually impaired person',
+  ' Nếu tài khoản đã được tạo, hãy kiểm tra email xác thực; không gửi lại đăng ký liên tục.':
+    ' If the account was created, check the verification email; do not keep registering again.',
+  ' Tài khoản đã được tạo, hãy thử đăng nhập; không gửi lại đăng ký.':
+    ' The account was created; try signing in instead of registering again.',
+  '6 chữ số trong email vừa gửi tới người khiếm thị.':
+    'The 6 digits in the email just sent to the visually impaired person.',
+  'Chưa nhận được email xác thực, hoặc liên kết đã hết hạn?':
+    'No verification email, or the link has expired?',
+  'Chọn vai trò': 'Choose a role',
+  'Email của người khiếm thị': 'Email of the visually impaired person',
+  'Gửi lại email xác thực': 'Resend verification email',
+  'Gửi lại email': 'Resend email',
+  'Gửi lại lời mời': 'Resend invitation',
+  'Gửi lại mã sau {seconds} giây': 'Resend code in {seconds} s',
+  'Gửi lại mã': 'Resend code',
+  'Gửi mã xác thực': 'Send verification code',
+  'Không cần đặt mật khẩu. Người dùng sẽ nhận email mời và tự đặt mật khẩu (liên kết có hiệu lực 72 giờ). Trước đó tài khoản ở trạng thái Chờ kích hoạt.':
+    'No password needed. The user gets an invitation email and sets their own password (the link is valid for 72 hours). Until then the account is Pending activation.',
+  'Không gửi được email.': 'The email could not be sent.',
+  'Không gửi được lời mời.': 'The invitation could not be sent.',
+  'Không gửi được mã.': 'The code could not be sent.',
+  'Không thấy email? Kiểm tra thư rác, hoặc gửi lại sau một phút.':
+    'No email? Check the spam folder, or resend after a minute.',
+  'Kiểm tra email': 'Check your email',
+  'Liên kết trong email không đầy đủ. Hãy mở lại liên kết hoặc yêu cầu gửi lại email.':
+    'The link in the email is incomplete. Open it again or ask for a new email.',
+  'Mã xác thực 6 chữ số sẽ được gửi tới địa chỉ này. Hãy dùng hộp thư mà người khiếm thị hoặc gia đình mở được.':
+    'A 6-digit verification code is sent to this address. Use a mailbox the visually impaired person or their family can open.',
+  'Mã xác thực email': 'Email verification code',
+  'Mật khẩu không đúng.': 'Wrong password.',
+  'Mật khẩu đã đặt khi đăng ký': 'Password set at registration',
+  'Nhập email bạn đã đăng ký để nhận lại liên kết xác thực hoặc lời mời kích hoạt.':
+    'Enter the email you registered to get a new verification link or activation invitation.',
+  'Nhập mã gồm 6 chữ số đã gửi tới email của người khiếm thị.':
+    "Enter the 6-digit code sent to the visually impaired person's email.",
+  'Nhập mật khẩu bạn đã đặt khi đăng ký.': 'Enter the password you set at registration.',
+  'Nếu tài khoản này chưa được xác thực, email mới đã được gửi tới {email}. Kiểm tra cả thư rác; liên kết cũ không còn dùng được và mỗi phút chỉ gửi được một email.':
+    'If this account is not verified yet, a new email was sent to {email}. Check the spam folder too; the old link no longer works and only one email can be sent per minute.',
+  'Tài khoản chưa kích hoạt: người dùng cần mở email mời và tự đặt mật khẩu. Nếu email đã hết hạn hoặc bị thất lạc, hãy gửi lại lời mời.':
+    'Not activated: the user needs to open the invitation email and set a password. If the email expired or got lost, resend the invitation.',
+  'Tài khoản chưa xác thực email. Người dùng cần mở liên kết trong email xác thực, hoặc dùng "Quên mật khẩu" ở trang đăng nhập.':
+    'The email is not verified. The user needs to open the link in the verification email, or use "Forgot password" on the sign-in page.',
+  'Tài khoản chưa được kích hoạt nên không đặt mật khẩu thay được. Hãy dùng "Gửi lại lời mời" để người dùng tự đặt mật khẩu từ email.':
+    'The account is not activated, so its password cannot be set for the user. Use "Resend invitation" so they set it from the email.',
+  'Tài khoản tự đăng ký này chưa xác thực email nên không đặt mật khẩu thay được. Người dùng cần mở email xác thực, hoặc dùng "Quên mật khẩu" ở trang đăng nhập.':
+    'This self-registered account has not verified its email, so its password cannot be set for the user. They need to open the verification email, or use "Forgot password" on the sign-in page.',
+  'Tài khoản {email} đã được tạo cho bạn. Đặt mật khẩu để kích hoạt và đăng nhập.':
+    'The account {email} was created for you. Set a password to activate it and sign in.',
+  'Xác thực email': 'Verify email',
+  'Xác thực địa chỉ {email}. Nhập mật khẩu bạn đã đặt khi đăng ký để chắc chắn đúng là bạn.':
+    'Verify {email}. Enter the password you set at registration so we know it is you.',
+  '{label} sau {seconds} giây': '{label} in {seconds} s',
+  'Đã gửi liên kết xác thực tới {email}. Mở email và bấm liên kết trong 24 giờ, rồi nhập mật khẩu bạn vừa đặt để hoàn tất. Thời gian dùng thử 7 ngày bắt đầu khi email được xác thực.':
+    'A verification link was sent to {email}. Open the email and click the link within 24 hours, then enter the password you just set. The 7-day trial starts when the email is verified.',
+  'Đã gửi lời mời mới tới {email}. Liên kết trong email cũ không còn dùng được.':
+    'A new invitation was sent to {email}. The link in the old email no longer works.',
+  'Đã gửi mã 6 chữ số tới {email}. Mã có hiệu lực 10 phút và chỉ được nhập sai tối đa 5 lần.':
+    'A 6-digit code was sent to {email}. It is valid for 10 minutes and allows at most 5 wrong tries.',
+  'Đã kích hoạt tài khoản. Hãy đăng nhập bằng mật khẩu vừa đặt.':
+    'Account activated. Sign in with the password you just set.',
+  'Đã tạo tài khoản cho {name}. Lời mời đặt mật khẩu đã được gửi tới {email}; tài khoản ở trạng thái Chờ kích hoạt cho tới khi người dùng đặt mật khẩu.':
+    'Account created for {name}. An invitation to set the password was sent to {email}; the account stays Pending activation until they set it.',
+  'Đã xác thực email. Thời gian dùng thử 7 ngày bắt đầu từ bây giờ. Hãy đăng nhập.':
+    'Email verified. Your 7-day trial starts now. Please sign in.',
+  'Đổi email': 'Change email',
+  'Tài khoản này không chờ lời mời: đã được kích hoạt, hoặc là tài khoản tự đăng ký (người dùng cần mở email xác thực hoặc dùng Quên mật khẩu).':
+    'This account is not waiting for an invitation: it is already activated, or it registered itself (the user opens the verification email or uses Forgot password).',
+  'Tài khoản đang bị vô hiệu hóa. Hãy kích hoạt lại tài khoản trước khi gửi lời mời.':
+    'The account is deactivated. Reactivate it before sending the invitation.',
+  'Email chưa được xác thực. Hãy mở liên kết trong email để xác thực trước khi đăng nhập.':
+    'Your email is not verified yet. Open the link in the email to verify it before signing in.',
+  'Tài khoản chưa được kích hoạt. Hãy mở email mời để đặt mật khẩu.':
+    'The account is not activated yet. Open the invitation email to set your password.',
   'Phía trước có bậc thềm,': 'Step ahead,',
   'cách khoảng 2 mét.': 'about 2 meters away.',
   'Người chăm sóc làm gì trên Web.': 'What caregivers do on the web.',

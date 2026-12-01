@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
-import { createAccountsApi } from './accounts';
+import { awaitingActivation, createAccountsApi } from './accounts';
+import { ServiceError } from '../contracts';
 const id = '01900000-0000-7000-8000-000000000001';
 const orgId = '01900000-0000-7000-8000-000000000002';
 const targetId = '01900000-0000-7000-8000-000000000003';
@@ -171,8 +172,53 @@ it('points create errors at the wrong fields instead of one generic sentence', a
   await expect(api.create(admin, { ...base, organizationId: '' })).rejects.toMatchObject({
     fields: { organizationId: expect.stringContaining('tổ chức') },
   });
-  await expect(api.create(admin, { ...base, password: 'password1' })).rejects.toMatchObject({
+  const viu = { ...base, role: 'VisuallyImpaired' as const, emailVerificationCode: '123456' };
+  await expect(api.create(admin, { ...viu, password: 'password1' })).rejects.toMatchObject({
     fields: { password: expect.stringContaining('chữ hoa') },
   });
+  await expect(api.create(admin, { ...viu, emailVerificationCode: '12' })).rejects.toMatchObject({
+    fields: { emailVerificationCode: expect.stringContaining('6 chữ số') },
+  });
   expect(write).not.toHaveBeenCalled();
+});
+it('BR-70: staff and admins are invited without a password; a VIU sends password and emailed code', async () => {
+  const get = vi.fn(async () => ({ id: orgId, isActive: true, deletedAt: null }));
+  const write = vi.fn<NonNullable<Parameters<typeof createAccountsApi>[1]>>(async () => ({
+    ...target,
+    emailVerifiedAt: null,
+  }));
+  const api = createAccountsApi(get, write);
+  const created = await api.create(center, values);
+  const staff = JSON.parse(String(write.mock.calls[0][1].body));
+  expect(staff).not.toHaveProperty('password');
+  expect(staff).not.toHaveProperty('emailVerificationCode');
+  expect(awaitingActivation(created)).toBe(true);
+  write.mockResolvedValue({ ...target, role: 'VisuallyImpaired', emailVerifiedAt: '2026-12-01' });
+  await api.create(center, {
+    ...values,
+    role: 'VisuallyImpaired',
+    emailVerificationCode: ' 654321 ',
+  });
+  expect(JSON.parse(String(write.mock.calls[1][1].body))).toMatchObject({
+    password: values.password,
+    emailVerificationCode: '654321',
+    role: 'VisuallyImpaired',
+  });
+  // Older BEs do not send the field: never show "pending" for them.
+  expect(awaitingActivation({ ...created, emailVerifiedAt: undefined })).toBe(false);
+});
+it('BR-70: resends an invitation and explains why a pending account cannot get a password', async () => {
+  const get = vi.fn(async () => target);
+  const write = vi.fn<NonNullable<Parameters<typeof createAccountsApi>[1]>>(async () => undefined);
+  const api = createAccountsApi(get, write);
+  await api.resendInvitation(center, targetId);
+  expect(write).toHaveBeenLastCalledWith('/api/users/' + targetId + '/resend-invitation', {
+    method: 'POST',
+  });
+  write.mockRejectedValueOnce(new ServiceError('x', 422, {}, 'ACCOUNT_NOT_ACTIVATED'));
+  await expect(api.resetPassword(center, targetId, 'Password@1')).rejects.toThrow(
+    'Gửi lại lời mời',
+  );
+  write.mockRejectedValueOnce(new ServiceError('x', 422, {}, 'EMAIL_NOT_VERIFIED'));
+  await expect(api.resetPassword(center, targetId, 'Password@1')).rejects.toThrow('Quên mật khẩu');
 });

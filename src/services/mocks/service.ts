@@ -492,6 +492,16 @@ export function createMockService(persistence?: DemoPersistence, delay = 180): V
       save();
       return structuredClone(p);
     },
+    // The demo does not send email; accounts are usable as soon as they are created.
+    async resendVerification() {
+      return 'Bản demo không gửi email.';
+    },
+    async verifyEmail() {
+      throw new ServiceError('Xác thực email chỉ hỗ trợ trong chế độ API.', 501);
+    },
+    async setPassword() {
+      throw new ServiceError('Đặt mật khẩu từ lời mời chỉ hỗ trợ trong chế độ API.', 501);
+    },
     async logoutAll() {
       throw new ServiceError('Đăng xuất mọi thiết bị chỉ hỗ trợ trong chế độ API.', 501);
     },
