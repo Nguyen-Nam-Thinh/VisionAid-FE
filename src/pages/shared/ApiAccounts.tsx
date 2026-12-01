@@ -11,7 +11,9 @@ import {
   type Account,
   type AccountFilters,
   type AccountInput,
+  awaitingActivation,
 } from '../../services/api/accounts';
+import { ViuEmailCode } from '../../components/EmailVerification';
 import { Form, type FieldSpec } from '../../components/Form';
 import { useNow } from '../../hooks/useNow';
 import { Badge, Confirm, Dialog, PageHead, State } from '../../components/UI';
@@ -43,6 +45,14 @@ const passwordFields: FieldSpec[] = [
   },
   { key: 'confirmation', label: msg('Nhập lại mật khẩu'), type: 'password', required: true },
 ];
+const viuCodeField: FieldSpec = {
+  key: 'emailVerificationCode',
+  label: msg('Mã xác thực email'),
+  required: true,
+  max: 6,
+  autoComplete: 'one-time-code',
+  hint: msg('6 chữ số trong email vừa gửi tới người khiếm thị.'),
+};
 export function ApiAccounts({ fixedRole }: { fixedRole?: 'Caregiver' | 'VisuallyImpaired' }) {
   const { data: user } = useSession();
   return user && ['Admin', 'CenterAdmin'].includes(user.role) ? (
@@ -128,7 +138,14 @@ function Accounts({
           saved={async (account) => {
             setCreating(false);
             setSelected(account.id);
-            setNotice(t('Đã tạo tài khoản cho {name}.', { name: account.fullName }));
+            setNotice(
+              awaitingActivation(account)
+                ? t(
+                    'Đã tạo tài khoản cho {name}. Lời mời đặt mật khẩu đã được gửi tới {email}; tài khoản ở trạng thái Chờ kích hoạt cho tới khi người dùng đặt mật khẩu.',
+                    { name: account.fullName, email: account.email },
+                  )
+                : t('Đã tạo tài khoản cho {name}.', { name: account.fullName }),
+            );
             await refresh();
           }}
         />
@@ -342,9 +359,18 @@ function Accounts({
 }
 function AccountStatus({ account }: { account: Account }) {
   return (
-    <Badge tone={account.isActive ? 'green' : 'amber'}>
-      {account.deletedAt ? t('Đã xóa') : account.isActive ? t('Hoạt động') : t('Vô hiệu hóa')}
-    </Badge>
+    <>
+      <Badge tone={account.isActive ? 'green' : 'amber'}>
+        {account.deletedAt ? t('Đã xóa') : account.isActive ? t('Hoạt động') : t('Vô hiệu hóa')}
+      </Badge>
+      {/* BR-70: the owner has not opened the invitation or verification email yet. */}
+      {awaitingActivation(account) && (
+        <>
+          {' '}
+          <Badge tone="amber">{t('Chờ kích hoạt')}</Badge>
+        </>
+      )}
+    </>
   );
 }
 function AccountEditor({
@@ -363,30 +389,20 @@ function AccountEditor({
   const [busy, setBusy] = useState(false);
   const cache = useQueryClient();
   const orgName = useOwnOrgName(actor);
+  // The role decides the form (BR-70): a visually impaired user gets a password from the creator
+  // and an emailed code; everyone else sets their own password from an invitation email.
+  const [role, setRole] = useState<string>(fixedRole ?? '');
+  const viu = role === 'VisuallyImpaired';
+  const [viuEmail, setViuEmail] = useState('');
   const fields: FieldSpec[] = account
     ? profileFields
     : [
+        ...(viu
+          ? [viuCodeField]
+          : [{ key: 'email', label: 'Email', type: 'email' as const, required: true, max: 255 }]),
         ...profileFields,
-        { key: 'email', label: 'Email', type: 'email', required: true, max: 255 },
         // A new account gets its first password, not a "new" one.
-        { ...passwordFields[0], label: msg('Mật khẩu') },
-        passwordFields[1],
-        ...(fixedRole
-          ? []
-          : [
-              {
-                key: 'role',
-                label: t('Vai trò tài khoản'),
-                type: 'select' as const,
-                required: true,
-                options: Object.entries(roles)
-                  .filter(
-                    ([role]) =>
-                      actor.role === 'Admin' || ['Caregiver', 'VisuallyImpaired'].includes(role),
-                  )
-                  .map(([value, label]) => ({ value, label })),
-              },
-            ]),
+        ...(viu ? [{ ...passwordFields[0], label: msg('Mật khẩu') }, passwordFields[1]] : []),
         ...(actor.role === 'Admin'
           ? [
               {
@@ -433,73 +449,111 @@ function AccountEditor({
           </p>
         </div>
       )}
-      <Form
-        fields={fields}
-        initial={
-          account
-            ? {
-                fullName: account.fullName,
-                phoneNumber: account.phoneNumber || '',
-              }
-            : {}
-        }
-        submit={account ? t('Lưu hồ sơ') : t('Tạo tài khoản')}
-        onSubmit={async (values) => {
-          if (!account && values.password !== values.confirmation)
-            throw new Error(t('Mật khẩu nhập lại không khớp.'));
-          setBusy(true);
-          try {
-            const profile = {
-              fullName: String(values.fullName),
-              phoneNumber: String(values.phoneNumber),
-              // The picture is uploaded by its owner on the profile page; keep what is there.
-              avatarUrl: account?.avatarUrl ?? '',
-            };
-            const result = account
-              ? await accountsApi.update(actor, account.id, profile)
-              : await accountsApi.create(actor, {
-                  ...profile,
-                  email: String(values.email),
-                  password: String(values.password),
-                  role: (fixedRole || values.role) as AccountInput['role'],
-                  organizationId: String(values.organizationId || ''),
-                });
-            await saved(result);
-          } catch (error) {
-            if (
-              !account &&
-              actor.role === 'CenterAdmin' &&
-              (fixedRole || values.role) === 'VisuallyImpaired' &&
-              [402, 422].includes((error as { status?: number }).status || 0) &&
-              // A message that already names the license pool problem needs no extra hint.
-              !(error as { code?: string }).code?.startsWith('LICENSE_POOL')
-            )
-              throw new Error(
-                t(
-                  '{p0} Kiểm tra dữ liệu và kho suất sử dụng; nếu hết suất, mua thêm gói Business rồi thử lại.',
-                  { p0: error instanceof Error ? error.message : t('Không thể tạo tài khoản.') },
-                ),
-                { cause: error },
-              );
-            if ((error as { status?: number }).status! >= 500)
-              throw new Error(
-                t(
-                  'Chưa xác nhận được kết quả lưu. Đóng hộp thoại và tải lại hoặc tìm theo email trước khi gửi lại để tránh tạo trùng tài khoản.',
-                ),
-                { cause: error },
-              );
-            throw error;
-          } finally {
-            if (!account && actor.role === 'CenterAdmin')
-              await cache.invalidateQueries({
-                predicate: (q) =>
-                  ['license-pool', 'license-assignments'].includes(String(q.queryKey[0])) &&
-                  q.queryKey[1] === actor.id,
-              });
-            setBusy(false);
+      {!account && !fixedRole && (
+        <label className="field">
+          {t('Vai trò tài khoản')}
+          <select
+            value={role}
+            onChange={(e) => {
+              setRole(e.target.value);
+              setViuEmail('');
+            }}
+          >
+            <option value="">{t('Chọn vai trò')}</option>
+            {Object.entries(roles)
+              .filter(
+                ([value]) =>
+                  actor.role === 'Admin' || ['Caregiver', 'VisuallyImpaired'].includes(value),
+              )
+              .map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+          </select>
+        </label>
+      )}
+      {!account && role && !viu && (
+        <p className="notice">
+          {t(
+            'Không cần đặt mật khẩu. Người dùng sẽ nhận email mời và tự đặt mật khẩu (liên kết có hiệu lực 72 giờ). Trước đó tài khoản ở trạng thái Chờ kích hoạt.',
+          )}
+        </p>
+      )}
+      {!account && viu && <ViuEmailCode email={viuEmail} onSent={setViuEmail} />}
+      {(account || (role && (!viu || viuEmail))) && (
+        <Form
+          key={role + viuEmail}
+          fields={fields}
+          initial={
+            account
+              ? {
+                  fullName: account.fullName,
+                  phoneNumber: account.phoneNumber || '',
+                }
+              : {}
           }
-        }}
-      />
+          submit={account ? t('Lưu hồ sơ') : t('Tạo tài khoản')}
+          onSubmit={async (values) => {
+            if (!account && viu && values.password !== values.confirmation)
+              throw new Error(t('Mật khẩu nhập lại không khớp.'));
+            setBusy(true);
+            try {
+              const profile = {
+                fullName: String(values.fullName),
+                phoneNumber: String(values.phoneNumber),
+                // The picture is uploaded by its owner on the profile page; keep what is there.
+                avatarUrl: account?.avatarUrl ?? '',
+              };
+              const result = account
+                ? await accountsApi.update(actor, account.id, profile)
+                : await accountsApi.create(actor, {
+                    ...profile,
+                    email: viu ? viuEmail : String(values.email),
+                    ...(viu && {
+                      password: String(values.password),
+                      emailVerificationCode: String(values.emailVerificationCode),
+                    }),
+                    role: role as AccountInput['role'],
+                    organizationId: String(values.organizationId || ''),
+                  });
+              await saved(result);
+            } catch (error) {
+              if (
+                !account &&
+                actor.role === 'CenterAdmin' &&
+                viu &&
+                [402, 422].includes((error as { status?: number }).status || 0) &&
+                // A message that already names the license pool problem needs no extra hint.
+                !(error as { code?: string }).code?.startsWith('LICENSE_POOL')
+              )
+                throw new Error(
+                  t(
+                    '{p0} Kiểm tra dữ liệu và kho suất sử dụng; nếu hết suất, mua thêm gói Business rồi thử lại.',
+                    { p0: error instanceof Error ? error.message : t('Không thể tạo tài khoản.') },
+                  ),
+                  { cause: error },
+                );
+              if ((error as { status?: number }).status! >= 500)
+                throw new Error(
+                  t(
+                    'Chưa xác nhận được kết quả lưu. Đóng hộp thoại và tải lại hoặc tìm theo email trước khi gửi lại để tránh tạo trùng tài khoản.',
+                  ),
+                  { cause: error },
+                );
+              throw error;
+            } finally {
+              if (!account && actor.role === 'CenterAdmin')
+                await cache.invalidateQueries({
+                  predicate: (q) =>
+                    ['license-pool', 'license-assignments'].includes(String(q.queryKey[0])) &&
+                    q.queryKey[1] === actor.id,
+                });
+              setBusy(false);
+            }
+          }}
+        />
+      )}
     </Dialog>
   );
 }
@@ -537,6 +591,21 @@ function AccountDetails({
     ? t('Không thuộc tổ chức')
     : (otherOrg ? org.data?.name : orgName) ||
       (org.isPending && otherOrg ? t('Đang tải…') : t('Một tổ chức'));
+  const resendInvitation = async () => {
+    setBusy(true);
+    try {
+      await accountsApi.resendInvitation(actor, account.id);
+      setNotice(
+        t('Đã gửi lời mời mới tới {email}. Liên kết trong email cũ không còn dùng được.', {
+          email: account.email,
+        }),
+      );
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : t('Không gửi được lời mời.'));
+    } finally {
+      setBusy(false);
+    }
+  };
   const initials = account.fullName
     .split(' ')
     .filter(Boolean)
@@ -596,6 +665,17 @@ function AccountDetails({
         )}
       </dl>
       {notice && <Toast message={notice} onDismiss={() => setNotice('')} />}
+      {awaitingActivation(account) && (
+        <p className="notice">
+          {account.role === 'Caregiver' && !account.organizationId
+            ? t(
+                'Tài khoản chưa xác thực email. Người dùng cần mở liên kết trong email xác thực, hoặc dùng "Quên mật khẩu" ở trang đăng nhập.',
+              )
+            : t(
+                'Tài khoản chưa kích hoạt: người dùng cần mở email mời và tự đặt mật khẩu. Nếu email đã hết hạn hoặc bị thất lạc, hãy gửi lại lời mời.',
+              )}
+        </p>
+      )}
       {account.deletedAt ? (
         <div className="stack">
           <p>
@@ -621,9 +701,15 @@ function AccountDetails({
           <button className="btn" onClick={() => setEdit(true)}>
             {t('Sửa hồ sơ tài khoản')}
           </button>
-          <button className="btn" onClick={() => setReset(true)}>
-            {t('Đặt lại mật khẩu')}
-          </button>
+          {awaitingActivation(account) ? (
+            <button className="btn" disabled={busy} onClick={() => void resendInvitation()}>
+              {t('Gửi lại lời mời')}
+            </button>
+          ) : (
+            <button className="btn" onClick={() => setReset(true)}>
+              {t('Đặt lại mật khẩu')}
+            </button>
+          )}
           {account.id !== actor.id && (
             <button
               className="btn"

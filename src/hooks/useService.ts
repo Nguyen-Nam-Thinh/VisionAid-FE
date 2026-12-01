@@ -82,9 +82,26 @@ export function useAuth() {
       const p = await service.login(email, password);
       await setSession(p);
     },
+    /** Returns false when the account waits for email verification (no session yet). */
     register: async (name: string, email: string, password: string) => {
       const p = await service.register(name, email, password);
-      await setSession(p);
+      if (p) await setSession(p);
+      return !!p;
+    },
+    resendVerification: (email: string) => service.resendVerification(email),
+    verifyEmail: async (email: string, token: string, password: string) => {
+      await service.verifyEmail(email, token, password);
+      await setSession(null);
+      uiStore.set({
+        notice: t(
+          'Đã xác thực email. Thời gian dùng thử 7 ngày bắt đầu từ bây giờ. Hãy đăng nhập.',
+        ),
+      });
+    },
+    setPassword: async (email: string, token: string, password: string) => {
+      await service.setPassword(email, token, password);
+      await setSession(null);
+      uiStore.set({ notice: t('Đã kích hoạt tài khoản. Hãy đăng nhập bằng mật khẩu vừa đặt.') });
     },
     logout: async () => {
       let warning = '';

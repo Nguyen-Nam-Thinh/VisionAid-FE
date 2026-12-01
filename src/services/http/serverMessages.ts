@@ -8,6 +8,13 @@ import { t, msg, labelMap, type MessageId } from '../../i18n';
 
 /** Error codes added after the main table in client.ts, kept here with their wording. */
 export const extraCodeMessages: Record<string, string> = labelMap({
+  // BR-70 email verification; the other codes of that flow already come in Vietnamese.
+  ACCOUNT_ALREADY_ACTIVATED: msg(
+    'Tài khoản này không chờ lời mời: đã được kích hoạt, hoặc là tài khoản tự đăng ký (người dùng cần mở email xác thực hoặc dùng Quên mật khẩu).',
+  ),
+  ACCOUNT_DEACTIVATED: msg(
+    'Tài khoản đang bị vô hiệu hóa. Hãy kích hoạt lại tài khoản trước khi gửi lời mời.',
+  ),
   CANNOT_ACCEPT_OWN_INVITATION: msg('Bạn không thể tự nhận lời mời do chính mình tạo.'),
   INVITATION_INVALID_OR_EXPIRED: msg(
     'Lời mời không đúng, đã được dùng hoặc đã hết hạn. Hãy xin người mời tạo mã mới.',

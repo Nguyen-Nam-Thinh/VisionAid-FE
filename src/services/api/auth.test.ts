@@ -300,7 +300,66 @@ it('updates only editable profile fields and clears session only after password 
   expect(storage.getItem(authSessionKey)).toBeNull();
 });
 
-it('registers a caregiver with the tab device then loads profile and logs out all', async () => {
+it('BR-70: registration waits for email verification instead of signing in', async () => {
+  const storage = memory();
+  const calls: { path: string; body: unknown }[] = [];
+  const auth = createApiAuth('http://example.test', storage, async (url, init) => {
+    const path = new URL(String(url)).pathname;
+    calls.push({ path, body: init?.body ? JSON.parse(String(init.body)) : null });
+    return ok({ userId: user.id, email: user.email, emailVerificationRequired: true });
+  });
+  expect(await auth.register(' API Test ', ' test@example.test ', 'Password@1')).toBeNull();
+  expect(calls).toEqual([
+    {
+      path: '/api/auth/register',
+      body: { fullName: 'API Test', email: user.email, password: 'Password@1' },
+    },
+  ]);
+  expect(storage.getItem(authSessionKey)).toBeNull();
+});
+it('BR-70: verify, set password and resend call the anonymous endpoints with the link data', async () => {
+  const calls: { path: string; body: unknown }[] = [];
+  let reply: Response | null = null;
+  const auth = createApiAuth('http://example.test', memory(), async (url, init) => {
+    calls.push({
+      path: new URL(String(url)).pathname,
+      body: init?.body ? JSON.parse(String(init.body)) : null,
+    });
+    return reply ?? ok(null);
+  });
+  await auth.verifyEmail(' a@example.test ', ' tok ', 'Password@1');
+  await auth.setPassword('a@example.test', 'tok', 'Password@1');
+  expect(await auth.resendVerification('a@example.test')).toContain('a@example.test');
+  expect(calls).toEqual([
+    {
+      path: '/api/auth/verify-email',
+      body: { email: 'a@example.test', token: 'tok', password: 'Password@1' },
+    },
+    {
+      path: '/api/auth/set-password',
+      body: { email: 'a@example.test', token: 'tok', newPassword: 'Password@1' },
+    },
+    { path: '/api/auth/resend-verification', body: { email: 'a@example.test' } },
+  ]);
+  // A weak password or a link without its token never reaches the BE.
+  await expect(auth.setPassword('a@example.test', 'tok', 'weak')).rejects.toMatchObject({
+    status: 400,
+  });
+  await expect(auth.verifyEmail('a@example.test', '', 'Password@1')).rejects.toMatchObject({
+    code: 'EMAIL_TOKEN_INVALID',
+  });
+  expect(calls).toHaveLength(3);
+  // A wrong password marks the field; the link keeps working.
+  reply = Response.json(
+    { status: 422, detail: 'Mật khẩu không đúng.', errorCode: 'VERIFY_PASSWORD_INCORRECT' },
+    { status: 422 },
+  );
+  await expect(auth.verifyEmail('a@example.test', 'tok', 'Wrong@123')).rejects.toMatchObject({
+    code: 'VERIFY_PASSWORD_INCORRECT',
+    fields: { password: expect.any(String) },
+  });
+});
+it('signs in right away when an older BE still answers registration with tokens', async () => {
   const storage = memory();
   const calls: { path: string; body: unknown }[] = [];
   const auth = createApiAuth('http://example.test', storage, async (url, init) => {
@@ -308,17 +367,12 @@ it('registers a caregiver with the tab device then loads profile and logs out al
     calls.push({ path, body: init?.body ? JSON.parse(String(init.body)) : null });
     return path.endsWith('/me') ? ok(user) : path.endsWith('/logout-all') ? ok(null) : ok(pair());
   });
-  expect((await auth.register(' API Test ', ' test@example.test ', 'Password@1')).role).toBe(
+  expect((await auth.register(' API Test ', ' test@example.test ', 'Password@1'))?.role).toBe(
     'Caregiver',
   );
   expect(calls[0]).toMatchObject({
     path: '/api/auth/register',
-    body: {
-      fullName: 'API Test',
-      email: user.email,
-      password: 'Password@1',
-      device: { deviceType: 'Web' },
-    },
+    body: { fullName: 'API Test', email: user.email, password: 'Password@1' },
   });
   expect(calls[1].path).toBe('/api/users/me');
   expect(calls[0].body).not.toHaveProperty('role');

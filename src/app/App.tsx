@@ -691,6 +691,9 @@ export function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/auth/:action" element={<AuthPage />} />
           <Route path="/reset-password" element={<AuthPage action="reset" />} />
+          {/* BR-70: links in the verification and invitation emails. */}
+          <Route path="/verify-email" element={<AuthPage action="verify" />} />
+          <Route path="/set-password" element={<AuthPage action="set-password" />} />
           <Route element={<Guard />}>
             <Route element={<Shell />}>
               <Route

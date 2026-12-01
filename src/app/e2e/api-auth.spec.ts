@@ -2282,24 +2282,35 @@ test('profile save, reload, password rejection and successful change', async ({ 
   expect(await page.evaluate(() => sessionStorage.getItem('visionaid.api.session.v1'))).toBeNull();
 });
 
-test('register caregiver, reject duplicate email, then confirm logout all', async ({ page }) => {
+test('BR-70: register, check email, resend, then sign in and confirm logout all', async ({
+  page,
+}) => {
   await stubApi(page);
   let duplicate = true;
   let registrations = 0;
   let logouts = 0;
+  const resends: unknown[] = [];
   await page.route('**/api/auth/register', (route) => {
     registrations++;
-    expect(route.request().postDataJSON()).toMatchObject({
-      fullName: 'Caregiver Test',
-      email: 'new@example.test',
-      device: { deviceType: 'Web' },
-    });
-    expect(route.request().postDataJSON()).not.toHaveProperty('role');
+    const body = route.request().postDataJSON();
+    expect(body).toMatchObject({ fullName: 'Caregiver Test', email: 'new@example.test' });
+    // Registration no longer opens a session, so no device is sent.
+    expect(body).not.toHaveProperty('device');
+    expect(body).not.toHaveProperty('role');
     return route.fulfill(
       duplicate
         ? { status: 409, json: { detail: 'Email already registered.' } }
-        : { json: { success: true, data: { accessToken: token(), refreshToken: 'new-refresh' } } },
+        : {
+            json: {
+              success: true,
+              data: { userId: id, email: 'new@example.test', emailVerificationRequired: true },
+            },
+          },
     );
+  });
+  await page.route('**/api/auth/resend-verification', (route) => {
+    resends.push(route.request().postDataJSON());
+    return route.fulfill({ json: { success: true, message: 'sent' } });
   });
   await page.route('**/api/auth/logout-all', (route) => {
     logouts++;
@@ -2319,7 +2330,17 @@ test('register caregiver, reject duplicate email, then confirm logout all', asyn
   expect(registrations).toBe(1);
   duplicate = false;
   await page.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
-  await expect(page).toHaveURL(/dashboard$/);
+  // No session yet: the "check your email" screen names the address and offers a new email.
+  await expect(page).toHaveURL(/auth\/check-email$/);
+  await expect(page.getByRole('heading', { name: 'Kiểm tra email' })).toBeVisible();
+  await expect(page.getByText('Đã gửi liên kết xác thực tới new@example.test')).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem('visionaid.api.session.v1'))).toBeNull();
+  await page.getByRole('button', { name: 'Gửi lại email', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'email mới đã được gửi' })).toBeVisible();
+  // One email per minute: the button waits instead of sending again.
+  await expect(page.getByRole('button', { name: /Gửi lại email sau \d+ giây/ })).toBeDisabled();
+  expect(resends).toEqual([{ email: 'new@example.test' }]);
+  await login(page);
   await page.goto('/profile');
   await openTab(page, 'Mật khẩu và đăng nhập');
   await page.getByRole('button', { name: 'Đăng xuất tất cả thiết bị', exact: true }).click();
@@ -2330,6 +2351,110 @@ test('register caregiver, reject duplicate email, then confirm logout all', asyn
   await expect(page).toHaveURL(/auth\/login$/);
   expect(logouts).toBe(1);
   expect(await page.evaluate(() => sessionStorage.getItem('visionaid.api.session.v1'))).toBeNull();
+});
+test('BR-70: an unverified sign-in offers a new verification email', async ({ page }) => {
+  await stubApi(page);
+  const resends: unknown[] = [];
+  await page.route('**/api/auth/login', (route) =>
+    route.fulfill({
+      status: 403,
+      json: {
+        status: 403,
+        detail:
+          'Email chưa được xác thực. Hãy mở liên kết trong email để xác thực trước khi đăng nhập.',
+        errorCode: 'EMAIL_NOT_VERIFIED',
+      },
+    }),
+  );
+  await page.route('**/api/auth/resend-verification', (route) => {
+    resends.push(route.request().postDataJSON());
+    return route.fulfill({ json: { success: true } });
+  });
+  await login(page, false);
+  await expect(page.getByRole('alert').first()).toContainText('Email chưa được xác thực');
+  await page.getByRole('button', { name: 'Gửi lại email xác thực', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'email mới đã được gửi' })).toBeVisible();
+  expect(resends).toEqual([{ email: 'api@example.test' }]);
+  await expect(page).toHaveURL(/auth\/login$/);
+});
+test('BR-70: verification link asks for the registration password; expired links offer a new email', async ({
+  page,
+}) => {
+  await stubApi(page);
+  const bodies: unknown[] = [];
+  let reply: 'wrong' | 'expired' | 'ok' = 'wrong';
+  await page.route('**/api/auth/verify-email', (route) => {
+    bodies.push(route.request().postDataJSON());
+    if (reply === 'ok') return route.fulfill({ json: { success: true } });
+    return route.fulfill({
+      status: 422,
+      json:
+        reply === 'wrong'
+          ? {
+              status: 422,
+              detail:
+                'Mật khẩu không đúng. Nhập mật khẩu bạn đã đặt khi đăng ký. Nếu bạn không đăng ký tài khoản này, hãy dùng "Quên mật khẩu" để đặt mật khẩu của riêng bạn.',
+              errorCode: 'VERIFY_PASSWORD_INCORRECT',
+            }
+          : {
+              status: 422,
+              detail: 'Liên kết không hợp lệ hoặc đã hết hạn. Hãy yêu cầu gửi lại email.',
+              errorCode: 'EMAIL_TOKEN_INVALID',
+            },
+    });
+  });
+  await page.route('**/api/auth/resend-verification', (route) =>
+    route.fulfill({ json: { success: true } }),
+  );
+  // A link without its token cannot be used: no form, only a way to get a new email.
+  await page.goto('/verify-email?email=new%40example.test');
+  await expect(page.getByRole('alert')).toContainText('Liên kết trong email không đầy đủ');
+  await expect(page.getByRole('button', { name: 'Xác thực email' })).toHaveCount(0);
+  await page.goto('/verify-email?token=tok-1&email=new%40example.test');
+  await expect(page.getByRole('heading', { name: 'Xác thực email' })).toBeVisible();
+  await expect(page.getByText('Xác thực địa chỉ new@example.test.')).toBeVisible();
+  await page.getByLabel('Mật khẩu đã đặt khi đăng ký').fill('Wrong@123');
+  await page.getByRole('button', { name: 'Xác thực email', exact: true }).click();
+  await expect(page.locator('p[role="alert"]')).toContainText('Mật khẩu không đúng');
+  await expect(page.getByRole('link', { name: 'Quên mật khẩu?' })).toBeVisible();
+  reply = 'expired';
+  await page.getByLabel('Mật khẩu đã đặt khi đăng ký').fill('Password@1');
+  await page.getByRole('button', { name: 'Xác thực email', exact: true }).click();
+  await expect(page.locator('p[role="alert"]')).toContainText('đã hết hạn');
+  await expect(page.getByRole('button', { name: 'Gửi lại email', exact: true })).toBeVisible();
+  reply = 'ok';
+  await page.getByRole('button', { name: 'Xác thực email', exact: true }).click();
+  await expect(page).toHaveURL(/auth\/login$/);
+  await expect(page.getByRole('status').first()).toContainText('Đã xác thực email');
+  expect(bodies.at(-1)).toEqual({
+    email: 'new@example.test',
+    token: 'tok-1',
+    password: 'Password@1',
+  });
+});
+test('BR-70: an invited account sets its password from the invitation link', async ({ page }) => {
+  await stubApi(page);
+  const bodies: unknown[] = [];
+  await page.route('**/api/auth/set-password', (route) => {
+    bodies.push(route.request().postDataJSON());
+    return route.fulfill({ json: { success: true } });
+  });
+  await page.goto('/set-password?token=tok-2&email=staff%40example.test');
+  await expect(page.getByRole('heading', { name: 'Kích hoạt tài khoản' })).toBeVisible();
+  await expect(page.getByText('Tài khoản staff@example.test đã được tạo cho bạn.')).toBeVisible();
+  await page.getByLabel('Mật khẩu *', { exact: true }).fill('weakpass');
+  await page.getByLabel('Nhập lại mật khẩu').fill('weakpass');
+  await page.getByRole('button', { name: 'Đặt mật khẩu', exact: true }).click();
+  await expect(page.locator('p[role="alert"]')).toContainText('chữ hoa');
+  expect(bodies).toHaveLength(0);
+  await page.getByLabel('Mật khẩu *', { exact: true }).fill('Password@1');
+  await page.getByLabel('Nhập lại mật khẩu').fill('Password@1');
+  await page.getByRole('button', { name: 'Đặt mật khẩu', exact: true }).click();
+  await expect(page).toHaveURL(/auth\/login$/);
+  await expect(page.getByRole('status').first()).toContainText('Đã kích hoạt tài khoản');
+  expect(bodies).toEqual([
+    { email: 'staff@example.test', token: 'tok-2', newPassword: 'Password@1' },
+  ]);
 });
 test('failed logout all reports uncertainty and still clears local session', async ({ page }) => {
   await stubApi(page);
@@ -2607,8 +2732,15 @@ test('4b: partial link failure survives reload; unlink requires confirmation and
   await page.route('**/api/users?*', (route) =>
     route.fulfill({ json: { success: true, data: paged(linked ? [person] : []) } }),
   );
+  const codes: unknown[] = [];
+  let createBody: Record<string, unknown> = {};
+  await page.route('**/api/users/viu-email-code', (route) => {
+    codes.push(route.request().postDataJSON());
+    return route.fulfill({ json: { success: true } });
+  });
   await page.route('**/api/users', (route) => {
     creates++;
+    createBody = route.request().postDataJSON();
     return route.fulfill({ status: 201, json: { success: true, data: person } });
   });
   await page.route('**/api/caregiver-links**', (route) => {
@@ -2638,13 +2770,24 @@ test('4b: partial link failure survives reload; unlink requires confirmation and
   await login(page);
   await page.goto('/caregiver/users');
   await page.getByRole('button', { name: 'Thêm người được chăm sóc', exact: true }).click();
+  // BR-70: a code goes to the person's address first; the account is created with it.
+  await page.getByLabel('Email của người khiếm thị').fill(person.email);
+  await page.getByRole('button', { name: 'Gửi mã xác thực', exact: true }).click();
+  await expect(page.getByText(`Đã gửi mã 6 chữ số tới ${person.email}`)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Gửi lại mã sau \d+ giây/ })).toBeDisabled();
+  expect(codes).toEqual([{ email: person.email }]);
+  await page.getByLabel('Mã xác thực email').fill('123456');
   await page.getByLabel('Họ và tên', { exact: false }).fill(person.fullName);
-  await page.getByLabel('Email *', { exact: true }).fill(person.email);
   await page.getByLabel('Mật khẩu *', { exact: true }).fill('Test123!');
   await page.getByLabel('Nhập lại mật khẩu').fill('Test123!');
   await page.getByRole('button', { name: 'Bước 1: Tạo tài khoản người khiếm thị' }).click();
   await expect(page.getByText(`${person.fullName} (${person.email})`)).toBeVisible();
   await expect(page.getByText(viuId)).toHaveCount(0);
+  expect(createBody).toMatchObject({
+    email: person.email,
+    emailVerificationCode: '123456',
+    role: 'VisuallyImpaired',
+  });
   await page.getByRole('button', { name: 'Bước 2: Tạo liên kết' }).click();
   await expect(page.getByRole('alert')).toBeVisible();
   await page.reload();
@@ -3076,7 +3219,10 @@ test('5b Admin: create/edit/status/reset/delete accounts without changing identi
     lastLoginAt: null,
     createdAt: '2026-09-26',
     updatedAt: '2026-09-26',
+    // BR-70: an invited account stays pending until its owner sets the password.
+    emailVerifiedAt: null as string | null,
   };
+  let invitations = 0;
   let created = false,
     resets = 0,
     deletes = 0;
@@ -3092,6 +3238,10 @@ test('5b Admin: create/edit/status/reset/delete accounts without changing identi
       url = new URL(req.url()),
       method = req.method();
     if (url.pathname === '/api/users/me') return route.fallback();
+    if (url.pathname.endsWith('/resend-invitation')) {
+      invitations++;
+      return route.fulfill({ json: { success: true, data: null } });
+    }
     if (method !== 'GET') writes.push({ method, path: url.pathname, body: req.postDataJSON() });
     if (method === 'POST') {
       created = true;
@@ -3131,14 +3281,30 @@ test('5b Admin: create/edit/status/reset/delete accounts without changing identi
   await page.goto('/admin/accounts');
   await page.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
   const dialog = actionDialog(page);
-  await dialog.getByLabel('Họ và tên').fill(account.fullName);
-  await dialog.getByLabel('Email', { exact: false }).fill(account.email);
-  await dialog.getByLabel('Mật khẩu *', { exact: true }).fill('Password@1');
-  await dialog.getByLabel('Nhập lại mật khẩu').fill('Password@1');
+  // The role comes first; a staff caregiver is invited by email, so there is no password.
   await dialog.getByLabel('Vai trò tài khoản').selectOption('Caregiver');
+  await expect(dialog.getByLabel('Mật khẩu *', { exact: true })).toHaveCount(0);
+  await expect(dialog).toContainText('Người dùng sẽ nhận email mời');
+  await dialog.getByLabel('Email', { exact: false }).fill(account.email);
+  await dialog.getByLabel('Họ và tên').fill(account.fullName);
   await pick(dialog, 'Tổ chức', 'Trung tâm', /Trung tâm thử nghiệm/);
   await dialog.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
   await expect(dialog).toHaveCount(0);
+  const createBody = writes.find((w) => w.method === 'POST')?.body;
+  expect(createBody).toMatchObject({ email: account.email, role: 'Caregiver' });
+  expect(createBody).not.toHaveProperty('password');
+  await expect(
+    page.getByText('Lời mời đặt mật khẩu đã được gửi tới ' + account.email),
+  ).toBeVisible();
+  const details = page.getByRole('dialog', { name: 'Chi tiết tài khoản', exact: true });
+  await expect(details.getByText('Chờ kích hoạt', { exact: true })).toBeVisible();
+  // A pending account gets a new invitation instead of a password typed by the admin.
+  await expect(page.getByRole('button', { name: 'Đặt lại mật khẩu', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Gửi lại lời mời', exact: true }).click();
+  await expect(page.getByText('Đã gửi lời mời mới tới ' + account.email)).toBeVisible();
+  expect(invitations).toBe(1);
+  // The owner sets the password from the email; the next read shows the account activated.
+  account = { ...account, emailVerifiedAt: '2026-12-01T00:00:00Z' };
   await page.getByRole('button', { name: 'Sửa hồ sơ tài khoản', exact: true }).click();
   await expect(dialog.getByLabel('Vai trò tài khoản')).toHaveCount(0);
   await dialog.getByLabel('Họ và tên').fill('Tài khoản đã sửa');
@@ -5711,7 +5877,9 @@ test('U4: create VIU quota error keeps account form and provides license managem
   );
   let posts = 0;
   await page.route('**/api/users**', (route) => {
-    if (new URL(route.request().url()).pathname === '/api/users/me') return route.fallback();
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/users/me') return route.fallback();
+    if (path === '/api/users/viu-email-code') return route.fulfill({ json: { success: true } });
     if (route.request().method() === 'POST') {
       posts++;
       expect(route.request().postDataJSON().role).toBe('VisuallyImpaired');
@@ -5723,12 +5891,14 @@ test('U4: create VIU quota error keeps account form and provides license managem
   await page.goto('/center-admin/users');
   await page.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
   const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Email của người khiếm thị').fill('quota@example.test');
+  await dialog.getByRole('button', { name: 'Gửi mã xác thực', exact: true }).click();
+  await dialog.getByLabel('Mã xác thực email').fill('123456');
   await dialog.getByLabel('Họ và tên').fill('người khiếm thị giữ form');
-  await dialog.getByLabel('Email').fill('quota@example.test');
   await dialog.getByLabel('Mật khẩu *', { exact: true }).fill('Password@123');
   await dialog.getByLabel('Nhập lại mật khẩu').fill('Password@123');
   await dialog.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
-  await expect(dialog.getByRole('alert')).toContainText('Kho không còn gói dịch vụ');
+  await expect(dialog.locator('p[role="alert"]')).toContainText('Kho không còn gói dịch vụ');
   await expect(dialog.getByLabel('Họ và tên')).toHaveValue('người khiếm thị giữ form');
   await expect(dialog.getByRole('link', { name: 'Xem kho suất sử dụng' })).toHaveAttribute(
     'href',
