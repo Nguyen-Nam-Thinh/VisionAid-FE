@@ -8,7 +8,12 @@ import { t, msg, labelMap, type MessageId } from '../../i18n';
 
 /** Error codes added after the main table in client.ts, kept here with their wording. */
 export const extraCodeMessages: Record<string, string> = labelMap({
-  // BR-70 email verification; the other codes of that flow already come in Vietnamese.
+  // BR-70 email verification. Sign-in answers these with 403, which needs a known code to be
+  // explained; an admin's password reset maps the same codes to its own wording (accounts.ts).
+  EMAIL_NOT_VERIFIED: msg(
+    'Email chưa được xác thực. Hãy mở liên kết trong email để xác thực trước khi đăng nhập.',
+  ),
+  ACCOUNT_NOT_ACTIVATED: msg('Tài khoản chưa được kích hoạt. Hãy mở email mời để đặt mật khẩu.'),
   ACCOUNT_ALREADY_ACTIVATED: msg(
     'Tài khoản này không chờ lời mời: đã được kích hoạt, hoặc là tài khoản tự đăng ký (người dùng cần mở email xác thực hoặc dùng Quên mật khẩu).',
   ),

@@ -97,7 +97,10 @@ export function ApiCreateLinkedUser({
               </p>
             )}
             {!pending && !viuEmail ? (
-              <ViuEmailCode email="" onSent={setViuEmail} />
+              // A fragment like the next branch, so the code step keeps its resend countdown.
+              <>
+                <ViuEmailCode email="" onSent={setViuEmail} />
+              </>
             ) : !pending ? (
               <>
                 <ViuEmailCode email={viuEmail} onSent={setViuEmail} />

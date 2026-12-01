@@ -3445,6 +3445,10 @@ export const en = {
     'This account is not waiting for an invitation: it is already activated, or it registered itself (the user opens the verification email or uses Forgot password).',
   'Tài khoản đang bị vô hiệu hóa. Hãy kích hoạt lại tài khoản trước khi gửi lời mời.':
     'The account is deactivated. Reactivate it before sending the invitation.',
+  'Email chưa được xác thực. Hãy mở liên kết trong email để xác thực trước khi đăng nhập.':
+    'Your email is not verified yet. Open the link in the email to verify it before signing in.',
+  'Tài khoản chưa được kích hoạt. Hãy mở email mời để đặt mật khẩu.':
+    'The account is not activated yet. Open the invitation email to set your password.',
   'Phía trước có bậc thềm,': 'Step ahead,',
   'cách khoảng 2 mét.': 'about 2 meters away.',
   'Người chăm sóc làm gì trên Web.': 'What caregivers do on the web.',
