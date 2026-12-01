@@ -60,7 +60,13 @@ it.each([
       isActive: true,
     }));
     const result = createCaregivingApi(read, write).createUser(
-      { fullName: 'VIU', email: 'viu@example.com', phoneNumber: '', password: 'Test123!' },
+      {
+        fullName: 'VIU',
+        email: 'viu@example.com',
+        phoneNumber: '',
+        password: 'Test123!',
+        emailVerificationCode: '123456',
+      },
       caregiverId,
     );
     if (allowed) {
@@ -88,7 +94,13 @@ it('creates only a VIU and prevents account creation when caregiver quota is ful
   };
   const write = vi.fn<NonNullable<Parameters<typeof createCaregivingApi>[1]>>(async () => person);
   const api = createCaregivingApi(read, write);
-  const input = { fullName: 'VIU', email: person.email, phoneNumber: '', password: 'Test123!' };
+  const input = {
+    fullName: 'VIU',
+    email: person.email,
+    phoneNumber: '',
+    password: 'Test123!',
+    emailVerificationCode: '123456',
+  };
   await api.createUser(input, caregiverId);
   expect(write.mock.calls[0][0]).toBe('/api/users');
   expect(JSON.parse(String(write.mock.calls[0][1].body))).toEqual({
@@ -98,6 +110,11 @@ it('creates only a VIU and prevents account creation when caregiver quota is ful
   });
   read.mockResolvedValue(page(own(3)));
   await expect(api.createUser(input, caregiverId)).rejects.toMatchObject({ status: 422 });
+  expect(write).toHaveBeenCalledTimes(1);
+  // BR-70: the code emailed to the VIU is six digits; anything else never reaches the BE.
+  await expect(
+    api.createUser({ ...input, emailVerificationCode: '12ab' }, caregiverId),
+  ).rejects.toMatchObject({ status: 400, fields: { emailVerificationCode: expect.any(String) } });
   expect(write).toHaveBeenCalledTimes(1);
   // BR-10: names need at least 2 characters after trimming.
   await expect(api.createUser({ ...input, fullName: ' A ' }, caregiverId)).rejects.toMatchObject({
@@ -118,6 +135,7 @@ it('uses the Admin-configured VIU limit before creating an account', async () =>
     email: 'viu@example.com',
     phoneNumber: '',
     password: 'Test123!',
+    emailVerificationCode: '123456',
   };
   await expect(api.createUser(input, caregiverId)).rejects.toMatchObject({
     status: 422,

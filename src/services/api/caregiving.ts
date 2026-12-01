@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { apiGet, apiWrite } from './adapter';
 import { ServiceError } from '../contracts';
 import { fetchLimits } from './limits';
+import { viuCodePattern } from './emailVerification';
 
 const userSchema = z.object({
   id: z.string().uuid(),
@@ -61,7 +62,14 @@ export function createCaregivingApi(get: typeof apiGet, write: typeof apiWrite =
   };
   return {
     async createUser(
-      values: { fullName: string; email: string; password: string; phoneNumber: string },
+      values: {
+        fullName: string;
+        email: string;
+        password: string;
+        phoneNumber: string;
+        /** BR-70: the 6-digit code emailed to the VIU's address. */
+        emailVerificationCode: string;
+      },
       caregiverId: string,
     ) {
       const input = z
@@ -79,6 +87,7 @@ export function createCaregivingApi(get: typeof apiGet, write: typeof apiWrite =
             .string()
             .transform(normalizePhone)
             .refine((v) => !v || /^0[35789][0-9]{8}$/.test(v)),
+          emailVerificationCode: z.string().trim().regex(viuCodePattern),
         })
         .safeParse(values);
       if (!input.success)
@@ -89,6 +98,7 @@ export function createCaregivingApi(get: typeof apiGet, write: typeof apiWrite =
             'Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.',
           ),
           phoneNumber: t('Nhập số di động Việt Nam 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09.'),
+          emailVerificationCode: t('Nhập mã gồm 6 chữ số đã gửi tới email của người khiếm thị.'),
         });
       const active = parse(
         paged(linkSchema),

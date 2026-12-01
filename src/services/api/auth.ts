@@ -285,6 +285,26 @@ export function createApiAuth(
       throw error;
     }
   }
+  const strongPassword = (value: string) =>
+    value.length >= 8 &&
+    value.length <= 100 &&
+    /[A-Z]/.test(value) &&
+    /[a-z]/.test(value) &&
+    /[0-9]/.test(value) &&
+    /[^a-zA-Z0-9]/.test(value);
+  /** Email and token from a verification or invitation link (`?token=…&email=…`). */
+  const linkInput = (email: string, token: string) => {
+    email = email.trim();
+    token = token.trim();
+    if (!z.string().email().max(255).safeParse(email).success || !token || token.length > 200)
+      throw new ServiceError(
+        t('Liên kết trong email không đầy đủ. Hãy mở lại liên kết hoặc yêu cầu gửi lại email.'),
+        400,
+        {},
+        'EMAIL_TOKEN_INVALID',
+      );
+    return { email, token };
+  };
   return {
     deviceId: () => deviceId,
     get: (path: string, signal?: AbortSignal) => authorized(path, { signal }),
@@ -432,20 +452,77 @@ export function createApiAuth(
           'password',
           t('Mật khẩu cần 8–100 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.'),
         );
+      // BR-70: registration no longer signs in; the address is verified from the emailed link first.
+      // An older BE that still answers with tokens signs in as before.
+      let result: unknown;
       try {
-        return await authenticate('/api/auth/register', {
-          fullName: name.trim(),
-          email: email.trim(),
-          password,
-        });
+        clear();
+        result = await call(
+          '/api/auth/register',
+          json({ fullName: name.trim(), email: email.trim(), password }),
+        );
       } catch (error) {
-        if (error instanceof ServiceError && error.status === 409) throw error;
+        if (error instanceof ServiceError && [400, 409].includes(error.status)) throw error;
         throw new ServiceError(
           (error instanceof Error ? error.message : t('Không thể hoàn tất đăng ký.')) +
-            t(' Nếu tài khoản đã được tạo, hãy thử đăng nhập; không gửi lại đăng ký liên tục.'),
+            t(
+              ' Nếu tài khoản đã được tạo, hãy kiểm tra email xác thực; không gửi lại đăng ký liên tục.',
+            ),
+          error instanceof ServiceError ? error.status : 503,
+          error instanceof ServiceError ? error.fields : {},
+          error instanceof ServiceError ? error.code : undefined,
+        );
+      }
+      if (!tokensSchema.safeParse(result).success) return null;
+      try {
+        save(result);
+        return await profile();
+      } catch (error) {
+        clear();
+        throw new ServiceError(
+          (error instanceof Error ? error.message : t('Không thể hoàn tất đăng ký.')) +
+            t(' Tài khoản đã được tạo, hãy thử đăng nhập; không gửi lại đăng ký.'),
           error instanceof ServiceError ? error.status : 503,
         );
       }
+    },
+    /** A new verification (self-registered) or invitation link; the answer never says if the address exists. */
+    async resendVerification(email: string) {
+      email = email.trim();
+      if (!z.string().email().max(255).safeParse(email).success)
+        throw fieldError('email', t('Email chưa đúng, ví dụ ten@gmail.com.'));
+      await call('/api/auth/resend-verification', json({ email }));
+      return t(
+        'Nếu tài khoản này chưa được xác thực, email mới đã được gửi tới {email}. Kiểm tra cả thư rác; liên kết cũ không còn dùng được và mỗi phút chỉ gửi được một email.',
+        { email },
+      );
+    },
+    /** Opens the verification link: the password set at registration proves it is the same person. */
+    async verifyEmail(email: string, token: string, password: string) {
+      const link = linkInput(email, token);
+      if (!password) throw fieldError('password', t('Nhập mật khẩu bạn đã đặt khi đăng ký.'));
+      try {
+        await call('/api/auth/verify-email', json({ ...link, password }));
+      } catch (error) {
+        if (error instanceof ServiceError && error.code === 'VERIFY_PASSWORD_INCORRECT')
+          throw new ServiceError(
+            error.message,
+            error.status,
+            { password: t('Mật khẩu không đúng.') },
+            error.code,
+          );
+        throw error;
+      }
+    },
+    /** Invitation link: the invited person sets their first password, which activates the account. */
+    async setPassword(email: string, token: string, newPassword: string) {
+      const link = linkInput(email, token);
+      if (!strongPassword(newPassword))
+        throw fieldError(
+          'password',
+          t('Mật khẩu cần 8–100 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.'),
+        );
+      await call('/api/auth/set-password', json({ ...link, newPassword }));
     },
     async logoutAll() {
       try {

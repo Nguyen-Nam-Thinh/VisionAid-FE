@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { apiGet, apiWrite } from './adapter';
 import { ServiceError } from '../contracts';
 import type { Person } from '../../models/domain';
+import { viuCodePattern } from './emailVerification';
 
 const roleSchema = z.enum(['Admin', 'CenterAdmin', 'Caregiver', 'VisuallyImpaired']);
 const accountSchema = z.object({
@@ -23,7 +24,12 @@ const accountSchema = z.object({
   lastLoginAt: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  /** BR-70: null until the owner verifies the address or sets the password from the invitation. */
+  emailVerifiedAt: z.string().nullable().optional(),
 });
+/** Waiting for its owner to open the invitation or verification email (older BEs omit the field). */
+export const awaitingActivation = (account: Account) =>
+  account.emailVerifiedAt === null && !account.deletedAt;
 const restoreSchema = z.object({
   user: accountSchema,
   needsLicense: z.boolean(),
@@ -59,7 +65,10 @@ type Scope = Pick<Person, 'id' | 'role' | 'orgId'>;
 export type Account = z.infer<typeof accountSchema>;
 export type AccountInput = z.infer<typeof profileSchema> & {
   email: string;
-  password: string;
+  /** Only for a visually impaired user; others set it from the invitation email (BR-70). */
+  password?: string;
+  /** The 6-digit code sent to a visually impaired user's address. */
+  emailVerificationCode?: string;
   role: Account['role'];
   organizationId: string;
 };
@@ -202,13 +211,25 @@ export function createAccountsApi(get = apiGet, write = apiWrite) {
       if (!emailResult.success)
         throw fieldError('email', t('Email chưa đúng, ví dụ ten@gmail.com.'));
       const email = emailResult.data;
-      const passwordResult = passwordSchema.safeParse(values.password);
-      if (!passwordResult.success)
-        throw fieldError(
-          'password',
-          t('Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.'),
-        );
-      const password = passwordResult.data;
+      // BR-70: a visually impaired user gets a password from the creator and proves the address
+      // with the emailed code; everyone else sets their own password from the invitation email.
+      const viu = role === 'VisuallyImpaired';
+      let secret: { password: string; emailVerificationCode: string } | null = null;
+      if (viu) {
+        const passwordResult = passwordSchema.safeParse(values.password ?? '');
+        if (!passwordResult.success)
+          throw fieldError(
+            'password',
+            t('Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.'),
+          );
+        const code = (values.emailVerificationCode ?? '').trim();
+        if (!viuCodePattern.test(code))
+          throw fieldError(
+            'emailVerificationCode',
+            t('Nhập mã gồm 6 chữ số đã gửi tới email của người khiếm thị.'),
+          );
+        secret = { password: passwordResult.data, emailVerificationCode: code };
+      }
       if (organizationId) {
         validId(organizationId);
         const org = parse(
@@ -226,7 +247,13 @@ export function createAccountsApi(get = apiGet, write = apiWrite) {
         actor,
         await write(
           '/api/users',
-          json('POST', { ...basic, email, password, role, organizationId: organizationId || null }),
+          json('POST', {
+            ...basic,
+            email,
+            ...secret,
+            role,
+            organizationId: organizationId || null,
+          }),
         ),
       );
     },
@@ -253,7 +280,39 @@ export function createAccountsApi(get = apiGet, write = apiWrite) {
         400,
       );
       await writable(actor, id);
-      await write('/api/users/' + id + '/reset-password', json('PATCH', { newPassword: password }));
+      try {
+        await write(
+          '/api/users/' + id + '/reset-password',
+          json('PATCH', { newPassword: password }),
+        );
+      } catch (error) {
+        // BR-70: a password set by someone else does not prove the address.
+        if (error instanceof ServiceError && error.code === 'ACCOUNT_NOT_ACTIVATED')
+          throw new ServiceError(
+            t(
+              'Tài khoản chưa được kích hoạt nên không đặt mật khẩu thay được. Hãy dùng "Gửi lại lời mời" để người dùng tự đặt mật khẩu từ email.',
+            ),
+            error.status,
+            {},
+            error.code,
+          );
+        if (error instanceof ServiceError && error.code === 'EMAIL_NOT_VERIFIED')
+          throw new ServiceError(
+            t(
+              'Tài khoản tự đăng ký này chưa xác thực email nên không đặt mật khẩu thay được. Người dùng cần mở email xác thực, hoặc dùng "Quên mật khẩu" ở trang đăng nhập.',
+            ),
+            error.status,
+            {},
+            error.code,
+          );
+        throw error;
+      }
+    },
+    /** A new invitation email for an account that has not set its password yet (BR-70). */
+    async resendInvitation(actor: Scope, id: string) {
+      authorize(actor);
+      await writable(actor, id);
+      await write('/api/users/' + id + '/resend-invitation', { method: 'POST' });
     },
     async remove(actor: Scope, id: string) {
       if (actor.role !== 'Admin')

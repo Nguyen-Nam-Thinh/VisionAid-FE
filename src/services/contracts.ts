@@ -14,7 +14,11 @@ export interface VisionService {
   readonly mode: 'mock' | 'api';
   session(): Promise<Person | null>;
   login(email: string, password: string): Promise<Person>;
-  register(name: string, email: string, password: string): Promise<Person>;
+  /** null: the account was created and waits for its email to be verified (BR-70). */
+  register(name: string, email: string, password: string): Promise<Person | null>;
+  resendVerification(email: string): Promise<string>;
+  verifyEmail(email: string, token: string, password: string): Promise<void>;
+  setPassword(email: string, token: string, password: string): Promise<void>;
   logout(): Promise<void>;
   logoutAll(): Promise<void>;
   recover(email: string): Promise<string>;
