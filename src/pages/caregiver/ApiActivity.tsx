@@ -1,4 +1,5 @@
 import { Download, LayoutList, ListOrdered, RefreshCw } from 'lucide-react';
+import { errorText } from '../../services/http/serverMessages';
 import { PageTabs } from '../../components/PageTabs';
 import { t, msg, labelMap, tText, getLocale } from '../../i18n';
 import { useState } from 'react';
@@ -291,7 +292,7 @@ function ActivityHistory({ actor, viuId, name }: { actor: Person; viuId: string;
           : t('Đã xuất {count} bản ghi.', { count: result.items.length }),
       );
     } catch (err) {
-      setError((err as Error).message);
+      setError(errorText(err));
     } finally {
       setExporting(false);
     }
@@ -336,7 +337,7 @@ function ActivityHistory({ actor, viuId, name }: { actor: Person; viuId: string;
             setDetail('');
             setError('');
           } catch (err) {
-            setError((err as Error).message);
+            setError(errorText(err));
           }
         }}
         onReset={() => {

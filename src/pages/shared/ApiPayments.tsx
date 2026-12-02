@@ -1,4 +1,5 @@
 import { t, formatLocaleDateTime } from '../../i18n';
+import { errorText } from '../../services/http/serverMessages';
 import { CircleCheck, CircleX, Clock, RefreshCw, RotateCcw, Ban } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
@@ -150,7 +151,7 @@ function PoolChangeSummary({
                     }),
                   );
                 } catch (error) {
-                  onScheduled(error instanceof Error ? error.message : t('Không thể thực hiện.'));
+                  onScheduled(errorText(error, t('Không thể thực hiện.')));
                 } finally {
                   await cache.invalidateQueries({
                     predicate: (q) =>

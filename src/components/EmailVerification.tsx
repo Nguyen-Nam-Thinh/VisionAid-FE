@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { errorText } from '../services/http/serverMessages';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Form } from './Form';
@@ -50,7 +51,7 @@ export function ResendEmailButton({
             cooldown.start();
           } catch (error) {
             setMessage({
-              text: error instanceof Error ? error.message : t('Không gửi được email.'),
+              text: errorText(error, t('Không gửi được email.')),
               error: true,
             });
           } finally {
@@ -138,7 +139,7 @@ export function ViuEmailCode({
               await emailVerificationApi.sendViuCode(email);
               cooldown.start();
             } catch (e) {
-              setError(e instanceof Error ? e.message : t('Không gửi được mã.'));
+              setError(errorText(e, t('Không gửi được mã.')));
             } finally {
               setBusy(false);
             }
@@ -196,7 +197,7 @@ export function VerifyEmailStatus({ email, token }: { email: string; token: stri
   return (
     <div className="stack">
       <p className="notice error" role="alert">
-        {state.message}
+        {errorText(state)}
       </p>
       <ResendEmailButton email={email} />
     </div>

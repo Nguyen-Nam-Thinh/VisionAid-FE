@@ -1,4 +1,5 @@
 import { t } from '../../i18n';
+import { errorText } from '../../services/http/serverMessages';
 import { useState } from 'react';
 import { BellRing, Camera, KeyRound, Trash2, UserRound } from 'lucide-react';
 import { PageTabs } from '../../components/PageTabs';
@@ -41,7 +42,7 @@ export function Profile() {
         setMessage(t('Đã cập nhật ảnh đại diện.'));
       }
     } catch (error) {
-      setAvatarError(error instanceof Error ? error.message : t('Không thể tải ảnh lên.'));
+      setAvatarError(errorText(error, t('Không thể tải ảnh lên.')));
     } finally {
       setAvatarBusy(false);
     }

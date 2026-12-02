@@ -2686,7 +2686,6 @@ export const en = {
   'Máy chủ kết nối cuộc gọi dự phòng': 'Backup call connection server',
   'Mã QR mời chỉ dùng được một lần và hết hạn sau khoảng thời gian này.':
     'An invitation QR code works once and expires after this time.',
-  'Mã kỹ thuật': 'Technical key',
   'Mức giống tối thiểu khi nhận diện gương mặt': 'Minimum face match similarity',
   'Người trong danh bạ gương mặt chỉ được nhận diện khi có đủ số ảnh này.':
     'A person in the face registry is only recognised once they have this many photos.',

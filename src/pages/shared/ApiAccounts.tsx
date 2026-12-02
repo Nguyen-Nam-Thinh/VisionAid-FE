@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { errorText } from '../../services/http/serverMessages';
 import { formatPhone } from '../../services/api/phone';
 import { t, msg, formatLocaleDateTime } from '../../i18n';
 import { Toast } from '../../components/UI';
@@ -565,7 +566,7 @@ function AccountEditor({
                 throw new Error(
                   t(
                     '{p0} Kiểm tra dữ liệu và kho suất sử dụng; nếu hết suất, mua thêm gói Business rồi thử lại.',
-                    { p0: error instanceof Error ? error.message : t('Không thể tạo tài khoản.') },
+                    { p0: errorText(error, t('Không thể tạo tài khoản.')) },
                   ),
                   { cause: error },
                 );
@@ -636,7 +637,7 @@ function AccountDetails({
         }),
       );
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : t('Không gửi được lời mời.'));
+      setNotice(errorText(error, t('Không gửi được lời mời.')));
     } finally {
       setBusy(false);
     }

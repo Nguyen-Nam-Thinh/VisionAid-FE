@@ -1,4 +1,5 @@
 import { FileInput } from '../../components/FileInput';
+import { errorText } from '../../services/http/serverMessages';
 import { t } from '../../i18n';
 import { useState } from 'react';
 import { ResourcePage } from '../../components/ResourcePage';
@@ -83,7 +84,7 @@ export function Registry() {
                         });
                       }
                     } catch (err) {
-                      setError((err as Error).message);
+                      setError(errorText(err));
                     } finally {
                       setUploading(false);
                       e.target.value = '';

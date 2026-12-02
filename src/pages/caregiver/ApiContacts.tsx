@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { errorText } from '../../services/http/serverMessages';
 import { formatPhone } from '../../services/api/phone';
 import { t } from '../../i18n';
 import { Toast } from '../../components/UI';
@@ -218,7 +219,7 @@ function ContactList({ actor, viuId, name }: { actor: Person; viuId: string; nam
       {notice && <Toast message={notice} onDismiss={() => setNotice('')} />}
       {error && (
         <p className="notice error" role="alert">
-          {error.message}
+          {errorText(error)}
         </p>
       )}
       <State loading={query.isPending} error={query.error} retry={() => query.refetch()}>

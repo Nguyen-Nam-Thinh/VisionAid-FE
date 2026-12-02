@@ -1,4 +1,5 @@
 import { FileInput } from '../../components/FileInput';
+import { errorText } from '../../services/http/serverMessages';
 import { containsText } from '../../services/api/textSearch';
 import { RefreshCw } from 'lucide-react';
 import { t, msg, tText } from '../../i18n';
@@ -477,7 +478,7 @@ function RegistryPhotos({
                       setNotice(t('Đã tải ảnh lên.'));
                     } catch (err) {
                       setError(
-                        (err instanceof Error ? err.message : t('Không thể tải ảnh.')) +
+                        errorText(err, t('Không thể tải ảnh.')) +
                           (serverFailed(err)
                             ? t(' Tải lại và kiểm tra số ảnh trước khi gửi lại để tránh trùng.')
                             : ''),
@@ -560,11 +561,7 @@ function RegistryPhotos({
                                 await registryApi.primary(actor, viuId, id, photo.id);
                                 setNotice(t('Đã đổi ảnh chính.'));
                               } catch (err) {
-                                setError(
-                                  err instanceof Error
-                                    ? err.message
-                                    : t('Không thể đổi ảnh chính.'),
-                                );
+                                setError(errorText(err, t('Không thể đổi ảnh chính.')));
                               } finally {
                                 await reload();
                                 setPending(false);
@@ -644,8 +641,7 @@ function RegistryPreview({
         }
       })
       .catch((err: unknown) => {
-        if (!controller.signal.aborted)
-          setError(err instanceof Error ? err.message : t('Không tải được ảnh.'));
+        if (!controller.signal.aborted) setError(errorText(err, t('Không tải được ảnh.')));
       });
     return () => {
       off();

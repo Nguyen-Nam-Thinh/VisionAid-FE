@@ -1,4 +1,5 @@
 import { t } from '../../i18n';
+import { errorText } from '../http/serverMessages';
 import { fieldError } from './validation';
 import { normalizePhone } from './phone';
 import { z } from 'zod';
@@ -464,7 +465,7 @@ export function createApiAuth(
       } catch (error) {
         if (error instanceof ServiceError && [400, 409].includes(error.status)) throw error;
         throw new ServiceError(
-          (error instanceof Error ? error.message : t('Không thể hoàn tất đăng ký.')) +
+          errorText(error, t('Không thể hoàn tất đăng ký.')) +
             t(
               ' Nếu tài khoản đã được tạo, hãy kiểm tra email xác thực; không gửi lại đăng ký liên tục.',
             ),
@@ -480,7 +481,7 @@ export function createApiAuth(
       } catch (error) {
         clear();
         throw new ServiceError(
-          (error instanceof Error ? error.message : t('Không thể hoàn tất đăng ký.')) +
+          errorText(error, t('Không thể hoàn tất đăng ký.')) +
             t(' Tài khoản đã được tạo, hãy thử đăng nhập; không gửi lại đăng ký.'),
           error instanceof ServiceError ? error.status : 503,
         );

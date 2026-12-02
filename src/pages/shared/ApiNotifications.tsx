@@ -1,4 +1,5 @@
 import { t, msg } from '../../i18n';
+import { errorText } from '../../services/http/serverMessages';
 import { Toast } from '../../components/UI';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -471,9 +472,7 @@ function Notifications({ actor }: { actor: Person }) {
                     try {
                       await saveRule(review);
                     } catch (error) {
-                      setReviewError(
-                        error instanceof Error ? error.message : t('Không thể lưu thay đổi.'),
-                      );
+                      setReviewError(errorText(error, t('Không thể lưu thay đổi.')));
                     } finally {
                       setPending(false);
                     }

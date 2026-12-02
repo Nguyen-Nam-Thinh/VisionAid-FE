@@ -1,4 +1,5 @@
 import { t } from '../../i18n';
+import { errorText } from '../../services/http/serverMessages';
 import { useId, useState } from 'react';
 import { setPoolAutoRenew, type OrganizationPool } from '../../services/api/licenses';
 import type { Person } from '../../models/domain';
@@ -36,7 +37,7 @@ export function PoolAutoRenew({
               await setPoolAutoRenew(actor, pool, next);
               setMessage(next ? t('Đã bật tự gia hạn kho.') : t('Đã tắt tự gia hạn kho.'));
             } catch (err) {
-              setError(err instanceof Error ? err.message : t('Không thể thực hiện.'));
+              setError(errorText(err, t('Không thể thực hiện.')));
             } finally {
               // The server value is authoritative, including after a failure.
               await reload();

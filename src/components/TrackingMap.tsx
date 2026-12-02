@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { errorText } from '../services/http/serverMessages';
 import { useNow } from '../hooks/useNow';
 import { useState } from 'react';
 import { Wifi, WifiOff, MapPin } from 'lucide-react';
@@ -79,7 +80,7 @@ export function TrackingMap({ fleet = false }: { fleet?: boolean }) {
               </button>
             </div>
           </div>
-          {cmd.error && <p className="notice error">{cmd.error.message}</p>}
+          {cmd.error && <p className="notice error">{errorText(cmd.error)}</p>}
           <section className="glass card">
             <MapPanel locations={points} people={db?.people ?? []} onSelect={setSelected} />
           </section>

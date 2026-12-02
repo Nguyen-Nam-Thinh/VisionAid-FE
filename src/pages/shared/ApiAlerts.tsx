@@ -1,4 +1,5 @@
 import { runtime } from '../../configs/runtime';
+import { errorText } from '../../services/http/serverMessages';
 import { ArrowRight, MapPinned, RefreshCw, Siren } from 'lucide-react';
 import { formatPhone } from '../../services/api/phone';
 import * as AnimatedTabs from '@animate-ui/react/primitives/radix-ui/tabs';
@@ -150,7 +151,7 @@ function Alerts({ actor }: { actor: Person }) {
                   setSelected('');
                   setError('');
                 } catch (err) {
-                  setError((err as Error).message);
+                  setError(errorText(err));
                 }
               }}
               onReset={() => {
@@ -345,7 +346,7 @@ function BoundaryAlerts({ actor }: { actor: Person }) {
             setViuId(viu);
             setError('');
           } catch (err) {
-            setError((err as Error).message);
+            setError(errorText(err));
           }
         }}
         onReset={() => {
@@ -847,7 +848,7 @@ function AlertDetail({ actor, id, onClose }: { actor: Person; id: string; onClos
               setMessage(t('Máy chủ đã xác nhận cập nhật.'));
             } catch (err) {
               setMessage(
-                (err instanceof Error ? err.message : t('Không thể xử lý.')) +
+                errorText(err, t('Không thể xử lý.')) +
                   t(' Chưa xác nhận thành công; kiểm tra trạng thái mới trước khi thử lại.'),
               );
             } finally {
@@ -907,8 +908,7 @@ function AlertSnapshot({
         }
       })
       .catch((err: unknown) => {
-        if (!controller.signal.aborted)
-          setError(err instanceof Error ? err.message : t('Không tải được ảnh.'));
+        if (!controller.signal.aborted) setError(errorText(err, t('Không tải được ảnh.')));
       });
     return () => {
       off();
