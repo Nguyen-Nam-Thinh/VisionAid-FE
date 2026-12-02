@@ -1,4 +1,5 @@
 import { engineLabels } from '../../constants/serverValues';
+import { errorText } from '../../services/http/serverMessages';
 import { BarChart3, CircleCheck, CircleX, Clock, ListChecks, RefreshCw } from 'lucide-react';
 import { PageTabs } from '../../components/PageTabs';
 import { t, msg, labelMap, tText, formatNumber } from '../../i18n';
@@ -228,7 +229,7 @@ function RetryButton({
                     }),
             );
           } catch (error) {
-            done(error instanceof Error ? error.message : t('Không thể thực hiện.'));
+            done(errorText(error, t('Không thể thực hiện.')));
           } finally {
             setPending(false);
           }

@@ -1,4 +1,5 @@
 import { FileInput } from '../../components/FileInput';
+import { errorText } from '../../services/http/serverMessages';
 import { t } from '../../i18n';
 import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -72,7 +73,7 @@ export function LinkedUsers() {
                           try {
                             setCode(await links.generate(p.id));
                           } catch (e) {
-                            setError((e as Error).message);
+                            setError(errorText(e));
                           }
                         }}
                       >
@@ -144,7 +145,7 @@ export function LinkedUsers() {
                     try {
                       setScanned(await links.scan(file));
                     } catch (error) {
-                      setScanError((error as Error).message);
+                      setScanError(errorText(error));
                     } finally {
                       setScanning(false);
                     }

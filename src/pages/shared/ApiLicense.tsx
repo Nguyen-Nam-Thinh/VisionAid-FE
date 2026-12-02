@@ -1,4 +1,5 @@
 import { t, formatLocaleDateTime } from '../../i18n';
+import { errorText } from '../../services/http/serverMessages';
 import { KeyRound, RefreshCw, ShieldCheck } from 'lucide-react';
 import { PageTabs } from '../../components/PageTabs';
 import { useState } from 'react';
@@ -176,11 +177,7 @@ export function ApiLicense() {
                                           next ? t('Đã bật tự gia hạn.') : t('Đã tắt tự gia hạn.'),
                                         );
                                       } catch (err) {
-                                        setRenewError(
-                                          err instanceof Error
-                                            ? err.message
-                                            : t('Không thể thực hiện.'),
-                                        );
+                                        setRenewError(errorText(err, t('Không thể thực hiện.')));
                                       } finally {
                                         await cache.invalidateQueries({ queryKey: key });
                                         setRenewing(false);

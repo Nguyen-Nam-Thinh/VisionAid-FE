@@ -1,4 +1,5 @@
 import { t } from '../../i18n';
+import { localizeFieldMessage } from '../http/serverMessages';
 import { z } from 'zod';
 import { apiGet, apiWrite } from './adapter';
 import { createCaregivingApi } from './caregiving';
@@ -73,7 +74,10 @@ export function createTtsApi(get = apiGet, write = apiWrite) {
           t('Kiểm tra giọng đọc, tốc độ, âm lượng và ngôn ngữ.'),
           400,
           Object.fromEntries(
-            parsed.error.issues.map((issue) => [String(issue.path[0]), issue.message]),
+            parsed.error.issues.map((issue) => [
+              String(issue.path[0]),
+              localizeFieldMessage(issue.message),
+            ]),
           ),
         );
       await authorize(actor, viuId);

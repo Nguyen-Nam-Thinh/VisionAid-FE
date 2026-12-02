@@ -245,12 +245,6 @@ function ConfigPanel({
           <dd>{config.isPublic ? t('Ứng dụng di động đọc được') : t('Chỉ máy chủ dùng')}</dd>
         </div>
         <div>
-          <dt>{t('Mã kỹ thuật')}</dt>
-          <dd style={{ overflowWrap: 'anywhere' }}>
-            <code>{config.configKey}</code>
-          </dd>
-        </div>
-        <div>
           <dt>{t('Cập nhật lúc')}</dt>
           <dd>{formatTime(config.updatedAt)}</dd>
         </div>

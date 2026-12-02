@@ -1,4 +1,5 @@
 import { t, msg, labelMap } from '../../i18n';
+import { localizeFieldMessage } from '../http/serverMessages';
 import { z } from 'zod';
 import { apiBlob, apiGet, apiWrite } from './adapter';
 import { createCaregivingApi } from './caregiving';
@@ -172,7 +173,10 @@ export function createRegistryApi(get = apiGet, write = apiWrite, blob = apiBlob
           t('Kiểm tra tên, mối quan hệ và ghi chú.'),
           400,
           Object.fromEntries(
-            parsed.error.issues.map((issue) => [String(issue.path[0]), issue.message]),
+            parsed.error.issues.map((issue) => [
+              String(issue.path[0]),
+              localizeFieldMessage(issue.message),
+            ]),
           ),
         );
       await authorize(actor, viuId, true);

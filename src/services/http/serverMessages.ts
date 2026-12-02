@@ -1,4 +1,5 @@
 import { t, msg, labelMap, type MessageId } from '../../i18n';
+import { ServiceError } from '../contracts';
 
 /**
  * Plain Vietnamese for the English sentences the server sends back (ProblemDetails `detail` and
@@ -152,4 +153,24 @@ export function localizeFieldMessage(text: string) {
   if (!trimmed || hasVietnamese(trimmed)) return trimmed;
   const known = sentences.find(([pattern]) => pattern.test(trimmed));
   return known ? t(known[1]) : t('Giá trị chưa hợp lệ.');
+}
+
+/** A record id or a server/library internal: never shown to people. */
+const internal =
+  /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|exception|invoking|stack trace|undefined|null reference|failed to fetch|networkerror|load failed/i;
+/**
+ * Text to show for any caught error. Our own messages (API errors are already localized, and the
+ * Web throws `t()` text) are shown as they are. A browser, SignalR or library error can carry
+ * English internals such as "HubException: WebRTC session '…' not found", so it gets `fallback`.
+ */
+export function errorText(
+  error: unknown,
+  fallback: string = t('Không thực hiện được. Vui lòng thử lại sau.'),
+) {
+  if (!(error instanceof Error)) return fallback;
+  const text = error.message.trim();
+  if (!text || internal.test(text)) return fallback;
+  // Built-in errors (TypeError, SyntaxError…) come from code, not from a message we wrote.
+  if (error.name !== 'Error' && !(error instanceof ServiceError)) return fallback;
+  return text;
 }

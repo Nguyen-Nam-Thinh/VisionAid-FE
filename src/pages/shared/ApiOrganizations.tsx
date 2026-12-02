@@ -1,4 +1,5 @@
 import { Building2, RefreshCw } from 'lucide-react';
+import { errorText } from '../../services/http/serverMessages';
 import { formatPhone } from '../../services/api/phone';
 import { t, msg } from '../../i18n';
 import { Toast } from '../../components/UI';
@@ -381,7 +382,7 @@ function OrganizationEditor({
             const err = error as { status?: number; message?: string };
             if (err.status && err.status >= 500)
               throw new Error(
-                (err.message || t('Lỗi máy chủ.')) +
+                errorText(err, t('Lỗi máy chủ.')) +
                   t(
                     ' Có thể thay đổi đã được lưu; đóng hộp thoại và tải lại danh sách để kiểm tra trước khi gửi lại.',
                   ),

@@ -1,4 +1,5 @@
 import { t } from '../../i18n';
+import { errorText } from '../../services/http/serverMessages';
 import { inviteResumeTarget } from '../../services/api/invitations';
 import { LanguageSwitch } from '../../components/LanguageSwitch';
 import { ThemeSwitch } from '../../components/ThemeSwitch';
@@ -182,7 +183,7 @@ export function AuthPage({ action: fixedAction }: { action?: string } = {}) {
           {auth.mode === 'api' && session.isError && (
             <p className="notice error" role="alert">
               {t('Không khôi phục được phiên. Bạn có thể đăng nhập lại. {message}', {
-                message: session.error.message,
+                message: errorText(session.error),
               })}
             </p>
           )}
