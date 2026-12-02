@@ -1,4 +1,5 @@
 import { Link2, QrCode, RefreshCw } from 'lucide-react';
+import { errorText } from '../../services/http/serverMessages';
 import { viuWord } from '../../constants/labels';
 import { accountsApi } from '../../services/api/accounts';
 import { caregivingApi } from '../../services/api/caregiving';
@@ -539,9 +540,7 @@ function LinkEditor({
           ? t(
               'Chưa xác nhận được kết quả hoặc liên kết đã tồn tại. Đóng hộp thoại, lọc theo hai tài khoản và tải lại trước khi gửi lại.',
             )
-          : e instanceof Error
-            ? e.message
-            : t('Không thể thực hiện.'),
+          : errorText(e, t('Không thể thực hiện.')),
       );
     } finally {
       setBusy(false);

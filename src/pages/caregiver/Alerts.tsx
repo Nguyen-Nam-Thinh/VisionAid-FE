@@ -1,4 +1,5 @@
 import { runtime } from '../../configs/runtime';
+import { errorText } from '../../services/http/serverMessages';
 import { t } from '../../i18n';
 import { useNow } from '../../hooks/useNow';
 import { useState } from 'react';
@@ -59,7 +60,7 @@ export function Alerts() {
         </div>
         {cmd.error && (
           <p className="notice error" role="alert">
-            {cmd.error.message}
+            {errorText(cmd.error)}
           </p>
         )}
         <DataTable

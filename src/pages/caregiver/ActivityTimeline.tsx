@@ -1,4 +1,5 @@
 import { t, formatLocaleDateTime } from '../../i18n';
+import { errorText } from '../../services/http/serverMessages';
 import { useState } from 'react';
 import { keepPreviousData, useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
@@ -112,7 +113,7 @@ export function ActivityTimeline({
             setTypes(type ? [type] : []);
             setError('');
           } catch (err) {
-            setError((err as Error).message);
+            setError(errorText(err));
           }
         }}
         onReset={() => {

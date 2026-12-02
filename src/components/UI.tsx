@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { errorText } from '../services/http/serverMessages';
 import { containsText } from '../services/api/textSearch';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -125,7 +126,7 @@ export function State({
   if (error)
     return (
       <div className="notice error stack" role="alert">
-        <strong>{error.message}</strong>
+        <strong>{errorText(error)}</strong>
         {error instanceof ServiceError && error.status === 402 && <LicenseActions />}
         {retry && (
           <button className="btn" onClick={retry}>
@@ -298,7 +299,7 @@ export function Confirm({
                 await onConfirm();
                 onClose();
               } catch (e) {
-                setError(e instanceof Error ? e.message : t('Không thể thực hiện.'));
+                setError(errorText(e, t('Không thể thực hiện.')));
               } finally {
                 setPending(false);
               }

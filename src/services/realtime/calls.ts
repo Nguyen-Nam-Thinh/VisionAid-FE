@@ -1,4 +1,5 @@
 import { t } from '../../i18n';
+import { errorText } from '../http/serverMessages';
 import { z } from 'zod';
 import type { HubConnection } from '@microsoft/signalr';
 import type { Person } from '../../models/domain';
@@ -450,9 +451,7 @@ export function createCallClient({
         const message =
           error instanceof DOMException && error.name === 'NotAllowedError'
             ? t('Bạn chưa cho phép micro. Hãy cấp quyền rồi thử lại.')
-            : error instanceof Error
-              ? error.message
-              : t('Không thể bắt đầu cuộc gọi.');
+            : errorText(error, t('Không thể bắt đầu cuộc gọi.'));
         if (error instanceof ServiceError && error.status === 402) update({ license: true });
         if (incoming && !confirmed) {
           // A rejected accept may belong to another device; never end its media session.

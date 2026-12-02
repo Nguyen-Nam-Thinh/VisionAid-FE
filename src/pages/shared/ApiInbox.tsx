@@ -1,4 +1,5 @@
 import { t, formatLocaleDateTime } from '../../i18n';
+import { errorText } from '../../services/http/serverMessages';
 import { viuWord } from '../../constants/labels';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -211,7 +212,7 @@ function Inbox({ actor }: { actor: Person }) {
     try {
       await task();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : t('Không thể thực hiện.'));
+      setNotice(errorText(error, t('Không thể thực hiện.')));
     } finally {
       setBusy('');
     }

@@ -1,4 +1,5 @@
 import { FileInput } from '../../components/FileInput';
+import { errorText } from '../../services/http/serverMessages';
 import { t, msg, formatLocaleDateTime, type MessageId } from '../../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -144,7 +145,7 @@ function CreateInvitation({ actor, onClose }: { actor: Person; onClose: () => vo
                   setResult(await invitationsApi.create(actor, viu, permissions));
                   await cache.invalidateQueries({ queryKey: ['api-invitations', actor.id] });
                 } catch (err) {
-                  setError(err instanceof Error ? err.message : t('Không thể thực hiện.'));
+                  setError(errorText(err, t('Không thể thực hiện.')));
                 } finally {
                   setPending(false);
                 }
@@ -287,7 +288,7 @@ function AcceptInvitation({
     try {
       setPreview(await invitationsApi.preview(actor, value));
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('Không thể thực hiện.'));
+      setError(errorText(err, t('Không thể thực hiện.')));
     } finally {
       setPending(false);
     }
@@ -337,7 +338,7 @@ function AcceptInvitation({
                 setToken(code);
                 await check(code);
               } catch (err) {
-                setError(err instanceof Error ? err.message : t('Không đọc được ảnh QR.'));
+                setError(errorText(err, t('Không đọc được ảnh QR.')));
               }
             }}
           />
@@ -386,7 +387,7 @@ function AcceptInvitation({
                   await invitationsApi.accept(actor, token);
                   await onAccepted(preview.viuFullName);
                 } catch (err) {
-                  setError(err instanceof Error ? err.message : t('Không thể thực hiện.'));
+                  setError(errorText(err, t('Không thể thực hiện.')));
                 } finally {
                   setPending(false);
                 }

@@ -1,4 +1,5 @@
 import { t, tText } from '../i18n';
+import { errorText } from '../services/http/serverMessages';
 import { useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -189,7 +190,7 @@ export function Form({
           await onSubmit(values);
         } catch (error) {
           const err = error as { message?: string; fields?: Record<string, string> };
-          setFailure(err.message ?? t('Không thể lưu thay đổi.'));
+          setFailure(errorText(error, t('Không thể lưu thay đổi.')));
           Object.entries(err.fields ?? {}).forEach(([key, message], index) =>
             setError(key, { message }, { shouldFocus: index === 0 }),
           );

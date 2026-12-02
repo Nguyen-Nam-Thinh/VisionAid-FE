@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { errorText } from '../../services/http/serverMessages';
 import { t, msg, tText, formatLocaleDateTime } from '../../i18n';
 import { useMemo, useState } from 'react';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -389,7 +390,7 @@ function PageLocations({ actor, people }: { actor: Person; people: Viu[] }) {
                       <span role="status">
                         {q.error instanceof ServiceError && q.error.status === 404
                           ? t('Chưa có vị trí khả dụng')
-                          : q.error.message}
+                          : errorText(q.error)}
                       </span>
                     ) : (
                       point && (
@@ -492,7 +493,7 @@ function MovementHistory({ actor, viuId }: { actor: Person; viuId: string }) {
             setPage(1);
             setError('');
           } catch (err) {
-            setError(err instanceof Error ? err.message : t('Thời gian không hợp lệ.'));
+            setError(errorText(err, t('Thời gian không hợp lệ.')));
           }
         }}
         onReset={() => {
