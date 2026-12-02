@@ -1606,8 +1606,6 @@ export const en = {
     'User or link data has an invalid format.',
   'Liên kết không thuộc tài khoản hoặc người được chọn.':
     'The link does not belong to the account or the selected person.',
-  'Bạn đã có tối đa {max} liên kết hoạt động. Chưa tạo tài khoản mới.':
-    'You already have the maximum of {max} active links. No new account was created.',
   'Mã liên kết không hợp lệ.': 'Invalid link ID.',
   'Chỉ có thể gỡ liên kết cá nhân đang hoạt động của bạn.':
     'You can only remove your own active personal links.',
@@ -3405,13 +3403,10 @@ export const en = {
   'Mã xác thực 6 chữ số sẽ được gửi tới địa chỉ này. Hãy dùng hộp thư mà người khiếm thị hoặc gia đình mở được.':
     'A 6-digit verification code is sent to this address. Use a mailbox the visually impaired person or their family can open.',
   'Mã xác thực email': 'Email verification code',
-  'Mật khẩu không đúng.': 'Wrong password.',
-  'Mật khẩu đã đặt khi đăng ký': 'Password set at registration',
   'Nhập email bạn đã đăng ký để nhận lại liên kết xác thực hoặc lời mời kích hoạt.':
     'Enter the email you registered to get a new verification link or activation invitation.',
   'Nhập mã gồm 6 chữ số đã gửi tới email của người khiếm thị.':
     "Enter the 6-digit code sent to the visually impaired person's email.",
-  'Nhập mật khẩu bạn đã đặt khi đăng ký.': 'Enter the password you set at registration.',
   'Nếu tài khoản này chưa được xác thực, email mới đã được gửi tới {email}. Kiểm tra cả thư rác; liên kết cũ không còn dùng được và mỗi phút chỉ gửi được một email.':
     'If this account is not verified yet, a new email was sent to {email}. Check the spam folder too; the old link no longer works and only one email can be sent per minute.',
   'Tài khoản chưa kích hoạt: người dùng cần mở email mời và tự đặt mật khẩu. Nếu email đã hết hạn hoặc bị thất lạc, hãy gửi lại lời mời.':
@@ -3425,11 +3420,7 @@ export const en = {
   'Tài khoản {email} đã được tạo cho bạn. Đặt mật khẩu để kích hoạt và đăng nhập.':
     'The account {email} was created for you. Set a password to activate it and sign in.',
   'Xác thực email': 'Verify email',
-  'Xác thực địa chỉ {email}. Nhập mật khẩu bạn đã đặt khi đăng ký để chắc chắn đúng là bạn.':
-    'Verify {email}. Enter the password you set at registration so we know it is you.',
   '{label} sau {seconds} giây': '{label} in {seconds} s',
-  'Đã gửi liên kết xác thực tới {email}. Mở email và bấm liên kết trong 24 giờ, rồi nhập mật khẩu bạn vừa đặt để hoàn tất. Thời gian dùng thử 7 ngày bắt đầu khi email được xác thực.':
-    'A verification link was sent to {email}. Open the email and click the link within 24 hours, then enter the password you just set. The 7-day trial starts when the email is verified.',
   'Đã gửi lời mời mới tới {email}. Liên kết trong email cũ không còn dùng được.':
     'A new invitation was sent to {email}. The link in the old email no longer works.',
   'Đã gửi mã 6 chữ số tới {email}. Mã có hiệu lực 10 phút và chỉ được nhập sai tối đa 5 lần.':
@@ -3438,8 +3429,6 @@ export const en = {
     'Account activated. Sign in with the password you just set.',
   'Đã tạo tài khoản cho {name}. Lời mời đặt mật khẩu đã được gửi tới {email}; tài khoản ở trạng thái Chờ kích hoạt cho tới khi người dùng đặt mật khẩu.':
     'Account created for {name}. An invitation to set the password was sent to {email}; the account stays Pending activation until they set it.',
-  'Đã xác thực email. Thời gian dùng thử 7 ngày bắt đầu từ bây giờ. Hãy đăng nhập.':
-    'Email verified. Your 7-day trial starts now. Please sign in.',
   'Đổi email': 'Change email',
   'Tài khoản này không chờ lời mời: đã được kích hoạt, hoặc là tài khoản tự đăng ký (người dùng cần mở email xác thực hoặc dùng Quên mật khẩu).':
     'This account is not waiting for an invitation: it is already activated, or it registered itself (the user opens the verification email or uses Forgot password).',
@@ -3449,6 +3438,22 @@ export const en = {
     'Your email is not verified yet. Open the link in the email to verify it before signing in.',
   'Tài khoản chưa được kích hoạt. Hãy mở email mời để đặt mật khẩu.':
     'The account is not activated yet. Open the invitation email to set your password.',
+  'Bạn đang chăm sóc tối đa {max} người nên chưa thêm được người mới. Hãy gỡ một liên kết trước nếu cần.':
+    'You already care for the maximum of {max} people, so you cannot add another. Remove a link first if needed.',
+  'Email đã được xác thực. Thời gian dùng thử 7 ngày bắt đầu từ bây giờ. Hãy đăng nhập bằng email và mật khẩu bạn đã đặt.':
+    'Your email is verified. The 7-day trial starts now. Sign in with your email and the password you set.',
+  'Kho suất sử dụng đang không hoạt động. Hãy gia hạn hoặc liên hệ quản trị hệ thống.':
+    'The license pool is not active. Renew it or contact the system administrator.',
+  'Kho đã hết suất sử dụng. Hãy thu hồi một suất hoặc mua thêm gói trước khi tạo người mới.':
+    'The pool has no free license. Revoke one or buy more before creating a new person.',
+  'Không xác thực được email.': 'The email could not be verified.',
+  'Trung tâm chưa có gói dịch vụ Business nên chưa tạo được người khiếm thị.':
+    'The centre has no Business package yet, so a visually impaired user cannot be created.',
+  'Đang xác thực email…': 'Verifying your email…',
+  'Đến trang đăng nhập': 'Go to sign in',
+  'Xác thực địa chỉ {email}.': 'Verifying {email}.',
+  'Đã gửi liên kết xác thực tới {email}. Mở email và bấm liên kết trong 24 giờ, sau đó đăng nhập bằng email và mật khẩu bạn vừa đặt. Thời gian dùng thử 7 ngày bắt đầu khi email được xác thực.':
+    'A verification link was sent to {email}. Open the email and click the link within 24 hours, then sign in with your email and the password you just set. The 7-day trial starts when the email is verified.',
   'Phía trước có bậc thềm,': 'Step ahead,',
   'cách khoảng 2 mét.': 'about 2 meters away.',
   'Người chăm sóc làm gì trên Web.': 'What caregivers do on the web.',

@@ -17,7 +17,7 @@ export interface VisionService {
   /** null: the account was created and waits for its email to be verified (BR-70). */
   register(name: string, email: string, password: string): Promise<Person | null>;
   resendVerification(email: string): Promise<string>;
-  verifyEmail(email: string, token: string, password: string): Promise<void>;
+  verifyEmail(email: string, token: string): Promise<void>;
   setPassword(email: string, token: string, password: string): Promise<void>;
   logout(): Promise<void>;
   logoutAll(): Promise<void>;

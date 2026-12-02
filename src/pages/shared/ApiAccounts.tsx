@@ -14,6 +14,8 @@ import {
   awaitingActivation,
 } from '../../services/api/accounts';
 import { ViuEmailCode } from '../../components/EmailVerification';
+import { getOrganizationPool } from '../../services/api/licenses';
+import { ServiceError } from '../../services/contracts';
 import { Form, type FieldSpec } from '../../components/Form';
 import { useNow } from '../../hooks/useNow';
 import { Badge, Confirm, Dialog, PageHead, State } from '../../components/UI';
@@ -45,6 +47,33 @@ const passwordFields: FieldSpec[] = [
   },
   { key: 'confirmation', label: msg('Nhập lại mật khẩu'), type: 'password', required: true },
 ];
+/**
+ * A centre's new visually impaired user takes one license from the pool. Without a free one the
+ * account cannot be created, so say so before a code is emailed to that person.
+ */
+async function ensureFreeLicense(actor: Person) {
+  let pool;
+  try {
+    pool = await getOrganizationPool(actor);
+  } catch (error) {
+    if (error instanceof ServiceError && error.status === 404)
+      throw new ServiceError(
+        t('Trung tâm chưa có gói dịch vụ Business nên chưa tạo được người khiếm thị.'),
+        422,
+      );
+    throw error;
+  }
+  if (pool.status !== 'Active')
+    throw new ServiceError(
+      t('Kho suất sử dụng đang không hoạt động. Hãy gia hạn hoặc liên hệ quản trị hệ thống.'),
+      422,
+    );
+  if (pool.availableLicenses <= 0)
+    throw new ServiceError(
+      t('Kho đã hết suất sử dụng. Hãy thu hồi một suất hoặc mua thêm gói trước khi tạo người mới.'),
+      422,
+    );
+}
 const viuCodeField: FieldSpec = {
   key: 'emailVerificationCode',
   label: msg('Mã xác thực email'),
@@ -480,7 +509,13 @@ function AccountEditor({
           )}
         </p>
       )}
-      {!account && viu && <ViuEmailCode email={viuEmail} onSent={setViuEmail} />}
+      {!account && viu && (
+        <ViuEmailCode
+          email={viuEmail}
+          onSent={setViuEmail}
+          beforeSend={actor.role === 'CenterAdmin' ? () => ensureFreeLicense(actor) : undefined}
+        />
+      )}
       {(account || (role && (!viu || viuEmail))) && (
         <Form
           key={role + viuEmail}

@@ -1,5 +1,6 @@
 import { t } from '../i18n';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Form } from './Form';
 import { useAuth } from '../hooks/useService';
 import { EMAIL_RESEND_SECONDS, emailVerificationApi } from '../services/api/emailVerification';
@@ -80,10 +81,13 @@ export function ResendEmailButton({
 export function ViuEmailCode({
   email,
   onSent,
+  beforeSend,
 }: {
   email: string;
   /** The address the code went to, or '' to type another one. */
   onSent: (email: string) => void;
+  /** Throws when the account could not be created anyway (limit reached, no free license). */
+  beforeSend?: () => Promise<void>;
 }) {
   const cooldown = useCooldown();
   const [busy, setBusy] = useState(false);
@@ -107,6 +111,7 @@ export function ViuEmailCode({
         ]}
         submit={t('Gửi mã xác thực')}
         onSubmit={async (values) => {
+          await beforeSend?.();
           const sent = await emailVerificationApi.sendViuCode(String(values.email));
           cooldown.start();
           onSent(sent);
@@ -152,6 +157,48 @@ export function ViuEmailCode({
           {error}
         </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * /verify-email (BE 2263aae): opening the link verifies the address; nothing is typed and no
+ * session is opened, so the person signs in afterwards.
+ */
+export function VerifyEmailStatus({ email, token }: { email: string; token: string }) {
+  const auth = useAuth();
+  const [state, setState] = useState<'pending' | 'done' | Error>('pending');
+  // The token is single use: send it once even when React runs the effect twice.
+  const sent = useRef(false);
+  useEffect(() => {
+    if (sent.current) return;
+    sent.current = true;
+    auth.verifyEmail(email, token).then(
+      () => setState('done'),
+      (error: unknown) =>
+        setState(error instanceof Error ? error : new Error(t('Không xác thực được email.'))),
+    );
+  }, [auth, email, token]);
+  if (state === 'pending') return <p role="status">{t('Đang xác thực email…')}</p>;
+  if (state === 'done')
+    return (
+      <div className="stack">
+        <p className="notice" role="status">
+          {t(
+            'Email đã được xác thực. Thời gian dùng thử 7 ngày bắt đầu từ bây giờ. Hãy đăng nhập bằng email và mật khẩu bạn đã đặt.',
+          )}
+        </p>
+        <Link className="btn primary" to="/auth/login" replace>
+          {t('Đến trang đăng nhập')}
+        </Link>
+      </div>
+    );
+  return (
+    <div className="stack">
+      <p className="notice error" role="alert">
+        {state.message}
+      </p>
+      <ResendEmailButton email={email} />
     </div>
   );
 }

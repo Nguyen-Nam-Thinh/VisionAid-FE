@@ -497,22 +497,9 @@ export function createApiAuth(
         { email },
       );
     },
-    /** Opens the verification link: the password set at registration proves it is the same person. */
-    async verifyEmail(email: string, token: string, password: string) {
-      const link = linkInput(email, token);
-      if (!password) throw fieldError('password', t('Nhập mật khẩu bạn đã đặt khi đăng ký.'));
-      try {
-        await call('/api/auth/verify-email', json({ ...link, password }));
-      } catch (error) {
-        if (error instanceof ServiceError && error.code === 'VERIFY_PASSWORD_INCORRECT')
-          throw new ServiceError(
-            error.message,
-            error.status,
-            { password: t('Mật khẩu không đúng.') },
-            error.code,
-          );
-        throw error;
-      }
+    /** Opens the verification link; nothing is typed and no session is opened (BE 2263aae). */
+    async verifyEmail(email: string, token: string) {
+      await call('/api/auth/verify-email', json(linkInput(email, token)));
     },
     /** Invitation link: the invited person sets their first password, which activates the account. */
     async setPassword(email: string, token: string, newPassword: string) {
