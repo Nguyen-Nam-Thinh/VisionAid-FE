@@ -17,7 +17,7 @@ import { Form, type FieldSpec } from '../../components/Form';
 import { useAuth, useDemoAccounts, useSession } from '../../hooks/useService';
 import { roles } from '../../constants/labels';
 import { useUI } from '../../stores/ui';
-import { ResendEmailButton } from '../../components/EmailVerification';
+import { ResendEmailButton, VerifyEmailStatus } from '../../components/EmailVerification';
 import { ServiceError } from '../../services/contracts';
 
 /** Screens opened from a link in an email; they work with or without a session. */
@@ -65,83 +65,73 @@ export function AuthPage({ action: fixedAction }: { action?: string } = {}) {
   const linkPage = auth.mode === 'api' && ['verify', 'set-password'].includes(action);
   if (!titles[action]) return <Navigate to="/not-found" replace />;
   const fields: FieldSpec[] =
-    action === 'verify'
+    action === 'set-password'
       ? [
           {
             key: 'password',
-            label: t('Mật khẩu đã đặt khi đăng ký'),
+            label: t('Mật khẩu'),
             type: 'password',
             required: true,
-            autoComplete: 'current-password',
+            autoComplete: 'new-password',
+          },
+          {
+            key: 'confirm',
+            label: t('Nhập lại mật khẩu'),
+            type: 'password',
+            required: true,
+            autoComplete: 'new-password',
           },
         ]
-      : action === 'set-password'
-        ? [
-            {
-              key: 'password',
-              label: t('Mật khẩu'),
-              type: 'password',
-              required: true,
-              autoComplete: 'new-password',
-            },
-            {
-              key: 'confirm',
-              label: t('Nhập lại mật khẩu'),
-              type: 'password',
-              required: true,
-              autoComplete: 'new-password',
-            },
-          ]
-        : action === 'check-email'
-          ? [{ key: 'email', label: t('Địa chỉ email'), type: 'email', required: true }]
-          : action === 'reset'
-            ? [
-                { key: 'email', label: t('Địa chỉ email'), type: 'email', required: true },
-                {
-                  key: 'code',
-                  label:
-                    auth.mode === 'api' ? t('Mã hoặc liên kết khôi phục') : t('Mã khôi phục demo'),
-                  type: auth.mode === 'api' ? 'password' : 'text',
-                  required: true,
-                },
-                { key: 'password', label: t('Mật khẩu mới'), type: 'password', required: true },
-                ...(auth.mode === 'api'
-                  ? [
-                      {
-                        key: 'confirm',
-                        label: t('Nhập lại mật khẩu mới'),
-                        type: 'password' as const,
-                        required: true,
-                      },
-                    ]
-                  : []),
-              ]
-            : [
-                { key: 'email', label: t('Địa chỉ email'), type: 'email', required: true },
-                ...(action === 'register'
-                  ? [{ key: 'name', label: t('Họ và tên'), required: true, min: 2, max: 200 }]
-                  : []),
-                ...(action !== 'recover'
-                  ? [
-                      {
-                        key: 'password',
-                        label: t('Mật khẩu'),
-                        type: 'password' as const,
-                        required: true,
-                      },
-                    ]
-                  : []),
-                ...(action === 'register' && auth.mode === 'api'
-                  ? [
-                      {
-                        key: 'confirm',
-                        label: t('Nhập lại mật khẩu'),
-                        type: 'password' as const,
-                        required: true,
-                      },
-                    ]
-                  : []),
-              ];
+      : action === 'check-email'
+        ? [{ key: 'email', label: t('Địa chỉ email'), type: 'email', required: true }]
+        : action === 'reset'
+          ? [
+              { key: 'email', label: t('Địa chỉ email'), type: 'email', required: true },
+              {
+                key: 'code',
+                label:
+                  auth.mode === 'api' ? t('Mã hoặc liên kết khôi phục') : t('Mã khôi phục demo'),
+                type: auth.mode === 'api' ? 'password' : 'text',
+                required: true,
+              },
+              { key: 'password', label: t('Mật khẩu mới'), type: 'password', required: true },
+              ...(auth.mode === 'api'
+                ? [
+                    {
+                      key: 'confirm',
+                      label: t('Nhập lại mật khẩu mới'),
+                      type: 'password' as const,
+                      required: true,
+                    },
+                  ]
+                : []),
+            ]
+          : [
+              { key: 'email', label: t('Địa chỉ email'), type: 'email', required: true },
+              ...(action === 'register'
+                ? [{ key: 'name', label: t('Họ và tên'), required: true, min: 2, max: 200 }]
+                : []),
+              ...(action !== 'recover'
+                ? [
+                    {
+                      key: 'password',
+                      label: t('Mật khẩu'),
+                      type: 'password' as const,
+                      required: true,
+                    },
+                  ]
+                : []),
+              ...(action === 'register' && auth.mode === 'api'
+                ? [
+                    {
+                      key: 'confirm',
+                      label: t('Nhập lại mật khẩu'),
+                      type: 'password' as const,
+                      required: true,
+                    },
+                  ]
+                : []),
+            ];
   return (
     <div className="auth">
       {/* Keyed by the screen so the story animates in again when switching sign-in and sign-up. */}
@@ -203,17 +193,14 @@ export function AuthPage({ action: fixedAction }: { action?: string } = {}) {
               : action === 'check-email'
                 ? sentTo
                   ? t(
-                      'Đã gửi liên kết xác thực tới {email}. Mở email và bấm liên kết trong 24 giờ, rồi nhập mật khẩu bạn vừa đặt để hoàn tất. Thời gian dùng thử 7 ngày bắt đầu khi email được xác thực.',
+                      'Đã gửi liên kết xác thực tới {email}. Mở email và bấm liên kết trong 24 giờ, sau đó đăng nhập bằng email và mật khẩu bạn vừa đặt. Thời gian dùng thử 7 ngày bắt đầu khi email được xác thực.',
                       { email: sentTo },
                     )
                   : t(
                       'Nhập email bạn đã đăng ký để nhận lại liên kết xác thực hoặc lời mời kích hoạt.',
                     )
                 : action === 'verify'
-                  ? t(
-                      'Xác thực địa chỉ {email}. Nhập mật khẩu bạn đã đặt khi đăng ký để chắc chắn đúng là bạn.',
-                      { email: linkEmail },
-                    )
+                  ? t('Xác thực địa chỉ {email}.', { email: linkEmail })
                   : action === 'set-password'
                     ? t(
                         'Tài khoản {email} đã được tạo cho bạn. Đặt mật khẩu để kích hoạt và đăng nhập.',
@@ -263,9 +250,14 @@ export function AuthPage({ action: fixedAction }: { action?: string } = {}) {
               )}
             </p>
           )}
+          {/* BE 2263aae: opening the link verifies the address; nothing is typed. */}
+          {action === 'verify' && linkPage && validEmailLink && (
+            <VerifyEmailStatus email={linkEmail} token={linkToken} />
+          )}
           {!(auth.mode === 'api' && session.isPending) &&
             (!emailReset || validResetLink) &&
             (!linkPage || validEmailLink) &&
+            action !== 'verify' &&
             !(action === 'check-email' && sentTo) && (
               <Form
                 key={action + email + resetEmail + resetToken + linkToken}
@@ -286,9 +278,7 @@ export function AuthPage({ action: fixedAction }: { action?: string } = {}) {
                         ? t('Tạo yêu cầu khôi phục')
                         : action === 'check-email'
                           ? t('Gửi lại email')
-                          : action === 'verify'
-                            ? t('Xác thực email')
-                            : t('Đặt mật khẩu')
+                          : t('Đặt mật khẩu')
                 }
                 onSubmit={async (v) => {
                   setMessage('');
@@ -326,14 +316,6 @@ export function AuthPage({ action: fixedAction }: { action?: string } = {}) {
                   }
                   if (action === 'check-email')
                     setMessage(await auth.resendVerification(String(v.email)));
-                  if (action === 'verify') {
-                    try {
-                      await auth.verifyEmail(linkEmail, linkToken, String(v.password));
-                    } catch (error) {
-                      throw expired(error);
-                    }
-                    nav('/auth/login', { replace: true });
-                  }
                   if (action === 'set-password') {
                     if (v.password !== v.confirm) throw Error(t('Mật khẩu xác nhận không khớp.'));
                     try {

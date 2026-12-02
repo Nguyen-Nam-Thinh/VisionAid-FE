@@ -89,15 +89,8 @@ export function useAuth() {
       return !!p;
     },
     resendVerification: (email: string) => service.resendVerification(email),
-    verifyEmail: async (email: string, token: string, password: string) => {
-      await service.verifyEmail(email, token, password);
-      await setSession(null);
-      uiStore.set({
-        notice: t(
-          'Đã xác thực email. Thời gian dùng thử 7 ngày bắt đầu từ bây giờ. Hãy đăng nhập.',
-        ),
-      });
-    },
+    // The page itself says the address is verified and points to the sign-in page.
+    verifyEmail: (email: string, token: string) => service.verifyEmail(email, token),
     setPassword: async (email: string, token: string, password: string) => {
       await service.setPassword(email, token, password);
       await setSession(null);

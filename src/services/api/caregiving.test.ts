@@ -203,3 +203,21 @@ it('rejects malformed data and links outside the selected user/account scope', a
   read.mockResolvedValue(page([{ ...link, visuallyImpairedUserId: caregiverId }]));
   await expect(api.links(caregiverId, viuId, 1)).rejects.toMatchObject({ status: 403 });
 });
+it('checks the caregiver limit on its own, before a verification code is emailed', async () => {
+  const read = vi.fn(async (path: string) =>
+    path.startsWith('/api/system-configs/public')
+      ? page([{ configKey: 'caregiving.max_vius_per_caregiver', configValue: '3' }])
+      : page([...others(2), ...own(3)]),
+  );
+  const api = createCaregivingApi(read, vi.fn());
+  await expect(api.ensureRoom(caregiverId)).rejects.toMatchObject({
+    status: 422,
+    message: expect.stringContaining('tối đa 3'),
+  });
+  read.mockImplementation(async (path: string) =>
+    path.startsWith('/api/system-configs/public')
+      ? page([{ configKey: 'caregiving.max_vius_per_caregiver', configValue: '3' }])
+      : page([...others(3), ...own(2)]),
+  );
+  await expect(api.ensureRoom(caregiverId)).resolves.toBeUndefined();
+});
