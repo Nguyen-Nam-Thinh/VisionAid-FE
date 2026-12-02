@@ -60,7 +60,37 @@ export function createCaregivingApi(get: typeof apiGet, write: typeof apiWrite =
       throw new ServiceError(t('Liên kết không thuộc tài khoản hoặc người được chọn.'), 403);
     return link;
   };
+  /**
+   * BE checks the per-caregiver limit only when linking, after the VIU account exists. Checking
+   * here, before a code is emailed, avoids an account nobody can link.
+   */
+  const ensureRoom = async (caregiverId: string) => {
+    const active = parse(
+      paged(linkSchema),
+      await get(
+        '/api/caregiver-links?page=1&pageSize=100&isActive=true&caregiverId=' +
+          encodeURIComponent(caregiverId),
+      ),
+    );
+    // A primary caregiver also receives the co-caregivers' links of the same VIUs; only the
+    // caller's own links count towards the limit.
+    const mine = new Set(
+      active.items
+        .filter((l) => l.caregiverId === caregiverId)
+        .map((l) => l.visuallyImpairedUserId),
+    );
+    const max = (await fetchLimits(get))['caregiving.max_vius_per_caregiver'];
+    if (mine.size >= max)
+      throw new ServiceError(
+        t(
+          'Bạn đang chăm sóc tối đa {max} người nên chưa thêm được người mới. Hãy gỡ một liên kết trước nếu cần.',
+          { max },
+        ),
+        422,
+      );
+  };
   return {
+    ensureRoom,
     async createUser(
       values: {
         fullName: string;
@@ -100,26 +130,7 @@ export function createCaregivingApi(get: typeof apiGet, write: typeof apiWrite =
           phoneNumber: t('Nhập số di động Việt Nam 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09.'),
           emailVerificationCode: t('Nhập mã gồm 6 chữ số đã gửi tới email của người khiếm thị.'),
         });
-      const active = parse(
-        paged(linkSchema),
-        await get(
-          '/api/caregiver-links?page=1&pageSize=100&isActive=true&caregiverId=' +
-            encodeURIComponent(caregiverId),
-        ),
-      );
-      // A primary caregiver also receives the co-caregivers' links of the same VIUs; only the
-      // caller's own links count towards the limit.
-      const mine = new Set(
-        active.items
-          .filter((l) => l.caregiverId === caregiverId)
-          .map((l) => l.visuallyImpairedUserId),
-      );
-      const max = (await fetchLimits(get))['caregiving.max_vius_per_caregiver'];
-      if (mine.size >= max)
-        throw new ServiceError(
-          t('Bạn đã có tối đa {max} liên kết hoạt động. Chưa tạo tài khoản mới.', { max }),
-          422,
-        );
+      await ensureRoom(caregiverId);
       return parse(
         userSchema,
         await write(

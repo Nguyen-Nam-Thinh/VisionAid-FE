@@ -327,13 +327,14 @@ it('BR-70: verify, set password and resend call the anonymous endpoints with the
     });
     return reply ?? ok(null);
   });
-  await auth.verifyEmail(' a@example.test ', ' tok ', 'Password@1');
+  await auth.verifyEmail(' a@example.test ', ' tok ');
   await auth.setPassword('a@example.test', 'tok', 'Password@1');
   expect(await auth.resendVerification('a@example.test')).toContain('a@example.test');
   expect(calls).toEqual([
     {
       path: '/api/auth/verify-email',
-      body: { email: 'a@example.test', token: 'tok', password: 'Password@1' },
+      // BE 2263aae: the link alone verifies; no password is sent.
+      body: { email: 'a@example.test', token: 'tok' },
     },
     {
       path: '/api/auth/set-password',
@@ -345,18 +346,17 @@ it('BR-70: verify, set password and resend call the anonymous endpoints with the
   await expect(auth.setPassword('a@example.test', 'tok', 'weak')).rejects.toMatchObject({
     status: 400,
   });
-  await expect(auth.verifyEmail('a@example.test', '', 'Password@1')).rejects.toMatchObject({
+  await expect(auth.verifyEmail('a@example.test', '')).rejects.toMatchObject({
     code: 'EMAIL_TOKEN_INVALID',
   });
   expect(calls).toHaveLength(3);
-  // A wrong password marks the field; the link keeps working.
+  // A used or expired link keeps the BE code so the page can offer a new email.
   reply = Response.json(
-    { status: 422, detail: 'Mật khẩu không đúng.', errorCode: 'VERIFY_PASSWORD_INCORRECT' },
+    { status: 422, detail: 'Liên kết hết hạn.', errorCode: 'EMAIL_TOKEN_INVALID' },
     { status: 422 },
   );
-  await expect(auth.verifyEmail('a@example.test', 'tok', 'Wrong@123')).rejects.toMatchObject({
-    code: 'VERIFY_PASSWORD_INCORRECT',
-    fields: { password: expect.any(String) },
+  await expect(auth.verifyEmail('a@example.test', 'tok')).rejects.toMatchObject({
+    code: 'EMAIL_TOKEN_INVALID',
   });
 });
 it('signs in right away when an older BE still answers registration with tokens', async () => {
