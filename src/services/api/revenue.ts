@@ -69,8 +69,8 @@ export const transactionTypeLabels: Record<z.infer<typeof transactionType>, stri
   Refund: msg('Hoàn tiền'),
 });
 export const channelLabels: Record<string, string> = labelMap({
-  B2C: msg('Gia đình (B2C)'),
-  B2B: msg('Trung tâm (B2B)'),
+  B2C: msg('Gia đình'),
+  B2B: msg('Trung tâm'),
 });
 
 // Mirrors GetRevenueReportValidator so a bad range is explained before calling the BE.

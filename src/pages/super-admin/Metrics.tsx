@@ -90,9 +90,9 @@ export function Metrics() {
             columns={[
               { label: t('Ngày'), render: (m) => m.day },
               { label: t('Mô hình'), render: (m) => m.model },
-              { label: 'Latency', render: (m) => m.latency + ' ms' },
+              { label: t('Thời gian xử lý'), render: (m) => m.latency + ' ms' },
               { label: t('Thành công / tổng'), render: (m) => `${m.successes} / ${m.total}` },
-              { label: 'Confidence', render: (m) => (m.confidence * 100).toFixed(1) + '%' },
+              { label: t('Độ tin cậy'), render: (m) => (m.confidence * 100).toFixed(1) + '%' },
             ]}
           />
         </div>

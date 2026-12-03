@@ -115,7 +115,7 @@ export const timelineTypes = [
 ] as const;
 export const timelineTypeLabels: Record<string, string> = labelMap({
   ObstacleDetection: msg('Phát hiện vật cản'),
-  NavigationGuidance: msg('Hướng dẫn dẫn đường'),
+  NavigationGuidance: msg('Chỉ dẫn di chuyển'),
   Ocr: msg('Đọc chữ'),
   QrScan: msg('Quét QR'),
   FaceRecognition: msg('Nhận diện'),

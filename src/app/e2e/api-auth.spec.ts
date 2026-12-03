@@ -411,7 +411,7 @@ test('13b: metrics, audit and delivery filters, details and independent errors',
   };
   const failure = {
     id,
-    sourceType: 'Emergency',
+    sourceType: 'EmergencyEvent',
     emergencyEventId: id,
     locationBoundaryEventId: null,
     recipientId: id,
@@ -533,7 +533,11 @@ test('13b: metrics, audit and delivery filters, details and independent errors',
   await page.screenshot({ path: 'test-results/stage13b-delivery-mobile.png', fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole('button', { name: 'Chi tiết', exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('<script>not executable</script>');
+  // The provider's raw text is never shown (nor run): it becomes a plain sentence.
+  await expect(page.getByRole('dialog')).toContainText('Dịch vụ gửi thông báo gặp lỗi');
+  await expect(page.getByRole('dialog')).not.toContainText('<script>');
+  await expect(page.getByRole('dialog')).toContainText('Cảnh báo khẩn cấp');
+  expect(await page.locator('dialog script').count()).toBe(0);
   await page.screenshot({ path: 'test-results/stage13b-dialog-mobile.png', fullPage: false });
   await page.keyboard.press('Escape');
   statusError = true;
@@ -1104,7 +1108,7 @@ test('12a: scoped activity history, dates, pagination, all details and revoked a
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Ghế', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Trang sau' }).click();
-  await expect(dialog.getByText('door', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Cửa', { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   for (const [kind, content] of [
     ['ocr', '<script>alert(1)</script>'],
@@ -6758,7 +6762,7 @@ test('FE-35: Super Admin revenue report with date and grouping filters', async (
   await expect(page.getByRole('heading', { name: 'Báo cáo doanh thu' })).toBeVisible();
   await expect(page.getByText('Doanh thu ròng')).toBeVisible();
   await expect(page.getByText(/4\.500\.000/).first()).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Theo kênh' })).toContainText('Trung tâm (B2B)');
+  await expect(page.getByRole('region', { name: 'Theo kênh' })).toContainText('Trung tâm');
   await expect(page.getByRole('region', { name: 'Theo loại giao dịch' })).toContainText(
     'Mua gói Business',
   );

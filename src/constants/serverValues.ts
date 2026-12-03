@@ -93,6 +93,8 @@ export const voiceCommandLabels: Record<string, string> = labelMap({
 
 // The 80 COCO classes YOLOv8 reports on the phone.
 const objects: Record<string, string> = labelMap({
+  // Not in the YOLO list, but the app sends it for doorways.
+  door: msg('Cửa'),
   person: msg('Người'),
   bicycle: msg('Xe đạp'),
   car: msg('Ô tô'),
@@ -197,8 +199,10 @@ export function elapsedText(minutes: number) {
   return h % 24 ? t('{d} ngày {h} giờ', { d, h: h % 24 }) : t('{d} ngày', { d });
 }
 export const serverValue = (value: string | null | undefined, map: Record<string, string>) =>
-  value ? (map[value] ?? value) : '';
-export const objectLabel = (name: string) => objects[name.trim().toLowerCase()] ?? name;
+  // A value the BE adds later reads "Khác" instead of its English code.
+  value ? (map[value] ?? t('Khác')) : '';
+export const objectLabel = (name: string) =>
+  objects[name.trim().toLowerCase()] ?? t('Vật cản khác');
 export const obstacleLabel = (objectClass: string, distance: string) => {
   const where = distanceLabels[distance];
   return where ? `${objectLabel(objectClass)} ${where}` : objectLabel(objectClass);

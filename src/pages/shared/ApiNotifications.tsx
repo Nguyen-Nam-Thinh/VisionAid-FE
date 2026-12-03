@@ -405,7 +405,7 @@ function Notifications({ actor }: { actor: Person }) {
                     {notificationTypes[
                       (selected?.notificationType ??
                         review.notificationType) as keyof typeof notificationTypes
-                    ] ?? String(review.notificationType)}
+                    ] ?? t('Khác')}
                   </dd>
                 </div>
                 <div>
@@ -420,7 +420,7 @@ function Notifications({ actor }: { actor: Person }) {
                   <dd>
                     {targetRoles[
                       (selected?.targetRole ?? review.targetRole) as keyof typeof targetRoles
-                    ] ?? String(review.targetRole)}
+                    ] ?? t('Khác')}
                   </dd>
                 </div>
                 <div>

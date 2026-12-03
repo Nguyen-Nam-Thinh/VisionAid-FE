@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { createInboxApi, parseDelivery } from './inbox';
+import { createInboxApi, failureReasonText, parseDelivery } from './inbox';
 import { createActivityApi, mapLink } from './activity';
 import type { Person } from '../../models/domain';
 
@@ -153,4 +153,17 @@ it('reads the activity timeline and guidance logs of a linked care recipient onl
   ).rejects.toMatchObject({ status: 403 });
   expect(mapLink(10.78, 106.7)).toContain('10.78,106.7');
   expect(mapLink(null, 106.7)).toBeNull();
+});
+it('explains provider failures in plain words and never shows their English codes', () => {
+  // Several devices failing the same way read as one sentence.
+  expect(failureReasonText('NotRegistered; NotRegistered')).toBe(
+    'Thiết bị đã đăng ký không còn hợp lệ. Người nhận cần bật lại thông báo.',
+  );
+  expect(failureReasonText('No active FCM device tokens for user')).toContain('chưa bật nhận');
+  expect(failureReasonText('Recipient email not verified')).toContain('chưa xác thực');
+  expect(failureReasonText('QuotaExceeded')).toContain('quá tải');
+  expect(failureReasonText('Something the provider made up')).toBe(
+    'Dịch vụ gửi thông báo gặp lỗi. Hãy thử gửi lại sau.',
+  );
+  expect(failureReasonText(null)).toBe('');
 });

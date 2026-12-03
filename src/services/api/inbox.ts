@@ -181,20 +181,44 @@ export type LookupFilters = {
   pageSize?: number;
 };
 /** BE failure_reason (NotificationFailureReasons, Firebase/SMTP errors) in plain words. */
-export function failureReasonText(reason: string | null | undefined) {
-  if (!reason) return '';
+/** One provider message (FCM error code, SMTP error, BE constant) in plain Vietnamese. */
+function oneReason(reason: string) {
   if (reason.startsWith('No active FCM device tokens'))
     return t(
       'Người nhận chưa bật nhận thông báo trên thiết bị nào (trình duyệt ở trang Hồ sơ hoặc ứng dụng điện thoại).',
     );
   if (reason.includes('Firebase has not been initialized'))
     return t('Máy chủ chưa cấu hình dịch vụ thông báo đẩy (Firebase).');
-  if (/not ?found|unregistered|registration[- ]token/i.test(reason))
+  // FCM: NotRegistered / Unregistered / "Requested entity was not found" / invalid token.
+  if (
+    /not ?registered|unregistered|not ?found|registration[- ]token|invalid ?argument/i.test(reason)
+  )
     return t('Thiết bị đã đăng ký không còn hợp lệ. Người nhận cần bật lại thông báo.');
-  if (/sender ?id|mismatch/i.test(reason))
+  if (/sender ?id|mismatch|third ?party ?auth/i.test(reason))
     return t('Thiết bị đăng ký với dự án Firebase khác với máy chủ.');
+  if (/quota|rate|too many/i.test(reason))
+    return t('Dịch vụ gửi thông báo đang quá tải. Hãy thử gửi lại sau.');
+  if (/unavailable|internal|timeout|timed out/i.test(reason))
+    return t('Dịch vụ gửi thông báo tạm thời không phản hồi. Hãy thử gửi lại sau.');
   if (reason.startsWith('Recipient email not found')) return t('Người nhận chưa có địa chỉ email.');
-  return reason;
+  if (reason.startsWith('Recipient email not verified'))
+    return t('Người nhận chưa xác thực địa chỉ email nên không gửi email.');
+  if (/smtp|mailbox|mail ?server|authentication/i.test(reason))
+    return t('Máy chủ email không gửi được thư này.');
+  // Anything else is a provider message in English: never show it as it is.
+  return t('Dịch vụ gửi thông báo gặp lỗi. Hãy thử gửi lại sau.');
+}
+/**
+ * Why a notification was not delivered. BE keeps the provider's own text, sometimes several
+ * device errors joined by "; " ("NotRegistered; NotRegistered"): each becomes one plain sentence.
+ */
+export function failureReasonText(reason: string | null | undefined) {
+  if (!reason) return '';
+  const parts = reason
+    .split(';')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return [...new Set(parts.map(oneReason))].join(' ');
 }
 /** "Fcm:Sent" → { channel: 'Fcm', status: 'Sent' }. */
 export function parseDelivery(value: string) {

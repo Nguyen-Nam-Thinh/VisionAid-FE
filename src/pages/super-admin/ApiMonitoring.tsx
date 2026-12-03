@@ -23,7 +23,7 @@ import {
 import type { Person } from '../../models/domain';
 import { SearchPicker } from '../../components/SearchPicker';
 import { notificationTypes } from '../../services/api/notifications';
-import { failureReasonText } from '../../services/api/inbox';
+import { deliveryStatusLabels, failureReasonText } from '../../services/api/inbox';
 import { searchAccounts } from '../../services/api/pickers';
 import { accountsApi } from '../../services/api/accounts';
 import { FilterPanel } from '../../components/FilterPanel';
@@ -139,7 +139,7 @@ const entities: Record<string, string> = labelMap({
 });
 const entityText = (raw: string) => {
   const key = raw.toLowerCase().replace(/_/g, '').replace(/logs$/, 'log').replace(/s$/, '');
-  return entities[key] ?? entities[key + 's'] ?? raw;
+  return entities[key] ?? entities[key + 's'] ?? t('Dữ liệu khác');
 };
 // AI models BE aggregates metrics for, named by what they do; the model name stays in brackets.
 const models: Record<string, string> = labelMap({
@@ -162,23 +162,24 @@ function valueText(key: string, value: string | number | boolean | null) {
       ? t('Hệ thống hoặc chưa ghi nhận')
       : t('Chưa có dữ liệu');
   if (typeof value === 'boolean') return value ? t('Có') : t('Không');
-  if (key === 'failureReason') return failureReasonText(String(value)) || String(value);
+  if (key === 'failureReason') return failureReasonText(String(value));
   if (key === 'sourceTable' || key === 'targetTable') return entityText(String(value));
-  if (key === 'decision') return tText(decisions.get(String(value)) ?? String(value));
-  if (key === 'engineUsed') return engineLabels[String(value)] ?? String(value);
+  if (key === 'decision') return tText(decisions.get(String(value)) ?? msg('Khác'));
+  if (key === 'engineUsed') return engineLabels[String(value)] ?? t('Khác');
   if (key === 'modelName') return models[String(value)] ?? String(value);
-  if (key === 'sourceType') return sourceTypes[String(value)] ?? String(value);
+  if (key === 'sourceType') return sourceTypes[String(value)] ?? t('Khác');
   // yyyy-MM-dd → dd/MM/yyyy, like every other date on the web.
   if (key === 'metricDate') return String(value).split('-').reverse().join('/');
   if (key.endsWith('At')) return formatTime(String(value));
   if (key.endsWith('Ms')) return value + ' ms';
   if (key === 'avgConfidence') return (Number(value) * 100).toFixed(1) + '%';
-  if (key === 'channel') return channelLabels[String(value)] ?? String(value);
+  if (key === 'channel') return channelLabels[String(value)] ?? t('Khác');
   if (key === 'notificationType')
-    return notificationTypes[String(value) as keyof typeof notificationTypes] ?? String(value);
+    return notificationTypes[String(value) as keyof typeof notificationTypes] ?? t('Khác');
   if (key === 'actionType')
-    return auditActionLabels[String(value) as keyof typeof auditActionLabels] ?? String(value);
-  if (key === 'status' && value === 'Failed') return t('Thất bại');
+    return auditActionLabels[String(value) as keyof typeof auditActionLabels] ?? t('Khác');
+  // Pending / Sent / Delivered / Failed in words; the raw code was shown for all but Failed.
+  if (key === 'status') return deliveryStatusLabels[String(value)] ?? t('Khác');
   return String(value);
 }
 // Audit actions are a fixed list: match the typed text against the translated labels and codes.
@@ -225,7 +226,7 @@ function RetryButton({
                 : result.status === 'Pending'
                   ? t('Đang gửi lại; trạng thái sẽ được cập nhật sau.')
                   : t('Gửi lại vẫn thất bại: {reason}', {
-                      reason: result.failureReason || t('không rõ lý do'),
+                      reason: failureReasonText(result.failureReason) || t('không rõ lý do'),
                     }),
             );
           } catch (error) {
