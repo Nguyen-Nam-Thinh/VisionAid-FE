@@ -91,7 +91,7 @@ export function packageInput(values: Fields, current?: LicensePackage) {
     featureFlags = JSON.parse(String(values.featureFlags || '{}'));
   } catch {
     throw new ServiceError(
-      t('Danh sách tính năng cần đúng định dạng, mỗi giá trị là true hoặc false.'),
+      t('Danh sách tính năng không đúng định dạng. Mỗi tính năng chỉ được Bật hoặc Tắt.'),
       400,
       {
         featureFlags: t('Dữ liệu không đúng định dạng.'),

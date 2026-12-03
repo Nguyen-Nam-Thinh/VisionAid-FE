@@ -13,7 +13,7 @@ import { SearchPicker } from '../../components/SearchPicker';
 import type { Person } from '../../models/domain';
 
 const statusLabel = (status: string) =>
-  (alertLabels as Record<string, string | undefined>)[status] ?? status;
+  (alertLabels as Record<string, string | undefined>)[status] ?? t('Khác');
 
 /**
  * UC-173: alert handling by the organization's caregivers. BE scopes the data: Admin sees any

@@ -410,7 +410,7 @@ function PackageEditor({
               <p>
                 {t('Mã: {code} · Loại: {packageType} · không thể thay đổi', {
                   code: current.code,
-                  packageType: packageTypeLabels[current.packageType] ?? current.packageType,
+                  packageType: packageTypeLabels[current.packageType] ?? t('Khác'),
                 })}
               </p>
             )}

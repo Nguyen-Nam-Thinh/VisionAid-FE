@@ -942,7 +942,7 @@ function RecentAudit({ actor }: { actor: Person }) {
             {items.map((item) => (
               <li key={item.id}>
                 <strong>
-                  {auditActionLabels[item.actionType as AuditAction] ?? String(item.actionType)}
+                  {auditActionLabels[item.actionType as AuditAction] ?? t('Thao tác khác')}
                 </strong>
                 <p>{item.actorName ? String(item.actorName) : t('Hệ thống')}</p>
                 <time dateTime={String(item.performedAt)}>

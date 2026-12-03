@@ -138,7 +138,7 @@ export function validateConfigValue(config: SystemConfig, value: string) {
     }
   }
   if (config.valueType === 'Boolean' && !['true', 'false'].includes(value))
-    throw fieldError('value', t('Giá trị phải là true hoặc false.'));
+    throw fieldError('value', t('Hãy chọn Bật hoặc Tắt.'));
   if (config.valueType === 'Json') {
     try {
       JSON.parse(value);
