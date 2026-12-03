@@ -31,9 +31,7 @@ export function GpsMap(props: {
   if (!runtime.mapboxToken)
     return (
       <p className="notice">
-        {t(
-          'Chưa cấu hình VITE_MAPBOX_PUBLIC_TOKEN nên chưa hiển thị bản đồ; dữ liệu tọa độ ở bảng bên dưới.',
-        )}
+        {t('Bản đồ chưa được cấu hình nên chưa hiển thị; vị trí được liệt kê ở bảng bên dưới.')}
       </p>
     );
   return (

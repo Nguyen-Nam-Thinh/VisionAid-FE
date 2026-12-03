@@ -169,7 +169,7 @@ export function ActivityTimeline({
             {t('Dòng thời gian')}
           </AnimatedTabs.Trigger>
           <AnimatedTabs.Trigger value="guidance" className="tabs-trigger">
-            {t('Hướng dẫn dẫn đường')}
+            {t('Chỉ dẫn di chuyển')}
           </AnimatedTabs.Trigger>
         </AnimatedTabs.List>
         <AnimatedTabs.Content value="timeline">
@@ -279,7 +279,7 @@ function Guidance({ actor, viuId, range }: { actor: Person; viuId: string; range
         <div
           className="table-scroll"
           role="region"
-          aria-label={t('Hướng dẫn dẫn đường')}
+          aria-label={t('Chỉ dẫn di chuyển')}
           tabIndex={0}
         >
           <table style={{ minWidth: 760 }}>
@@ -311,7 +311,7 @@ function Guidance({ actor, viuId, range }: { actor: Person; viuId: string; range
             </tbody>
           </table>
           {!data.items.length && (
-            <p className="empty">{t('Chưa có hướng dẫn dẫn đường được ghi nhận.')}</p>
+            <p className="empty">{t('Chưa có chỉ dẫn di chuyển nào được ghi nhận.')}</p>
           )}
         </div>
       )}

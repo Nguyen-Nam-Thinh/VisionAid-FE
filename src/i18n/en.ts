@@ -1543,7 +1543,6 @@ export const en = {
   'Phản hồi phiên đăng nhập không hợp lệ.': 'Invalid sign-in session response.',
   'Không thể lưu phiên. Cho phép bộ nhớ trình duyệt rồi đăng nhập lại.':
     'Could not save the session. Allow browser storage and sign in again.',
-  'Chưa cấu hình VITE_API_BASE_URL.': 'VITE_API_BASE_URL is not configured.',
   'Không kết nối được máy chủ. Kiểm tra mạng và địa chỉ Web.':
     'Could not reach the server. Check your network and the Web address.',
   'Phản hồi máy chủ không đúng định dạng.': 'The server response has an unexpected format.',
@@ -1619,7 +1618,6 @@ export const en = {
   'Nhập số hợp lệ, dùng dấu chấm cho phần thập phân.':
     'Enter a valid number, using a dot for decimals.',
   'Giá trị nằm ngoài giới hạn cấu hình.': 'The value is outside the configuration limits.',
-  'Giá trị phải là true hoặc false.': 'The value must be true or false.',
   'Dữ liệu không đúng định dạng.': 'Invalid JSON.',
   'Giá trị không nằm trong lựa chọn được hỗ trợ.': 'The value is not one of the supported options.',
   'Nhập URL STUN hợp lệ, không chứa thông tin đăng nhập.':
@@ -1796,8 +1794,6 @@ export const en = {
   'Bạn không có quyền quản lý gói này.': 'You are not allowed to manage this plan.',
   'Mã gói không hợp lệ.': 'Invalid plan code.',
   'Dữ liệu gói không hợp lệ. Hãy tải lại.': 'Invalid plan data. Please reload.',
-  'Danh sách tính năng cần đúng định dạng, mỗi giá trị là true hoặc false.':
-    'Feature flags must be JSON with true/false values.',
   'Kiểm tra thông tin gói: giá hợp lệ, số lượng/ngày là số nguyên và danh sách tính năng chỉ chứa true/false.':
     'Check the plan details: a valid price, whole numbers for quantities/days and flags containing only true/false.',
   'Máy chủ trả về sai gói.': 'The server returned the wrong plan.',
@@ -1941,7 +1937,6 @@ export const en = {
   'Doanh thu theo tháng': 'Revenue by month',
   'Dữ liệu báo cáo doanh thu từ máy chủ không hợp lệ.':
     'The revenue report data from the server is invalid.',
-  'Gia đình (B2C)': 'Families (B2C)',
   'Giao dịch': 'Transactions',
   'Giao dịch chưa thu tiền': 'Unpaid transactions',
   'Giao dịch đã thanh toán': 'Paid transactions',
@@ -1960,7 +1955,6 @@ export const en = {
   'Theo kênh': 'By channel',
   'Theo loại giao dịch': 'By transaction type',
   Tháng: 'Month',
-  'Trung tâm (B2B)': 'Centers (B2B)',
   'Trung tâm có doanh thu cao nhất': 'Top centers by revenue',
   'Xem theo': 'Group by',
   'trung bình {value}/đơn': 'average {value} per order',
@@ -2143,8 +2137,6 @@ export const en = {
   'Chưa ghi nhận': 'Not recorded',
   'Bản đồ vị trí; danh sách tương đương ở bảng bên dưới':
     'Location map; the equivalent list is in the table below',
-  'Chưa cấu hình VITE_MAPBOX_PUBLIC_TOKEN nên chưa hiển thị bản đồ; dữ liệu tọa độ ở bảng bên dưới.':
-    'VITE_MAPBOX_PUBLIC_TOKEN is not configured, so no map is shown; coordinates are in the table below.',
   'Không hiển thị được bản đồ. Dữ liệu tọa độ vẫn ở bảng bên dưới.':
     'The map could not be shown. Coordinates are still in the table below.',
   'Không tải được bản đồ Mapbox ({p1}). Dữ liệu tọa độ vẫn ở bảng bên dưới.':
@@ -2498,12 +2490,12 @@ export const en = {
   'Tất cả hoạt động': 'All activities',
   'Cách xem': 'View',
   'Dòng thời gian': 'Timeline',
-  'Hướng dẫn dẫn đường': 'Navigation guidance',
+  'Chỉ dẫn di chuyển': 'Navigation guidance',
   'Câu đã đọc': 'Spoken text',
   'Người xử lý': 'Handled by',
   'Mỗi dòng là một quyết định dẫn đường. "Điện thoại tự quyết định" là khi máy chủ chậm, mất mạng hoặc chưa có phiên; câu đã đọc trống nghĩa là ứng dụng không nói gì.':
     'Each row is one guidance decision. "Decided on the phone" means the server was slow, offline or had no session; an empty spoken text means the app stayed silent.',
-  'Chưa có hướng dẫn dẫn đường được ghi nhận.': 'No navigation guidance recorded yet.',
+  'Chưa có chỉ dẫn di chuyển nào được ghi nhận.': 'No navigation guidance recorded yet.',
   'Nơi quyết định': 'Decided by',
   'Không nói gì': 'Not spoken',
   'Phản hồi': 'Response',
@@ -2650,7 +2642,7 @@ export const en = {
   'Chỉ máy chủ dùng': 'Server only',
   'Chọn bộ xử lý tạo hướng dẫn đi đường: JEV, Groq hoặc theo quy tắc.':
     'Choose the engine that creates walking directions: JEV, Groq or rule-based.',
-  'Cuộc gọi không được trả lời sau ngần này sẽ được ghi là gọi nhỡ.':
+  'Cuộc gọi không được trả lời sau khoảng thời gian này sẽ được ghi là gọi nhỡ.':
     'A call not answered within this time is marked as missed.',
   'Cuộc gọi tự kết thúc khi đạt thời lượng này.':
     'A call ends automatically when it reaches this length.',
@@ -2753,7 +2745,7 @@ export const en = {
     'Photos taken for text reading are deleted after this many days; the text is kept.',
   'Ảnh chụp kèm cảnh báo bị xóa sau số tháng này; thông tin cảnh báo vẫn được giữ.':
     'Photos attached to alerts are deleted after this many months; the alert is kept.',
-  'Ứng dụng di động chờ ít nhất ngần này giữa hai lần đọc to thông báo.':
+  'Ứng dụng di động chờ ít nhất khoảng thời gian này giữa hai lần đọc to thông báo.':
     'The mobile app waits at least this long between two spoken announcements.',
   'Ứng dụng di động đọc được': 'Readable by the mobile app',
   'Khi tắt, không tạo được liên kết thanh toán mới; giao dịch đang chờ vẫn được xử lý.':
@@ -3453,6 +3445,31 @@ export const en = {
   'Xác thực địa chỉ {email}.': 'Verifying {email}.',
   'Đã gửi liên kết xác thực tới {email}. Mở email và bấm liên kết trong 24 giờ, sau đó đăng nhập bằng email và mật khẩu bạn vừa đặt. Thời gian dùng thử 7 ngày bắt đầu khi email được xác thực.':
     'A verification link was sent to {email}. Open the email and click the link within 24 hours, then sign in with your email and the password you just set. The 7-day trial starts when the email is verified.',
+  'Dịch vụ gửi thông báo gặp lỗi. Hãy thử gửi lại sau.':
+    'The notification service reported an error. Try sending again later.',
+  'Dịch vụ gửi thông báo tạm thời không phản hồi. Hãy thử gửi lại sau.':
+    'The notification service is not responding right now. Try sending again later.',
+  'Dịch vụ gửi thông báo đang quá tải. Hãy thử gửi lại sau.':
+    'The notification service is overloaded. Try sending again later.',
+  'Dữ liệu khác': 'Other data',
+  Khác: 'Other',
+  'Kênh khác': 'Other channel',
+  'Lệnh khác': 'Other command',
+  'Máy chủ email không gửi được thư này.': 'The email server could not send this message.',
+  'Người nhận chưa xác thực địa chỉ email nên không gửi email.':
+    'The recipient has not verified their email address, so no email was sent.',
+  'Thao tác khác': 'Other action',
+  'Vật cản khác': 'Other obstacle',
+  khác: 'other',
+  'đọc chữ trên máy chủ': 'server text reading',
+  'Bản đồ chưa được cấu hình nên chưa hiển thị; vị trí được liệt kê ở bảng bên dưới.':
+    'The map is not configured yet; the locations are listed in the table below.',
+  'Web chưa được cấu hình địa chỉ máy chủ. Hãy liên hệ quản trị hệ thống.':
+    'The web app has no server address configured. Contact the system administrator.',
+  'Hãy chọn Bật hoặc Tắt.': 'Choose On or Off.',
+  'Danh sách tính năng không đúng định dạng. Mỗi tính năng chỉ được Bật hoặc Tắt.':
+    'The feature list is not in the right format. Each feature can only be On or Off.',
+  'Cửa': 'Door',
   'Phía trước có bậc thềm,': 'Step ahead,',
   'cách khoảng 2 mét.': 'about 2 meters away.',
   'Người chăm sóc làm gì trên Web.': 'What caregivers do on the web.',

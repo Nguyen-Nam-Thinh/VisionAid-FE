@@ -125,7 +125,7 @@ const copy: Record<string, ConfigCopy> = {
   },
   'tts.cooldown_seconds': {
     name: msg('Khoảng nghỉ giữa hai lần đọc thông báo'),
-    hint: msg('Ứng dụng di động chờ ít nhất ngần này giữa hai lần đọc to thông báo.'),
+    hint: msg('Ứng dụng di động chờ ít nhất khoảng thời gian này giữa hai lần đọc to thông báo.'),
     unit: msg('giây'),
   },
   license_validation_cache_ttl_seconds: {
@@ -171,7 +171,7 @@ const copy: Record<string, ConfigCopy> = {
   },
   webrtc_ring_timeout_seconds: {
     name: msg('Thời gian đổ chuông'),
-    hint: msg('Cuộc gọi không được trả lời sau ngần này sẽ được ghi là gọi nhỡ.'),
+    hint: msg('Cuộc gọi không được trả lời sau khoảng thời gian này sẽ được ghi là gọi nhỡ.'),
     unit: msg('giây'),
   },
   payos_enabled: {

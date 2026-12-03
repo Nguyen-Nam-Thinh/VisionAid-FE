@@ -97,7 +97,11 @@ export function createApiAuth(
     init: RequestInit = {},
     responseType: 'json' | 'blob' = 'json',
   ) {
-    if (!baseUrl) throw new ServiceError(t('Chưa cấu hình VITE_API_BASE_URL.'), 501);
+    if (!baseUrl)
+      throw new ServiceError(
+        t('Web chưa được cấu hình địa chỉ máy chủ. Hãy liên hệ quản trị hệ thống.'),
+        501,
+      );
     let response: unknown;
     try {
       response = await request<unknown>(

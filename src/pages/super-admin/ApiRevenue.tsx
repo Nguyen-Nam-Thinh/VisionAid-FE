@@ -179,7 +179,7 @@ function ReportView({ data }: { data: RevenueReport }) {
           head={t('Kênh')}
           money={money}
           rows={data.byChannel.map((c) => ({
-            label: channelLabels[c.channel] ?? c.channel,
+            label: channelLabels[c.channel] ?? t('Kênh khác'),
             revenue: c.revenue,
             transactions: c.transactions,
           }))}

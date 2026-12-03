@@ -39,7 +39,7 @@ function inboxTarget(actor: Person, item: InboxItem) {
   return null;
 }
 const noticeTitle = (item: InboxItem) =>
-  notificationCopy(item).title || inboxTypeLabels[item.notificationType] || item.notificationType;
+  notificationCopy(item).title || inboxTypeLabels[item.notificationType] || t('Thông báo');
 
 /** Mark-read actions shared by the bell and the inbox page; both refresh the same queries. */
 function useInboxActions(actor: Person) {

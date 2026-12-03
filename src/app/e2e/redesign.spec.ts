@@ -93,6 +93,8 @@ for (const email of ['caregiver@demo.vn', 'center@demo.vn', 'admin@demo.vn']) {
     await page.getByLabel('Địa chỉ email').fill(email);
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
     await expect(page).toHaveURL(/dashboard/);
+    // The menu loads after the overview; read the links once it is there.
+    await expect(page.locator('.sidebar a[href]').nth(5)).toBeAttached();
     const routes = await page
       .locator('.sidebar a[href]')
       .evaluateAll((links) =>

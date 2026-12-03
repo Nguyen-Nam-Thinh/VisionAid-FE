@@ -91,7 +91,7 @@ function display(key: string, value: ActivityRecord[string]) {
   if (typeof value === 'boolean') return value ? t('Có') : t('Không');
   if (key.endsWith('At')) return formatTime(String(value));
   if (key.endsWith('Score')) return `${(Number(value) * 100).toFixed(1)}%`;
-  if (key === 'matchedCommand') return voiceCommandLabels[String(value)] ?? String(value);
+  if (key === 'matchedCommand') return voiceCommandLabels[String(value)] ?? t('Lệnh khác');
   // BE 86a0424: "Nhìn giúp tôi" rows carry ocrEngine = VisionAssist/Gemini|Groq|VietOCR|None.
   if (key === 'ocrEngine' && String(value).startsWith('VisionAssist/')) {
     const engine = String(value).slice('VisionAssist/'.length);
@@ -103,7 +103,9 @@ function display(key: string, value: ActivityRecord[string]) {
             ? t('AI Groq')
             : engine === 'None'
               ? t('không đọc được')
-              : engine,
+              : engine === 'VietOCR'
+                ? t('đọc chữ trên máy chủ')
+                : t('khác'),
     });
   }
   if (key.endsWith('Ms')) return `${value} ${t('mili giây')}`;
@@ -117,7 +119,7 @@ function display(key: string, value: ActivityRecord[string]) {
     'triggerMethod',
     'languageDetected',
   ].includes(key)
-    ? values[String(value)] || resultLabels[String(value)] || String(value)
+    ? values[String(value)] || resultLabels[String(value)] || t('Khác')
     : String(value);
 }
 function Pager({
