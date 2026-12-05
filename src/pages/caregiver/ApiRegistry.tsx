@@ -11,6 +11,7 @@ import { useLimit } from '../../hooks/useLimit';
 import { caregivingApi } from '../../services/api/caregiving';
 import {
   registryApi,
+  registryPhoto,
   serverFailed,
   type RegistryPerson,
   type RegistryImage,
@@ -410,6 +411,8 @@ function RegistryPhotos({
 }: Scope & { id: string; onClose: () => void; refresh: () => Promise<unknown> }) {
   const minPhotos = useLimit('face_registry.min_photos_to_activate');
   const [pending, setPending] = useState(false);
+  // Several photos go up one after another: "2/3" while the second is on its way.
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [removing, setRemoving] = useState<RegistryImage | null>(null);
@@ -464,27 +467,64 @@ function RegistryPhotos({
                     e.preventDefault();
                     const form = e.currentTarget;
                     const data = new FormData(form);
-                    const file = data.get('photo');
-                    if (!(file instanceof File) || !file.size) {
-                      setError(t('Hãy chọn một ảnh.'));
+                    const files = data
+                      .getAll('photo')
+                      .filter((file): file is File => file instanceof File && file.size > 0);
+                    if (!files.length) {
+                      setError(t('Hãy chọn ít nhất một ảnh.'));
                       return;
                     }
-                    setPending(true);
                     setError('');
                     setNotice('');
+                    // Check every photo first: one wrong file means none is sent.
+                    for (const file of files) {
+                      try {
+                        await registryPhoto(file);
+                      } catch (err) {
+                        setError(
+                          t('Ảnh “{name}” không dùng được: {reason} Chưa tải ảnh nào lên.', {
+                            name: file.name,
+                            reason: errorText(err, t('Không đọc được ảnh.')),
+                          }),
+                        );
+                        return;
+                      }
+                    }
+                    setPending(true);
+                    const primary = data.has('primary');
+                    let done = 0;
                     try {
-                      await registryApi.upload(actor, viuId, id, file, data.has('primary'));
+                      // One at a time, in order: only the first may become the primary photo.
+                      for (const file of files) {
+                        setProgress({ done: done + 1, total: files.length });
+                        try {
+                          await registryApi.upload(actor, viuId, id, file, primary && done === 0);
+                        } catch (err) {
+                          setError(
+                            t('Đã tải {done}/{total} ảnh. Ảnh “{name}” lỗi: {reason}', {
+                              done,
+                              total: files.length,
+                              name: file.name,
+                              reason: errorText(err, t('Không thể tải ảnh.')),
+                            }) +
+                              (serverFailed(err)
+                                ? t(' Tải lại và kiểm tra số ảnh trước khi gửi lại để tránh trùng.')
+                                : ''),
+                          );
+                          return;
+                        }
+                        done++;
+                      }
                       form.reset();
-                      setNotice(t('Đã tải ảnh lên.'));
-                    } catch (err) {
-                      setError(
-                        errorText(err, t('Không thể tải ảnh.')) +
-                          (serverFailed(err)
-                            ? t(' Tải lại và kiểm tra số ảnh trước khi gửi lại để tránh trùng.')
-                            : ''),
+                      setNotice(
+                        files.length === 1
+                          ? t('Đã tải ảnh lên.')
+                          : t('Đã tải {count} ảnh lên.', { count: files.length }),
                       );
                     } finally {
+                      // Counts and "enough photos to recognise" stay right even after a failure.
                       await reload();
+                      setProgress(null);
                       setPending(false);
                     }
                   }}
@@ -494,6 +534,7 @@ function RegistryPhotos({
                     <FileInput
                       name="photo"
                       accept="image/jpeg,image/png,image/webp"
+                      multiple
                       required
                       disabled={pending}
                     />
@@ -510,7 +551,11 @@ function RegistryPhotos({
                     </label>
                   </div>
                   <button className="btn primary" disabled={pending}>
-                    {pending ? t('Đang xử lý…') : t('Tải ảnh lên')}
+                    {progress && progress.total > 1
+                      ? t('Đang tải {done}/{total}…', progress)
+                      : pending
+                        ? t('Đang xử lý…')
+                        : t('Tải ảnh lên')}
                   </button>
                 </form>
               ) : (
