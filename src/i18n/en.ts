@@ -617,15 +617,12 @@ export const en = {
     'The save result was not confirmed. Reload the registry before resubmitting to avoid duplicates.',
   'Ảnh người thân': 'Family member photos',
   'Ảnh của {displayName}': 'Photos of {displayName}',
-  'Hãy chọn một ảnh.': 'Please choose a photo.',
   'Đã tải ảnh lên.': 'Photo uploaded.',
   'Không thể tải ảnh.': 'Could not upload the photo.',
   ' Tải lại và kiểm tra số ảnh trước khi gửi lại để tránh trùng.':
     ' Reload and check the photo count before resubmitting to avoid duplicates.',
-  'Chọn ảnh người thân': 'Choose a family member photo',
   'JPEG, PNG hoặc WebP, tối đa 10 MB mỗi ảnh. Chỉ tải ảnh bạn được phép sử dụng. Ảnh được gửi lên máy chủ để xử lý nhận diện.':
     'JPEG, PNG or WebP, up to 10 MB each. Only upload photos you are allowed to use. Photos are sent to the server for recognition processing.',
-  'Đặt ảnh vừa tải làm ảnh chính': 'Set the uploaded photo as primary',
   'Tải ảnh lên': 'Upload photo',
   'Bạn có quyền xem ảnh, chưa có quyền quản lý gương mặt.':
     'You can view photos but do not have face management permission.',
@@ -3469,7 +3466,17 @@ export const en = {
   'Hãy chọn Bật hoặc Tắt.': 'Choose On or Off.',
   'Danh sách tính năng không đúng định dạng. Mỗi tính năng chỉ được Bật hoặc Tắt.':
     'The feature list is not in the right format. Each feature can only be On or Off.',
-  'Cửa': 'Door',
+  Cửa: 'Door',
+  'Chọn ảnh người thân': 'Choose photos of the person',
+  'Hãy chọn ít nhất một ảnh.': 'Choose at least one photo.',
+  'Đang tải {done}/{total}…': 'Uploading {done}/{total}…',
+  'Đã tải {count} ảnh lên.': '{count} photos uploaded.',
+  'Đã tải {done}/{total} ảnh. Ảnh “{name}” lỗi: {reason}':
+    '{done}/{total} photos uploaded. Photo “{name}” failed: {reason}',
+  'Đặt ảnh vừa tải làm ảnh chính': 'Make the uploaded photo the main one',
+  'Ảnh “{name}” không dùng được: {reason} Chưa tải ảnh nào lên.':
+    'Photo “{name}” cannot be used: {reason} No photo was uploaded.',
+  'Đã chọn {count} tệp': '{count} files chosen',
   'Phía trước có bậc thềm,': 'Step ahead,',
   'cách khoảng 2 mét.': 'about 2 meters away.',
   'Người chăm sóc làm gì trên Web.': 'What caregivers do on the web.',

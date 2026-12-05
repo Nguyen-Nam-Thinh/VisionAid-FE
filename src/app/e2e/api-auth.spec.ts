@@ -1898,10 +1898,29 @@ test('10: registry CRUD, authenticated photos, revoked permissions and recoverab
   await expect(dialog.getByRole('alert')).toContainText('tránh trùng');
   expect(person.images).toHaveLength(0);
   failUpload = false;
-  for (let i = 1; i <= 3; i++) {
-    await upload();
-    await expect(dialog.getByRole('img')).toHaveCount(i);
-  }
+  const picker = () => dialog.getByLabel('Chọn ảnh người thân');
+  const send = () => dialog.getByRole('button', { name: 'Tải ảnh lên', exact: true }).click();
+  // One unreadable file stops the whole batch before anything is sent.
+  const sent = writes.length;
+  await picker().setInputFiles([
+    { name: 'fixture.png', mimeType: 'image/png', buffer: png },
+    { name: 'ghi-chu.png', mimeType: 'image/png', buffer: Buffer.from('not an image') },
+  ]);
+  await send();
+  await expect(dialog.getByRole('alert')).toContainText('ghi-chu.png');
+  await expect(dialog.getByRole('alert')).toContainText('Chưa tải ảnh nào lên');
+  expect(writes.length).toBe(sent);
+  // Several photos in one go, sent one after another.
+  await picker().setInputFiles([
+    { name: 'mat-truoc.png', mimeType: 'image/png', buffer: png },
+    { name: 'mat-nghieng.png', mimeType: 'image/png', buffer: png },
+  ]);
+  await send();
+  await expect(dialog.getByRole('img')).toHaveCount(2);
+  await expect(page.getByText('Đã tải 2 ảnh lên.')).toBeVisible();
+  expect(writes.slice(sent).filter((w) => w.startsWith('POST'))).toHaveLength(2);
+  await upload();
+  await expect(dialog.getByRole('img')).toHaveCount(3);
   await expect(
     dialog.getByText('Đã có 3 ảnh, điện thoại đã nhận ra được người này', { exact: false }),
   ).toBeVisible();
