@@ -1,4 +1,5 @@
 import { Building2, RefreshCw } from 'lucide-react';
+import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
 import { formatPhone } from '../../services/api/phone';
 import { t, msg } from '../../i18n';
@@ -81,6 +82,14 @@ function Pagination({
           {t('Trang sau')}
         </button>
       )}
+      <PageJump
+        page={data.page}
+        pages={data.totalPages}
+        busy={busy}
+        onGo={(n) => {
+          change(n);
+        }}
+      />
     </div>
   );
 }

@@ -207,7 +207,13 @@ export function configValue(config: { configKey: string; configValue: string; va
   const { configKey, configValue: raw, valueType } = config;
   if (valueType === 'Boolean') return raw === 'true' ? t('Bật') : raw === 'false' ? t('Tắt') : raw;
   if (configKey === 'hybrid_navigation_engine')
-    return raw === 'RULE_BASED' ? t('Theo quy tắc') : raw === 'GROQ' ? 'Groq' : raw;
+    return raw === 'RULE_BASED'
+      ? t('Theo quy tắc (không dùng AI)')
+      : raw === 'GROQ'
+        ? t('AI dự phòng (Groq)')
+        : raw === 'JEV'
+          ? t('AI chính (JEV)')
+          : raw;
   if (valueType === 'Integer' || valueType === 'Decimal') {
     const value = Number(raw);
     if (raw.trim() === '' || !Number.isFinite(value)) return raw;

@@ -246,7 +246,7 @@ function CreateInvitation({ actor, onClose }: { actor: Person; onClose: () => vo
                           {item.acceptedByName
                             ? item.acceptedByName +
                               (item.acceptedAt ? ' · ' + formatLocaleDateTime(item.acceptedAt) : '')
-                            : '—'}
+                            : t('Chưa ai nhận')}
                         </td>
                       </tr>
                     ))}

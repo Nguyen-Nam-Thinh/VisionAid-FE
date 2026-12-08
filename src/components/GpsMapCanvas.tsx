@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { runtime } from '../configs/runtime';
+import { mapLocale } from './mapLocale';
 import { coordinates, mapPoints, mapView, type MapPoint } from '../services/maps/adapter';
 
 // Street map only: the documents do not ask for a satellite view, and Mapbox limits satellite
@@ -44,6 +45,7 @@ export default function GpsMapCanvas({
       center: [106.7, 10.78],
       zoom: 11,
       language: locale,
+      locale: mapLocale(),
       cooperativeGestures: true,
     });
     instance.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');

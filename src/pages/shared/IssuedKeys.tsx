@@ -1,4 +1,5 @@
 import { t, formatLocaleDateTime } from '../../i18n';
+import { PageJump } from '../../components/PageJump';
 import { useEffect, useState } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, RefreshCw, Search } from 'lucide-react';
@@ -125,14 +126,14 @@ export function IssuedKeys({ actor }: { actor: Person }) {
                   <td>
                     <Badge tone={tones[item.state]}>{keyStateLabels[item.state]}</Badge>
                   </td>
-                  <td>{item.note || '—'}</td>
+                  <td>{item.note || t('Không có ghi chú')}</td>
                   <td>{formatLocaleDateTime(item.createdAt)}</td>
                   <td>
                     {item.state === 'Activated' && item.periodEnd
                       ? formatLocaleDateTime(item.periodEnd)
                       : item.keyExpiresAt
                         ? formatLocaleDateTime(item.keyExpiresAt)
-                        : '—'}
+                        : t('Không có hạn')}
                   </td>
                   <td>
                     {item.activatedBy ? (
@@ -144,7 +145,7 @@ export function IssuedKeys({ actor }: { actor: Person }) {
                     ) : item.revokedAt ? (
                       t('Thu hồi lúc {time}', { time: formatLocaleDateTime(item.revokedAt) })
                     ) : (
-                      '—'
+                      t('Chưa kích hoạt')
                     )}
                   </td>
                   <td>
@@ -220,6 +221,16 @@ export function IssuedKeys({ actor }: { actor: Person }) {
               >
                 <ChevronRight size={16} />
               </button>
+            )}
+            {data && (
+              <PageJump
+                page={data.page}
+                pages={data.totalPages}
+                busy={query.isFetching}
+                onGo={(n) => {
+                  setPage(n);
+                }}
+              />
             )}
           </div>
         </footer>

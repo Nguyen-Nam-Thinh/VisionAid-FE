@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { PageTabs } from '../../components/PageTabs';
+import { PageJump } from '../../components/PageJump';
 import { t, msg, tText, formatNumber } from '../../i18n';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -373,6 +374,14 @@ function Reports({ actor }: { actor: Person }) {
                           {t('Trang sau')}
                         </button>
                       )}
+                      <PageJump
+                        page={members.data.page}
+                        pages={members.data.totalPages}
+                        busy={members.isFetching}
+                        onGo={(n) => {
+                          setPage(n);
+                        }}
+                      />
                     </div>
                   )}
                 </State>

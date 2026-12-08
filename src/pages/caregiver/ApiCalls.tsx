@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { PageJump } from '../../components/PageJump';
 import { t, formatLocaleDateTime } from '../../i18n';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -181,7 +182,7 @@ function History({ actor }: { actor: Person }) {
                       {call.durationSeconds === null
                         ? ['Missed', 'Rejected'].includes(call.status)
                           ? t('Không kết nối')
-                          : '—'
+                          : t('Đang diễn ra')
                         : callLength(call.durationSeconds)}
                     </td>
                     <td>
@@ -229,6 +230,17 @@ function History({ actor }: { actor: Person }) {
                 {t('Trang sau')}
               </button>
             )}
+            {result.data && (
+              <PageJump
+                page={result.data.page}
+                pages={result.data.totalPages}
+                busy={result.isFetching}
+                onGo={(n) => {
+                  setPage(n);
+                  setSelected(null);
+                }}
+              />
+            )}
           </div>
           {selected && (
             <Dialog title={t('Chi tiết cuộc gọi')} onClose={() => setSelected(null)}>
@@ -247,8 +259,8 @@ function History({ actor }: { actor: Person }) {
                     <dd>{time(selected.startedAt)}</dd>
                   </div>
                   <div>
-                    <dt>{t('Chấp nhận')}</dt>
-                    <dd>{time(selected.connectedAt)}</dd>
+                    <dt>{t('Lúc bắt máy')}</dt>
+                    <dd>{selected.connectedAt ? time(selected.connectedAt) : t('Chưa bắt máy')}</dd>
                   </div>
                   <div>
                     <dt>{t('Kết thúc')}</dt>
@@ -261,7 +273,7 @@ function History({ actor }: { actor: Person }) {
                 </dl>
                 <p className="muted">
                   {t(
-                    'Trạng thái chấp nhận do máy chủ ghi nhận không chứng minh âm thanh hoặc hình ảnh đã kết nối.',
+                    'Giờ bắt máy là lúc máy chủ ghi nhận; chưa chắc hai bên đã nghe, thấy được nhau.',
                   )}
                 </p>
               </div>

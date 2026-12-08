@@ -1,4 +1,5 @@
 import { t, formatLocaleDateTime } from '../../i18n';
+import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
 import { useState } from 'react';
 import { keepPreviousData, useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -19,6 +20,7 @@ import {
   engineLabels,
   timelineDetail,
   timelineResult,
+  qrContentText,
 } from '../../constants/serverValues';
 import type { Person } from '../../models/domain';
 
@@ -29,7 +31,7 @@ function Place({ latitude, longitude }: { latitude: number | null; longitude: nu
       {t('Xem bản đồ')}
     </a>
   ) : (
-    <>—</>
+    <>{t('Không có vị trí')}</>
   );
 }
 
@@ -69,6 +71,7 @@ function Pages({
           {t('Trang sau')}
         </button>
       )}
+      <PageJump page={page} pages={pages} busy={busy} onGo={onPage} />
     </div>
   );
 }
@@ -230,13 +233,13 @@ function Timeline({
                 <tr key={item.activityType + item.sourceId}>
                   <td>{formatLocaleDateTime(item.occurredAt)}</td>
                   <td>{timelineTypeLabels[item.activityType] ?? item.activityLabel}</td>
-                  <td>{timelineDetail(item.activityType, item.detail) || '—'}</td>
-                  <td>{timelineResult(item.activityType, item.result) || '—'}</td>
-                  <td>{item.spokenText || '—'}</td>
+                  <td>{timelineDetail(item.activityType, item.detail) || t('Không có')}</td>
+                  <td>{timelineResult(item.activityType, item.result) || t('Không có')}</td>
+                  <td>{qrContentText(item.spokenText) || t('Không đọc thành tiếng')}</td>
                   <td>
                     <Place latitude={item.latitude} longitude={item.longitude} />
                   </td>
-                  <td>{item.actorName || '—'}</td>
+                  <td>{item.actorName || t('Không có')}</td>
                 </tr>
               ))}
             </tbody>

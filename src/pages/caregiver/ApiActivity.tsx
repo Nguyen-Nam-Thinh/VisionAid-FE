@@ -1,4 +1,5 @@
 import { Download, LayoutList, ListOrdered, RefreshCw } from 'lucide-react';
+import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
 import { PageTabs } from '../../components/PageTabs';
 import { t, msg, labelMap, tText, getLocale } from '../../i18n';
@@ -22,7 +23,12 @@ import { toCsv, downloadCsv } from '../../services/csv';
 import { formatTime } from '../../constants/labels';
 import type { Person } from '../../models/domain';
 import { uiStore, useUI } from '../../stores/ui';
-import { objectLabel, resultLabels, voiceCommandLabels } from '../../constants/serverValues';
+import {
+  objectLabel,
+  qrContentText,
+  resultLabels,
+  voiceCommandLabels,
+} from '../../constants/serverValues';
 import { ActivityTimeline } from './ActivityTimeline';
 
 const labels: Record<string, string> = labelMap({
@@ -108,6 +114,7 @@ function display(key: string, value: ActivityRecord[string]) {
                 : t('khác'),
     });
   }
+  if (key === 'qrContent' || key === 'spokenText') return qrContentText(String(value));
   if (key.endsWith('Ms')) return `${value} ${t('mili giây')}`;
   return [
     'detectionMode',
@@ -158,6 +165,14 @@ function Pager({
           {t('Trang sau')}
         </button>
       )}
+      <PageJump
+        page={data.page}
+        pages={data.totalPages}
+        busy={busy}
+        onGo={(n) => {
+          onPage(n);
+        }}
+      />
     </div>
   );
 }
@@ -197,7 +212,11 @@ function Events({ actor, viuId, sessionId }: { actor: Person; viuId: string; ses
                   <td>{display('confidenceScore', item.confidenceScore)}</td>
                   <td>{display('distanceRange', item.distanceRange)}</td>
                   <td>{display('alertIssued', item.alertIssued)}</td>
-                  <td>{item.spokenText ? String(item.spokenText) : '—'}</td>
+                  <td>
+                    {item.spokenText
+                      ? qrContentText(String(item.spokenText))
+                      : t('Không đọc thành tiếng')}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -542,6 +561,15 @@ function Activity({ actor }: { actor: Person }) {
                   {t('Trang sau')}
                 </button>
               )}
+              <PageJump
+                page={users.data.page}
+                pages={users.data.totalPages}
+                busy={users.isFetching}
+                onGo={(n) => {
+                  setPage(n);
+                  setSelected('');
+                }}
+              />
             </div>
           )}
           {!users.data?.items.length && <p>{t('Chưa có người được chăm sóc phù hợp.')}</p>}

@@ -1,4 +1,6 @@
 import { runtime } from '../../configs/runtime';
+import { PageJump } from '../../components/PageJump';
+import { MapLink } from '../../components/MapLink';
 import { errorText } from '../../services/http/serverMessages';
 import { ArrowRight, MapPinned, RefreshCw, Siren } from 'lucide-react';
 import { formatPhone } from '../../services/api/phone';
@@ -285,6 +287,14 @@ function Alerts({ actor }: { actor: Person }) {
                         {t('Trang sau')}
                       </button>
                     )}
+                    <PageJump
+                      page={query.data.page}
+                      pages={query.data.totalPages}
+                      busy={query.isFetching}
+                      onGo={(n) => {
+                        setFilters({ ...filters, page: n });
+                      }}
+                    />
                   </div>
                 </>
               )}
@@ -465,6 +475,14 @@ function BoundaryAlerts({ actor }: { actor: Person }) {
                     {t('Trang sau')}
                   </button>
                 )}
+                <PageJump
+                  page={query.data.page}
+                  pages={query.data.totalPages}
+                  busy={query.isFetching}
+                  onGo={(n) => {
+                    setFilters({ ...filters, page: n });
+                  }}
+                />
               </div>
             </>
           )}
@@ -631,8 +649,11 @@ function AlertDetail({ actor, id, onClose }: { actor: Person; id: string; onClos
                   <div>
                     <dt>{t('Vị trí ghi nhận')}</dt>
                     <dd>
-                      {t('Vĩ độ:')} {event.latitude ?? t('Không có dữ liệu')} {t('· Kinh độ:')}{' '}
-                      {event.longitude ?? t('Không có dữ liệu')}
+                      <MapLink
+                        latitude={event.latitude}
+                        longitude={event.longitude}
+                        fallback={t('Điện thoại không gửi kèm vị trí')}
+                      />
                     </dd>
                   </div>
                   <div>
@@ -744,7 +765,7 @@ function AlertDetail({ actor, id, onClose }: { actor: Person; id: string; onClos
                 )}
                 {event.notifications && (
                   <>
-                    <h3>{t('Đã thông báo cho')}</h3>
+                    <h3 aria-hidden="true">{t('Đã thông báo cho')}</h3>
                     <div className="table-scroll">
                       <table>
                         <caption className="sr-only">{t('Đã thông báo cho')}</caption>

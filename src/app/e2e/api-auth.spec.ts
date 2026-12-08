@@ -200,7 +200,7 @@ test('U7b: Hybrid filters, pagination, metadata dialog and errors', async ({ pag
   expect(requests.at(-1)?.searchParams.get('engineUsed')).toBe('RuleBased');
   expect(requests.at(-1)?.searchParams.get('dateTo')).toBe('2026-10-11T16:59:59.9999999Z');
   await page.getByRole('button', { name: 'Trang sau', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Trang 2/2');
+  await expect(page.getByLabel('Trang', { exact: true })).toHaveValue('2');
   await page.screenshot({ path: 'test-results/stageU7b-desktop.png', fullPage: true });
   await page.getByRole('button', { name: 'Chi tiết', exact: true }).click();
   const dialog = page.getByRole('dialog');
@@ -735,7 +735,7 @@ test('12b: organization report totals, UTC days, member pagination and scope err
     '0',
   );
   await openTab(page, 'Thành viên hiện tại');
-  await expect(page.getByText('11 thành viên · Trang 1/2')).toBeVisible();
+  await expect(page.getByText('11 thành viên', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Trang sau', exact: true }).click();
   await expect(page.getByText('Thành viên trang hai')).toBeVisible();
   await openTab(page, 'Hoạt động của trung tâm');
@@ -1080,7 +1080,7 @@ test('12a: scoped activity history, dates, pagination, all details and revoked a
     .getByRole('combobox', { name: 'Người được chăm sóc', exact: true })
     .selectOption(viuId);
   await openTab(page, 'Theo loại hoạt động');
-  await expect(page.getByText('21 kết quả · Trang 1/2')).toBeVisible();
+  await expect(page.getByText('21 kết quả', { exact: true })).toBeVisible();
   // Panel 0 searches care recipients, panel 1 holds this list's dates (the trace tab is hidden).
   await openFilters(page, 1);
   await page.getByLabel('Từ ngày', { exact: true }).filter({ visible: true }).fill('2026-10-11');
@@ -1096,7 +1096,7 @@ test('12a: scoped activity history, dates, pagination, all details and revoked a
     )
     .toBe(true);
   await page.getByRole('button', { name: 'Trang sau', exact: true }).last().click();
-  await expect(page.getByText('21 kết quả · Trang 2/2')).toBeVisible();
+  await expect(page.getByLabel('Trang', { exact: true }).last()).toHaveValue('2');
   await page.screenshot({ path: 'test-results/stage12a-list-desktop.png', fullPage: true });
   await page.setViewportSize({ width: 375, height: 812 });
   await page.screenshot({ path: 'test-results/stage12a-list-mobile.png', fullPage: true });
@@ -1117,7 +1117,7 @@ test('12a: scoped activity history, dates, pagination, all details and revoked a
     ['voice', 'Đọc văn bản'],
   ]) {
     await page.getByRole('combobox', { name: 'Loại hoạt động', exact: true }).selectOption(kind);
-    await expect(page.getByText('21 kết quả · Trang 1/2')).toBeVisible();
+    await expect(page.getByText('21 kết quả', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Chi tiết', exact: true }).click();
     await expect(dialog.getByText(content, { exact: true })).toBeVisible();
     await expect(dialog.getByText('private/secret.jpg')).toHaveCount(0);
@@ -4535,7 +4535,7 @@ test('stage 8b preferences save false, reload and surface failure without succes
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
   await expect(actionDialog(page)).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('cell', { name: 'Tắt nếu không bắt buộc' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Đã tắt (trừ loại bắt buộc)' })).toBeVisible();
   fail = true;
   await page.getByRole('button', { name: 'Chỉnh sửa', exact: true }).click();
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
