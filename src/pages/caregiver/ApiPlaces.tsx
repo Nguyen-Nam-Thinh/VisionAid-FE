@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { PageJump } from '../../components/PageJump';
 import { t, tText } from '../../i18n';
 import { Toast } from '../../components/UI';
 import { useState } from 'react';
@@ -122,6 +123,15 @@ function Places({ actor }: { actor: Person }) {
                   {t('Trang sau')}
                 </button>
               )}
+              <PageJump
+                page={users.data.page}
+                pages={users.data.totalPages}
+                busy={users.isFetching}
+                onGo={(n) => {
+                  setPage(n);
+                  setSelected('');
+                }}
+              />
             </div>
           )}
           {!users.data?.items.length && <p>{t('Chưa có người được chăm sóc phù hợp.')}</p>}
@@ -487,7 +497,7 @@ function PlaceEditor({
                       ? initial[field.key]
                         ? t('Bật')
                         : t('Tắt')
-                      : String(initial[field.key] ?? '—')}
+                      : String(initial[field.key] || t('Chưa có'))}
                   </dd>
                 </div>
               ))}

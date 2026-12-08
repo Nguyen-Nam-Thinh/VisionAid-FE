@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { PageJump } from './PageJump';
 import { errorText } from '../services/http/serverMessages';
 import { containsText } from '../services/api/textSearch';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -405,6 +406,7 @@ export function DataTable<T extends { id: string }>({
             >
               <ChevronRight size={16} />
             </button>
+            <PageJump page={current} pages={pages} onGo={setPage} />
           </div>
         )}
       </footer>

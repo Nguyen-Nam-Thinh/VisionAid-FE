@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { PageJump } from '../../components/PageJump';
 import { t, msg, labelMap } from '../../i18n';
 import { Toast, CardActions } from '../../components/UI';
 import { useState } from 'react';
@@ -162,8 +163,8 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
                 }}
               >
                 <option value="">{t('Tất cả')}</option>
-                <option value="true">{t('Đang mở')}</option>
-                <option value="false">{t('Ngừng mở')}</option>
+                <option value="true">{t('Đang bán')}</option>
+                <option value="false">{t('Ngừng bán')}</option>
               </select>
             </label>
           )}
@@ -181,7 +182,7 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
                   <th>{t('Gói')}</th>
                   <th>{t('Giá tháng')}</th>
                   <th>{t('Thời hạn')}</th>
-                  <th>{t('Số người dùng')}</th>
+                  <th>{t('Quy mô')}</th>
                   {(admin || buyer) && <th>{t('Thao tác')}</th>}
                 </tr>
               </thead>
@@ -197,7 +198,7 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
                             {p.code} · {packageTypeLabels[p.packageType] ?? p.packageType}
                           </p>
                           <p className="package-meta">
-                            {p.isActive ? t('Đang mở') : t('Ngừng mở')}
+                            {p.isActive ? t('Đang bán') : t('Ngừng bán')}
                           </p>
                         </>
                       ) : (
@@ -221,7 +222,9 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
                     <td>
                       {t('{durationDays} ngày', { durationDays: p.durationDays })}
                       <p className="package-meta">
-                        {t('Dùng thử: {trialDays} ngày', { trialDays: p.trialDays })}
+                        {p.trialDays
+                          ? t('Dùng thử: {trialDays} ngày', { trialDays: p.trialDays })
+                          : t('Không có dùng thử')}
                       </p>
                     </td>
                     <td>
@@ -289,8 +292,6 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
                 {admin
                   ? t('{count} gói', { count: query.data.totalCount })
                   : t('Chỉ hiển thị các gói phù hợp với tài khoản của bạn.')}
-                {query.data.totalPages > 1 &&
-                  ' · ' + t('Trang {page}/{total}', { page, total: query.data.totalPages })}
               </span>
               {(query.data.hasPreviousPage || query.data.hasNextPage) && (
                 <button
@@ -310,6 +311,14 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
                   {t('Trang sau')}
                 </button>
               )}
+              <PageJump
+                page={query.data.page}
+                pages={query.data.totalPages}
+                busy={query.isFetching}
+                onGo={(n) => {
+                  setPage(n);
+                }}
+              />
             </footer>
           )}
         </State>

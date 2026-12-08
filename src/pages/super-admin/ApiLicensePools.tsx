@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { PageJump } from '../../components/PageJump';
 import { t, formatLocaleDateTime, formatNumber } from '../../i18n';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -33,7 +34,7 @@ function Pools({ actor }: { actor: Person }) {
     <>
       <PageHead
         title={t('Kho suất sử dụng các trung tâm')}
-        description={t('Số gói dịch vụ đã dùng, còn trống và hạn dùng của từng trung tâm.')}
+        description={t('Số suất sử dụng đã cấp, còn trống và hạn dùng của từng trung tâm.')}
       />
       <section className="glass card stack">
         <FilterPanel
@@ -97,7 +98,7 @@ function Pools({ actor }: { actor: Person }) {
                   </dd>
                 </div>
                 <div>
-                  <dt>{t('Gói dịch vụ đã dùng')}</dt>
+                  <dt>{t('Suất sử dụng đã cấp')}</dt>
                   <dd>
                     {t('{used}/{total} ({percent}%)', {
                       used: formatNumber(summary.usedSeats),
@@ -213,6 +214,14 @@ function Pools({ actor }: { actor: Person }) {
                     {t('Trang sau')}
                   </button>
                 )}
+                <PageJump
+                  page={pools.page}
+                  pages={pools.totalPages}
+                  busy={query.isFetching}
+                  onGo={(n) => {
+                    setPage(n);
+                  }}
+                />
               </div>
             </>
           )}

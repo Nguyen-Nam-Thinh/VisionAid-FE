@@ -24,7 +24,9 @@ import { canBrowsePackages } from '../../services/api/packages';
 import { LicenseKeys } from './LicenseKeys';
 
 const dateLabel = (date?: string | null) =>
-  date ? formatLocaleDateTime(date) : t('Chưa có thời hạn từ máy chủ');
+  date
+    ? formatLocaleDateTime(date, { day: '2-digit', month: '2-digit', year: 'numeric' })
+    : t('Chưa có thời hạn');
 
 export function ApiLicense() {
   const maxVius = useLimit('caregiving.max_vius_per_caregiver');
@@ -105,7 +107,9 @@ export function ApiLicense() {
                   </div>
                   <p>{licenseSummary(user, undefined, warning)}</p>
                   {personal && (
-                    <p>{t('Thời hạn hồ sơ: {p1}', { p1: dateLabel(user.licenseExpiresAt) })}</p>
+                    <p>
+                      {t('Dùng được đến hết ngày {p1}', { p1: dateLabel(user.licenseExpiresAt) })}
+                    </p>
                   )}
                   {(canBrowsePackages(user) || (user.role === 'CenterAdmin' && user.orgId)) && (
                     <div className="row">
@@ -145,7 +149,7 @@ export function ApiLicense() {
                               <dd>{subscriptionLabels[detail.data.status]}</dd>
                             </div>
                             <div>
-                              <dt>{t('Hết hạn kỳ sử dụng')}</dt>
+                              <dt>{t('Hết hạn ngày')}</dt>
                               <dd>{dateLabel(periodEnd)}</dd>
                             </div>
                             <div>

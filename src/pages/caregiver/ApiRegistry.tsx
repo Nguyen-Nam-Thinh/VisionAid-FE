@@ -1,4 +1,5 @@
 import { FileInput } from '../../components/FileInput';
+import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
 import { containsText } from '../../services/api/textSearch';
 import { RefreshCw } from 'lucide-react';
@@ -132,6 +133,15 @@ function Registry({ actor }: { actor: Person }) {
                   {t('Trang sau')}
                 </button>
               )}
+              <PageJump
+                page={users.data.page}
+                pages={users.data.totalPages}
+                busy={users.isFetching}
+                onGo={(n) => {
+                  setPage(n);
+                  setSelected('');
+                }}
+              />
             </div>
           )}
           {!users.data?.items.length && <p>{t('Chưa có người được chăm sóc phù hợp.')}</p>}
@@ -237,7 +247,7 @@ function RegistryList({ actor, viuId, name }: Scope & { name: string }) {
                           {t('{imageCount} ảnh', { imageCount: item.imageCount })}
                         </p>
                       </td>
-                      <td>{item.relationship || '—'}</td>
+                      <td>{item.relationship || t('Chưa ghi')}</td>
                       <td>
                         <Badge tone={item.isActive ? 'green' : 'amber'}>
                           {item.isActive ? t('Hoạt động') : t('Chưa hoạt động')}
@@ -392,7 +402,7 @@ function RegistryEditor({
               {fields.map((field) => (
                 <div key={field.key}>
                   <dt>{tText(field.label)}</dt>
-                  <dd>{String(initial[field.key] || '—')}</dd>
+                  <dd>{String(initial[field.key] || t('Chưa có'))}</dd>
                 </div>
               ))}
             </dl>

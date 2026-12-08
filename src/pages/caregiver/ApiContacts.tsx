@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
 import { formatPhone } from '../../services/api/phone';
 import { t } from '../../i18n';
@@ -169,6 +170,15 @@ function Contacts({ actor }: { actor: Person }) {
                   {t('Trang sau')}
                 </button>
               )}
+              <PageJump
+                page={users.data.page}
+                pages={users.data.totalPages}
+                busy={users.isFetching}
+                onGo={(n) => {
+                  setPage(n);
+                  setSelected('');
+                }}
+              />
             </div>
           )}
           {!users.data?.items.length && (

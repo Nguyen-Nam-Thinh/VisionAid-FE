@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { PageJump } from '../../components/PageJump';
 import { viuWord } from '../../constants/labels';
 import { t, formatLocaleDateTime } from '../../i18n';
 import { Toast } from '../../components/UI';
@@ -149,6 +150,14 @@ export function LicenseAssignments({ actor }: { actor: Person }) {
                   {t('Trang sau')}
                 </button>
               )}
+              <PageJump
+                page={query.data.page}
+                pages={query.data.totalPages}
+                busy={false}
+                onGo={(n) => {
+                  setPage(n);
+                }}
+              />
             </div>
           </>
         )}

@@ -403,10 +403,12 @@ export function licenseSummary(user: Person, now = Date.now(), warning: LicenseW
   switch (user.licenseStatus) {
     case 'Trial':
       return t('Đang dùng thử{p0}.', {
-        p0: days === null ? '' : t(' · Còn {days} ngày theo thời hạn hồ sơ', { days }),
+        p0: days === null ? '' : t(' · còn {days} ngày', { days }),
       });
     case 'Active':
-      return t('Gói dịch vụ đang hoạt động theo trạng thái máy chủ.');
+      return days === null
+        ? t('Gói dịch vụ đang hoạt động.')
+        : t('Gói dịch vụ đang hoạt động · còn {days} ngày.', { days });
     case 'Expired':
       if (warning?.kind === 'grace')
         return t(

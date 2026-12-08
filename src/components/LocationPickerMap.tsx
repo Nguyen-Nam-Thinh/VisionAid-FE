@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { runtime } from '../configs/runtime';
+import { mapLocale } from './mapLocale';
 
 const style = 'mapbox://styles/mapbox/streets-v12';
 const circleSource = 'picker-radius';
@@ -56,6 +57,7 @@ export default function LocationPickerMap({
       center: [lng ?? 106.7, lat ?? 10.78],
       zoom: lat === null ? 11 : 16,
       language: locale,
+      locale: mapLocale(),
     });
     instance.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
     instance.on('error', () => {

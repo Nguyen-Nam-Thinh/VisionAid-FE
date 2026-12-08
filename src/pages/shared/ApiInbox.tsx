@@ -1,4 +1,5 @@
 import { t, formatLocaleDateTime } from '../../i18n';
+import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
 import { viuWord } from '../../constants/labels';
 import { useState } from 'react';
@@ -451,6 +452,14 @@ function Inbox({ actor }: { actor: Person }) {
                     {t('Trang sau')}
                   </button>
                 )}
+                <PageJump
+                  page={data.page}
+                  pages={data.totalPages}
+                  busy={query.isFetching}
+                  onGo={(n) => {
+                    setFilters({ ...filters, page: n });
+                  }}
+                />
               </div>
             </footer>
           )}

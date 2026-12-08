@@ -112,10 +112,11 @@ export function translate(
 }
 applyDocumentLang(current);
 /** Translates with the current locale. Call during render or when the text is produced. */
-// Result summaries read "12 kết quả · Trang 1/1"; with a single page the page part says nothing.
-const singlePage = / · (Trang|Page) 1\/1$/;
+// Result summaries read "152 cuộc gọi · Trang 12/16". The page part is dropped: with one page it
+// says nothing, and with several the pager's "Trang [12] / 16" box beside it already shows it.
+const pagePart = / · (Trang|Page) \d+\/\d+$/;
 export const t = (id: MessageId, params?: MessageParams) =>
-  translate(current, id, params).replace(singlePage, '');
+  translate(current, id, params).replace(pagePart, '');
 /** Translates text that is only known at runtime (stored labels); unknown text is returned as is. */
 export const tText = (text: string, params?: MessageParams) => translate(current, text, params);
 /** Marks module-level copy for translation later at render time (`t(label)`); returns the id. */

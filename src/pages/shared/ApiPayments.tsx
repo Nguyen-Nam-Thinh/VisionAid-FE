@@ -1,4 +1,5 @@
 import { t, formatLocaleDateTime } from '../../i18n';
+import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
 import { CircleCheck, CircleX, Clock, RefreshCw, RotateCcw, Ban } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -424,6 +425,14 @@ function PaymentHistory({ actor }: { actor: Person }) {
                   {t('Trang sau')}
                 </button>
               )}
+              <PageJump
+                page={query.data.page}
+                pages={query.data.totalPages}
+                busy={query.isFetching}
+                onGo={(n) => {
+                  setPage(n);
+                }}
+              />
             </footer>
           )}
         </State>

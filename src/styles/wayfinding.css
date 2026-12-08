@@ -1901,3 +1901,29 @@ button.alert-snapshot span {
     grid-template-columns: 1fr;
   }
 }
+
+/* "Đến trang [ 7 ] / 12 [Đi]" beside every pager. */
+.page-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.page-jump label {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+.page-jump input {
+  width: 4.5rem;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+}
+.page-jump input[aria-invalid='true'] {
+  border-color: var(--danger, #b42318);
+}

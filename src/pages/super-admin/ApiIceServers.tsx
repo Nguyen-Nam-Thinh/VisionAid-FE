@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { PageJump } from '../../components/PageJump';
 import { t } from '../../i18n';
 import { Toast, CardActions } from '../../components/UI';
 import { useState } from 'react';
@@ -186,6 +187,14 @@ function Servers({ actor }: { actor: Person }) {
                       {t('Trang sau')}
                     </button>
                   )}
+                  <PageJump
+                    page={query.data.page}
+                    pages={query.data.totalPages}
+                    busy={query.isFetching}
+                    onGo={(n) => {
+                      setFilter({ ...filter, page: n });
+                    }}
+                  />
                 </div>
               </div>
             </>

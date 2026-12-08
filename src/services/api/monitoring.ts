@@ -84,6 +84,8 @@ const guidance = z.object({
   engineUsed: z.string(),
   isOfflineFallback: z.boolean(),
   latencyMs: count.nullable(),
+  // BE 8a7e0c7: why the AI answer was replaced by the safety rules (MODEL_*); null = kept.
+  overrideReason: z.string().nullable().optional(),
   createdAt: time,
 });
 export const guidanceEngines = ['Jev', 'Groq', 'RuleBased', 'OnDeviceRules'] as const;

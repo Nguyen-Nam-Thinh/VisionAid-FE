@@ -216,6 +216,7 @@ export function timelineDetail(type: string, detail: string | null) {
     return match ? obstacleLabel(match[1], match[2]) : objectLabel(detail);
   }
   if (type === 'NavigationGuidance') return serverValue(detail, decisionLabels);
+  if (type === 'QrScan') return qrContentText(detail);
   if (type === 'VoiceCommand') {
     // "transcript → COMMAND" (the command is '?' when nothing matched)
     const [spoken, command = ''] = detail.split(' → ');
@@ -238,4 +239,54 @@ export function timelineResult(type: string, result: string | null) {
   return type === 'NavigationGuidance'
     ? serverValue(result, engineLabels)
     : serverValue(result, resultLabels);
+}
+
+// Banks behind the most common VietQR BIN codes (the 6 digits that open a bank account QR).
+const banks: Record<string, string> = {
+  '970436': 'Vietcombank',
+  '970415': 'VietinBank',
+  '970418': 'BIDV',
+  '970405': 'Agribank',
+  '970407': 'Techcombank',
+  '970422': 'MB Bank',
+  '970416': 'ACB',
+  '970432': 'VPBank',
+  '970423': 'TPBank',
+  '970403': 'Sacombank',
+  '970437': 'HDBank',
+  '970441': 'VIB',
+};
+/** EMVCo QR fields: two-digit tag, two-digit length, value. */
+function emvFields(text: string) {
+  const fields = new Map<string, string>();
+  for (let i = 0; i + 4 <= text.length;) {
+    const tag = text.slice(i, i + 2);
+    const length = Number(text.slice(i + 2, i + 4));
+    if (!Number.isInteger(length)) break;
+    fields.set(tag, text.slice(i + 4, i + 4 + length));
+    i += 4 + length;
+  }
+  return fields;
+}
+/**
+ * A scanned QR as people read it. A bank transfer code (VietQR, "000201…") becomes
+ * "Mã QR chuyển khoản · MB Bank · STK 0582955187"; any other content is shown as scanned.
+ */
+export function qrContentText(content: string | null | undefined) {
+  const text = (content ?? '').trim();
+  if (!text.startsWith('000201')) return text;
+  const fields = emvFields(text);
+  const account = emvFields(emvFields(fields.get('38') ?? '').get('01') ?? '');
+  const bin = account.get('00') ?? '';
+  const number = account.get('01') ?? '';
+  if (!number) return t('Mã QR thanh toán');
+  const amount = Number(fields.get('54'));
+  const parts = [
+    t('Mã QR chuyển khoản'),
+    banks[bin] ?? t('ngân hàng mã {bin}', { bin }),
+    t('STK {number}', { number }),
+  ];
+  if (Number.isFinite(amount) && amount > 0)
+    parts.push(t('{amount} VND', { amount: amount.toLocaleString('vi-VN') }));
+  return parts.join(' · ');
 }

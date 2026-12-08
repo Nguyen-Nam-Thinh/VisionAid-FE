@@ -1,4 +1,5 @@
 import { t, formatNumber, formatMoney, formatLocaleDateTime } from '../../i18n';
+import { useAuditTargetNames } from '../super-admin/auditTargets';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
@@ -346,7 +347,7 @@ function CareRoster({ actor, alertViuIds }: { actor: Person; alertViuIds: Set<st
                         ? t('Đang tìm vị trí…')
                         : place?.data
                           ? place.data.formattedAddress || t('Chưa có địa chỉ')
-                          : t('Chưa có vị trí từ điện thoại')}
+                          : t('Điện thoại chưa gửi vị trí nào')}
                     </small>
                   </span>
                   <span className="roster-state">
@@ -430,7 +431,13 @@ function PlanPanel({ actor }: { actor: Person }) {
               )}
               <small className="muted">
                 {end
-                  ? t('Hết hạn lúc {time}.', { time: formatLocaleDateTime(end) })
+                  ? t('Hết hạn ngày {time}.', {
+                      time: formatLocaleDateTime(end, {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                      }),
+                    })
                   : licenseSummary(actor, undefined, warning)}
               </small>
             </div>
@@ -668,7 +675,10 @@ function FleetList({
                   </span>
                   <span className="roster-main">
                     <strong>{m.fullName}</strong>
-                    <small>{m.formattedAddress || t('Chưa có vị trí từ điện thoại')}</small>
+                    <small>
+                      {m.formattedAddress ||
+                        (m.cachedAt ? t('Chưa có địa chỉ') : t('Điện thoại chưa gửi vị trí nào'))}
+                    </small>
                   </span>
                   <span className="roster-state">
                     {m.hasOpenAlert ? (
@@ -854,11 +864,11 @@ function RevenueMonth({ actor }: { actor: Person }) {
                     : undefined,
                 },
                 {
-                  label: t('Gia đình trả phí'),
+                  label: t('Số gia đình đã trả tiền'),
                   value: formatNumber(data.summary.payingCaregivers),
                 },
                 {
-                  label: t('Trung tâm trả phí'),
+                  label: t('Số trung tâm đã trả tiền'),
                   value: formatNumber(data.summary.payingOrganizations),
                 },
               ]}
@@ -930,6 +940,8 @@ function RecentAudit({ actor }: { actor: Person }) {
     queryFn: ({ signal }) => monitoringApi.list(actor, 'audit', 1, {}, signal),
   });
   const items = query.data?.items.slice(0, RECENT_SIZE) ?? [];
+  // "Vô hiệu hóa tài khoản · System Admin · Nguyễn Văn A": say which record was touched.
+  const targetName = useAuditTargetNames(actor, items, true);
   return (
     <section className="glass card stack overview-panel" aria-labelledby="overview-audit">
       <div className="row between">
@@ -944,7 +956,16 @@ function RecentAudit({ actor }: { actor: Person }) {
                 <strong>
                   {auditActionLabels[item.actionType as AuditAction] ?? t('Thao tác khác')}
                 </strong>
-                <p>{item.actorName ? String(item.actorName) : t('Hệ thống')}</p>
+                <p>
+                  {targetName(item)
+                    ? t('{actor} · {target}', {
+                        actor: item.actorName ? String(item.actorName) : t('Hệ thống'),
+                        target: targetName(item),
+                      })
+                    : item.actorName
+                      ? String(item.actorName)
+                      : t('Hệ thống')}
+                </p>
                 <time dateTime={String(item.performedAt)}>
                   {formatLocaleDateTime(String(item.performedAt))}
                 </time>

@@ -63,7 +63,7 @@ it('distinguishes missing status, expiry boundaries and organization exemption w
       { ...actor, licenseStatus: 'Trial', licenseExpiresAt: '2026-10-04T00:00:00Z' },
       now,
     ),
-  ).toContain('Còn 1 ngày');
+  ).toContain('còn 1 ngày');
   // Grace comes only from the server (X-License-Warning / 402), never from a fixed day count.
   const expiredUser = {
     ...actor,

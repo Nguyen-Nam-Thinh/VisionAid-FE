@@ -53,14 +53,16 @@ describe('locale switching', () => {
     expect(i18n.getLocale()).toBe('vi');
   });
   it('interpolates parameters in both languages', async () => {
-    const params = { totalCount: 12, page: 2, p4: 3 };
-    expect(i18n.t('{totalCount} kết quả · Trang {page}/{p4}', params)).toBe(
-      '12 kết quả · Trang 2/3',
-    );
+    const params = { name: 'Lan' };
+    expect(i18n.t('Đã tạo tài khoản cho {name}.', params)).toBe('Đã tạo tài khoản cho Lan.');
     await i18n.setLocale('en');
-    expect(i18n.t('{totalCount} kết quả · Trang {page}/{p4}', params)).toBe(
-      '12 results · Page 2/3',
-    );
+    expect(i18n.t('Đã tạo tài khoản cho {name}.', params)).toBe('Account created for Lan.');
+  });
+  it('leaves the page number of result summaries to the pager box', async () => {
+    const params = { totalCount: 12, page: 2, p4: 3 };
+    expect(i18n.t('{totalCount} kết quả · Trang {page}/{p4}', params)).toBe('12 kết quả');
+    await i18n.setLocale('en');
+    expect(i18n.t('{totalCount} kết quả · Trang {page}/{p4}', params)).toBe('12 results');
   });
   it('translates label maps on every read', async () => {
     const map = i18n.labelMap({ Active: i18n.msg('Đang hoạt động'), Tech: 'SignalR' });

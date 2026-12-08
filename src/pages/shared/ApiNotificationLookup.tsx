@@ -1,4 +1,5 @@
 import { t, formatLocaleDateTime } from '../../i18n';
+import { PageJump } from '../../components/PageJump';
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
@@ -218,7 +219,7 @@ function Lookup({ actor }: { actor: Person }) {
                           </>
                         )}
                       </td>
-                      <td>{item.visuallyImpairedUserName || '—'}</td>
+                      <td>{item.visuallyImpairedUserName || t('Không về người khiếm thị nào')}</td>
                       <td>
                         {deliveryChannelLabels[item.channel] ?? item.channel}
                         <br />
@@ -281,6 +282,14 @@ function Lookup({ actor }: { actor: Person }) {
                     {t('Trang sau')}
                   </button>
                 )}
+                <PageJump
+                  page={data.page}
+                  pages={data.totalPages}
+                  busy={query.isFetching}
+                  onGo={(n) => {
+                    setFilters({ ...filters, page: n });
+                  }}
+                />
               </div>
             </footer>
           )}

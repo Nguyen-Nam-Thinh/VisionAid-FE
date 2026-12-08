@@ -200,7 +200,13 @@ function ReportView({ data }: { data: RevenueReport }) {
           money={money}
           rows={data.byPackage.map((p) => ({
             label: p.packageName,
-            extra: p.packageType ?? undefined,
+            // "Business · Business" says nothing; show who the package is for instead.
+            extra:
+              p.packageType === 'Business'
+                ? t('Dành cho trung tâm')
+                : p.packageType === 'Personal'
+                  ? t('Dành cho gia đình')
+                  : undefined,
             revenue: p.revenue,
             transactions: p.transactions,
           }))}

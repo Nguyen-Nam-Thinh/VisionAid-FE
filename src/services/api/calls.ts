@@ -6,16 +6,18 @@ import { ServiceError } from '../contracts';
 import type { Person } from '../../models/domain';
 const timestamp = z.iso.datetime({ offset: true });
 export const callStatuses = labelMap({
-  Initiated: msg('Đã khởi tạo'),
+  Initiated: msg('Đang gọi'),
   Ringing: msg('Đang đổ chuông'),
-  Connected: msg('Đã chấp nhận'),
+  Connected: msg('Đã bắt máy'),
   Ended: msg('Đã kết thúc'),
-  Missed: msg('Nhỡ'),
+  Missed: msg('Gọi nhỡ'),
   Rejected: msg('Đã từ chối'),
 });
 // BE stores free-text end reasons; unknown values are shown as-is.
 const endReasons: Record<string, string> = labelMap({
   user_hangup: msg('Người dùng cúp máy'),
+  // The phone app ends a call with these (VisionAid-MO callController).
+  UserEnded: msg('Người dùng cúp máy'),
   Cancelled: msg('Hủy trước khi được nghe máy'),
   client_cancelled: msg('Hủy trước khi được nghe máy'),
   Missed: msg('Không ai nghe máy'),

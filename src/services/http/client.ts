@@ -16,6 +16,10 @@ export const errorCodeMessages: Record<string, string> = labelMap({
   // Tài khoản và đăng nhập
   WRONG_CURRENT_PASSWORD: msg('Mật khẩu hiện tại không đúng.'),
   EMAIL_ALREADY_REGISTERED: msg('Email này đã được đăng ký. Dùng email khác hoặc đăng nhập.'),
+  EMAIL_CODE_COOLDOWN: msg('Vui lòng đợi 60 giây rồi gửi lại.'),
+  EMAIL_SEND_FAILED: msg(
+    'Không gửi được email tới địa chỉ này. Kiểm tra lại địa chỉ hoặc thử lại sau.',
+  ),
   ORG_ID_REQUIRED: msg('Cần chọn tổ chức cho tài khoản không phải quản trị hệ thống.'),
   USER_INACTIVE: msg('Tài khoản đang bị vô hiệu hóa.'),
   USER_DELETED: msg('Tài khoản đã bị xóa.'),
