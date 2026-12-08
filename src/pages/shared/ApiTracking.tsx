@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { MapLink } from '../../components/MapLink';
 import { errorText } from '../../services/http/serverMessages';
 import { t, msg, tText, formatLocaleDateTime } from '../../i18n';
 import { useMemo, useState } from 'react';
@@ -132,7 +133,7 @@ function Fleet({ actor }: { actor: Person }) {
                     <tr>
                       <th>{t('Người được theo dõi')}</th>
                       <th>{t('Cảnh báo')}</th>
-                      <th>{t('Tọa độ (vĩ độ, kinh độ)')}</th>
+                      <th>{t('Vị trí')}</th>
                       <th>{t('Thời gian ghi nhận')}</th>
                       <th>{t('Thao tác')}</th>
                     </tr>
@@ -157,9 +158,11 @@ function Fleet({ actor }: { actor: Person }) {
                             </Badge>
                           </td>
                           <td>
-                            {located
-                              ? `${item.latitude!.toFixed(6)}, ${item.longitude!.toFixed(6)}`
-                              : t('Chưa có vị trí')}
+                            {located ? (
+                              <MapLink latitude={item.latitude} longitude={item.longitude} />
+                            ) : (
+                              t('Chưa có vị trí')
+                            )}
                           </td>
                           <td>
                             {item.cachedAt ? (
@@ -175,7 +178,7 @@ function Fleet({ actor }: { actor: Person }) {
                                 </Badge>
                               </>
                             ) : (
-                              '—'
+                              t('Chưa có')
                             )}
                           </td>
                           <td>
@@ -361,9 +364,9 @@ function PageLocations({ actor, people }: { actor: Person; people: Viu[] }) {
           <thead>
             <tr>
               <th>{t('Người được theo dõi')}</th>
-              <th>{t('Tọa độ (vĩ độ, kinh độ)')}</th>
+              <th>{t('Vị trí')}</th>
               <th>{t('Thời gian ghi nhận')}</th>
-              <th>{t('Độ mới / lỗi')}</th>
+              <th>{t('Tình trạng')}</th>
               <th>{t('Thao tác')}</th>
             </tr>
           </thead>
@@ -380,9 +383,9 @@ function PageLocations({ actor, people }: { actor: Person; people: Viu[] }) {
                     {!person.isActive && <p>{t('Tài khoản vô hiệu hóa')}</p>}
                   </td>
                   <td>
-                    {point ? `${point.latitude.toFixed(6)}, ${point.longitude.toFixed(6)}` : '—'}
+                    <MapLink latitude={point?.latitude} longitude={point?.longitude} />
                   </td>
-                  <td>{point ? time(point.cachedAt) : '—'}</td>
+                  <td>{point ? time(point.cachedAt) : t('Chưa có')}</td>
                   <td>
                     {q.isPending ? (
                       t('Đang tải…')
@@ -450,10 +453,7 @@ function PageLocations({ actor, people }: { actor: Person; people: Viu[] }) {
                     {t('Địa chỉ:')} {current.data.formattedAddress || t('Chưa có địa chỉ')}
                   </p>
                   <p>
-                    {t('Vĩ độ: {latitude} · Kinh độ: {longitude}', {
-                      latitude: current.data.latitude,
-                      longitude: current.data.longitude,
-                    })}
+                    <MapLink latitude={current.data.latitude} longitude={current.data.longitude} />
                   </p>
                   <p>
                     {t('Ghi nhận GPS: {p1} · Máy chủ cập nhật: {p5}', {

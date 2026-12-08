@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { PageJump } from '../../components/PageJump';
 import { t } from '../../i18n';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -64,6 +65,14 @@ function Pager({
           {t('Trang sau')}
         </button>
       )}
+      <PageJump
+        page={data.page}
+        pages={data.totalPages}
+        busy={busy}
+        onGo={(n) => {
+          change(n);
+        }}
+      />
     </div>
   );
 }
@@ -83,6 +92,8 @@ function Change({
   saved: () => Promise<void>;
 }) {
   const [uncertain, setUncertain] = useState(false);
+  // The navigation engine takes one of three fixed codes; offer them by name instead of typing.
+  const engineChoice = config.configKey === 'hybrid_navigation_engine';
   return (
     <Dialog
       title={history ? t('Xác nhận khôi phục cấu hình') : t('Điều chỉnh cấu hình')}
@@ -137,7 +148,7 @@ function Change({
                       key: 'value',
                       label: t('Giá trị mới'),
                       type:
-                        config.valueType === 'Boolean'
+                        config.valueType === 'Boolean' || engineChoice
                           ? ('select' as const)
                           : config.valueType === 'Json'
                             ? ('textarea' as const)
@@ -149,7 +160,12 @@ function Change({
                               { value: 'true', label: t('Bật') },
                               { value: 'false', label: t('Tắt') },
                             ]
-                          : undefined,
+                          : engineChoice
+                            ? ['JEV', 'GROQ', 'RULE_BASED'].map((value) => ({
+                                value,
+                                label: configValue({ ...config, configValue: value }),
+                              }))
+                            : undefined,
                     },
                   ]
                 : []),

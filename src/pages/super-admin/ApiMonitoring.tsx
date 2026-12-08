@@ -1,4 +1,5 @@
 import { engineLabels } from '../../constants/serverValues';
+import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
 import { BarChart3, CircleCheck, CircleX, Clock, ListChecks, RefreshCw } from 'lucide-react';
 import { PageTabs } from '../../components/PageTabs';
@@ -28,6 +29,7 @@ import { searchAccounts } from '../../services/api/pickers';
 import { accountsApi } from '../../services/api/accounts';
 import { FilterPanel } from '../../components/FilterPanel';
 import { collectPages, containsText, pageOf } from '../../services/api/textSearch';
+import { useAuditTargetNames } from './auditTargets';
 
 const titles = labelMap({
   metrics: msg('Hiệu năng AI'),
@@ -42,6 +44,7 @@ const labels: Record<string, string> = labelMap({
   decision: msg('Quyết định'),
   engineUsed: msg('Bộ xử lý'),
   latencyMs: msg('Thời gian xử lý'),
+  overrideReason: msg('Kiểm tra an toàn'),
   id: msg('Mã bản ghi'),
   modelName: msg('Mô hình'),
   modelVersion: msg('Phiên bản'),
@@ -156,7 +159,29 @@ const sourceTypes: Record<string, string> = labelMap({
   LocationBoundary: msg('Vùng an toàn'),
   System: msg('Hệ thống'),
 });
+// BE safety check on an AI answer (RuleBasedDecisionEngine): the rules replaced the answer because…
+const overrideReasons: Record<string, string> = labelMap({
+  MODEL_NOT_STOP: msg('AI bảo đi tiếp khi vật cản đã quá gần, đổi thành Dừng lại'),
+  MODEL_PROCEED_WHILE_BLOCKED: msg('AI bảo đi thẳng khi phía trước bị chắn, đổi theo quy tắc'),
+  MODEL_TURN_INTO_BLOCKED: msg('AI bảo rẽ về phía đang bị chắn, đổi theo quy tắc'),
+  MODEL_STOP_WITHOUT_BLOCKER: msg('AI bảo dừng khi không có vật cản gần, đổi theo quy tắc'),
+});
+/** A record field as a person reads it; some fields depend on who made the decision. */
+function recordValue(row: MonitoringRecord, key: string) {
+  // The phone decided on its own: nothing went through the server, so there is no server time.
+  if (key === 'latencyMs' && row.engineUsed === 'OnDeviceRules') return t('Không qua máy chủ');
+  // Older BE deploys have no actorName; never show the raw actor ID.
+  return valueText(key, key === 'actorName' ? (row.actorName ?? null) : row[key]);
+}
+/** The AI safety check only exists when a server AI (JEV or Groq) answered. */
+const aiEngines = new Set(['Jev', 'Groq']);
+const shownDetail = (row: MonitoringRecord, key: string) =>
+  !hiddenDetail(key) && (key !== 'overrideReason' || aiEngines.has(String(row.engineUsed)));
 function valueText(key: string, value: string | number | boolean | null) {
+  if (key === 'overrideReason')
+    return value
+      ? (overrideReasons[String(value)] ?? t('Câu trả lời của AI đã được thay theo quy tắc'))
+      : t('Giữ nguyên câu trả lời của AI');
   if (value === null || value === undefined)
     return key === 'actorId' || key === 'actorName'
       ? t('Hệ thống hoặc chưa ghi nhận')
@@ -327,6 +352,17 @@ function Monitoring({ actor, kind }: { actor: Person; kind: MonitoringKind }) {
     retry: false,
     gcTime: 0,
   });
+  const targetName = useAuditTargetNames(
+    actor,
+    [...(query.data?.items ?? []), ...(selected ? [selected] : [])],
+    kind === 'audit',
+  );
+  /** "Tài khoản · Nguyễn Văn A" when the record's name can be read, else just its type. */
+  const cell = (row: MonitoringRecord, key: string) => {
+    const text = recordValue(row, key);
+    const name = key === 'targetTable' ? targetName(row) : '';
+    return name ? `${text} · ${name}` : text;
+  };
   return (
     <>
       <PageHead
@@ -597,13 +633,7 @@ function Monitoring({ actor, kind }: { actor: Person; kind: MonitoringKind }) {
                               <tr key={row.id}>
                                 {columns[kind].map((key) => (
                                   <td key={key}>
-                                    {key === 'userId'
-                                      ? personName(row.userId)
-                                      : valueText(
-                                          key,
-                                          // Older BE deploys have no actorName; never show the raw actor ID.
-                                          key === 'actorName' ? (row.actorName ?? null) : row[key],
-                                        )}
+                                    {key === 'userId' ? personName(row.userId) : cell(row, key)}
                                   </td>
                                 ))}
                                 <td>
@@ -664,6 +694,15 @@ function Monitoring({ actor, kind }: { actor: Person; kind: MonitoringKind }) {
                               {t('Trang sau')}
                             </button>
                           )}
+                          <PageJump
+                            page={query.data.page}
+                            pages={query.data.totalPages}
+                            busy={query.isFetching}
+                            onGo={(n) => {
+                              setPage(n);
+                              setSelected(null);
+                            }}
+                          />
                         </div>
                       </div>
                     </>
@@ -684,15 +723,15 @@ function Monitoring({ actor, kind }: { actor: Person; kind: MonitoringKind }) {
               </div>
             )}
             {Object.entries(selected)
-              .filter(([key]) => !hiddenDetail(key))
-              .map(([key, value]) => (
+              .filter(([key]) => shownDetail(selected, key))
+              .map(([key]) => (
                 <div key={key}>
                   <dt>{labels[key] ?? key}</dt>
                   <dd style={{ whiteSpace: 'pre-wrap' }}>
                     {key === 'retryBlockedReason'
                       ? retryBlockedLabels[String(selected.retryBlockedCode)] ||
                         t('Máy chủ không cho gửi lại thông báo này.')
-                      : valueText(key, value)}
+                      : cell(selected, key)}
                   </dd>
                 </div>
               ))}

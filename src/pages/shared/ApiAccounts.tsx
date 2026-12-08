@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
 import { formatPhone } from '../../services/api/phone';
 import { t, msg, formatLocaleDateTime } from '../../i18n';
@@ -293,7 +294,8 @@ function Accounts({
                     <tr>
                       <th>{t('Họ tên')}</th>
                       <th>Email</th>
-                      <th>{t('Vai trò')}</th>
+                      {/* A page for one role (staff, care recipients) needs no role column. */}
+                      {!fixedRole && <th>{t('Vai trò')}</th>}
                       <th>{t('Trạng thái')}</th>
                       <th>{t('Thao tác')}</th>
                     </tr>
@@ -303,7 +305,7 @@ function Accounts({
                       <tr key={account.id}>
                         <td>{account.fullName}</td>
                         <td>{account.email}</td>
-                        <td>{roles[account.role]}</td>
+                        {!fixedRole && <td>{roles[account.role]}</td>}
                         <td>
                           <AccountStatus account={account} />
                         </td>
@@ -350,6 +352,14 @@ function Accounts({
                     {t('Trang sau')}
                   </button>
                 )}
+                <PageJump
+                  page={list.data.page}
+                  pages={list.data.totalPages}
+                  busy={list.isFetching}
+                  onGo={(n) => {
+                    filter({ page: n });
+                  }}
+                />
               </div>
             </>
           )}
@@ -689,7 +699,13 @@ function AccountDetails({
                 {account.licenseExpiresAt && (
                   <span className="muted">
                     {' '}
-                    {t('Hết hạn {p0}', { p0: formatLocaleDateTime(account.licenseExpiresAt) })}
+                    {t('· hết hạn ngày {p0}', {
+                      p0: formatLocaleDateTime(account.licenseExpiresAt, {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                      }),
+                    })}
                   </span>
                 )}
               </span>

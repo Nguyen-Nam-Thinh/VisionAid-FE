@@ -54,19 +54,24 @@ export function notificationCopy(item: {
   title: string | null;
   body: string | null;
 }): Copy {
-  if (!item.title || !englishTitles.has(item.title)) return { title: item.title, body: item.body };
+  // Titles copy the email subject ("VisionAid — Đã đến nơi"); the web shows the subject alone.
+  if (!item.title || !englishTitles.has(item.title))
+    return {
+      title: item.title?.replace(/^VisionAid\s*[—–-]\s*/, '') || item.title,
+      body: item.body,
+    };
   const who = item.visuallyImpairedUserName?.trim() || t('Người được chăm sóc');
   switch (item.notificationType) {
     case 'FallDetected':
       return {
-        title: t('VisionAid — Phát hiện té ngã'),
+        title: t('Phát hiện té ngã'),
         body: t('Phát hiện {who} bị té ngã. Hãy kiểm tra ngay và mở VisionAid để phản hồi.', {
           who,
         }),
       };
     case 'EmergencyManual':
       return {
-        title: t('VisionAid — Cảnh báo khẩn cấp'),
+        title: t('Cảnh báo khẩn cấp'),
         body: t(
           '{who} vừa gửi cảnh báo khẩn cấp. Hãy mở VisionAid ngay để tiếp nhận và phản hồi.',
           {
@@ -77,7 +82,7 @@ export function notificationCopy(item: {
     case 'GeofenceBreach': {
       const zone = /safe zone "(.+)"/.exec(item.body ?? '')?.[1];
       return {
-        title: t('VisionAid — Ra khỏi vùng an toàn'),
+        title: t('Ra khỏi vùng an toàn'),
         body: zone
           ? t('{who} đã ra khỏi vùng an toàn "{zone}".', { who, zone })
           : t('{who} đã ra khỏi vùng an toàn.', { who }),
@@ -85,7 +90,7 @@ export function notificationCopy(item: {
     }
     case 'SystemAlert':
       return {
-        title: t('VisionAid — Cần chọn người chăm sóc chính mới'),
+        title: t('Cần chọn người chăm sóc chính mới'),
         body: item.visuallyImpairedUserName
           ? t(
               'Một tài khoản người chăm sóc đã bị khóa nên {who} không còn người chăm sóc chính. Hãy chọn người chăm sóc chính mới.',
@@ -97,7 +102,7 @@ export function notificationCopy(item: {
       };
     default:
       return {
-        title: t('VisionAid — Thông báo mới'),
+        title: t('Thông báo mới'),
         body: t('Bạn có thông báo mới. Mở ứng dụng VisionAid để xem chi tiết.'),
       };
   }

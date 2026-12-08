@@ -150,7 +150,7 @@ export function ApiLicensePool() {
     <>
       <PageHead
         title={t('Kho suất sử dụng của tổ chức')}
-        description={t('Số gói dịch vụ đã mua, đã cấp và thời hạn sử dụng của trung tâm.')}
+        description={t('Số suất sử dụng đã mua, đã cấp và thời hạn sử dụng của trung tâm.')}
       />
       <PageTabs
         label={t('Phần của kho suất sử dụng')}

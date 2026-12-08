@@ -1,4 +1,5 @@
 import { RefreshCw } from 'lucide-react';
+import { PageJump } from '../../components/PageJump';
 import { formatPhone } from '../../services/api/phone';
 import { t, formatLocaleDateTime } from '../../i18n';
 import { useState } from 'react';
@@ -158,8 +159,12 @@ export function ApiLinkedUsers() {
                               {viuLicenseLabel(p.licenseStatus)}
                               {p.licenseExpiresAt && (
                                 <p>
-                                  {t('Hết hạn: {p1}', {
-                                    p1: formatLocaleDateTime(p.licenseExpiresAt),
+                                  {t('Hết hạn ngày {p1}', {
+                                    p1: formatLocaleDateTime(p.licenseExpiresAt, {
+                                      day: '2-digit',
+                                      month: '2-digit',
+                                      year: 'numeric',
+                                    }),
                                   })}
                                 </p>
                               )}
@@ -208,6 +213,15 @@ export function ApiLinkedUsers() {
                     {t('Trang sau')}
                   </button>
                 )}
+                <PageJump
+                  page={query.data.page}
+                  pages={query.data.totalPages}
+                  busy={query.isFetching}
+                  onGo={(n) => {
+                    setPage(n);
+                    setSelected('');
+                  }}
+                />
               </div>
             </>
           )}

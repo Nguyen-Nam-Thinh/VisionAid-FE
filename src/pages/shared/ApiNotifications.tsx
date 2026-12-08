@@ -1,4 +1,5 @@
 import { t, msg } from '../../i18n';
+import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
 import { Toast } from '../../components/UI';
 import { useState } from 'react';
@@ -253,7 +254,7 @@ function Notifications({ actor }: { actor: Person }) {
                       <tr key={item.id}>
                         <td>{notificationTypes[item.notificationType]}</td>
                         <td>{channels[item.channel]}</td>
-                        <td>{item.isEnabled ? t('Bật') : t('Tắt nếu không bắt buộc')}</td>
+                        <td>{item.isEnabled ? t('Đang nhận') : t('Đã tắt (trừ loại bắt buộc)')}</td>
                         <td>
                           <button
                             className="btn small"
@@ -378,6 +379,14 @@ function Notifications({ actor }: { actor: Person }) {
                       {t('Trang sau')}
                     </button>
                   )}
+                  <PageJump
+                    page={rules.data.page}
+                    pages={rules.data.totalPages}
+                    busy={rules.isFetching}
+                    onGo={(n) => {
+                      setPage(n);
+                    }}
+                  />
                 </div>
               )}
             </>

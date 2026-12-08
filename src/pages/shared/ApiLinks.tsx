@@ -1,4 +1,5 @@
 import { Link2, QrCode, RefreshCw } from 'lucide-react';
+import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
 import { viuWord } from '../../constants/labels';
 import { accountsApi } from '../../services/api/accounts';
@@ -367,6 +368,14 @@ function Links({ actor }: { actor: Person }) {
                             {t('Trang sau')}
                           </button>
                         )}
+                        <PageJump
+                          page={list.data.page}
+                          pages={list.data.totalPages}
+                          busy={list.isFetching}
+                          onGo={(n) => {
+                            filter({ page: n });
+                          }}
+                        />
                       </div>
                     </>
                   )}

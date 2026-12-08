@@ -1,4 +1,5 @@
 import { historyReason } from '../../constants/serverValues';
+import { PageJump } from '../../components/PageJump';
 import { RefreshCw } from 'lucide-react';
 import { t, formatLocaleDateTime } from '../../i18n';
 import { useState } from 'react';
@@ -169,7 +170,9 @@ export function CaregiverActivityLog({
                       to: statusLabel(item.toStatus),
                     })}
                   </td>
-                  <td style={{ overflowWrap: 'anywhere' }}>{historyReason(item.reason) || '—'}</td>
+                  <td style={{ overflowWrap: 'anywhere' }}>
+                    {historyReason(item.reason) || t('Không ghi lý do')}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -205,6 +208,14 @@ export function CaregiverActivityLog({
                     {t('Trang sau')}
                   </button>
                 )}
+                <PageJump
+                  page={log.data.page}
+                  pages={log.data.totalPages}
+                  busy={log.isFetching}
+                  onGo={(n) => {
+                    setPage(n);
+                  }}
+                />
               </>
             )}
           </div>
