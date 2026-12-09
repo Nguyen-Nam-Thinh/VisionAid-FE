@@ -342,7 +342,7 @@ function PaymentHistory({ actor }: { actor: Person }) {
   return (
     <>
       <PageHead
-        title={t('Lịch sử thanh toán')}
+        title={t('Thanh toán')}
         description={t('Các đơn thanh toán gói dịch vụ của bạn.')}
       />
       <section className="glass card stack">
@@ -351,13 +351,13 @@ function PaymentHistory({ actor }: { actor: Person }) {
             <>
               <button
                 className="btn small"
-                aria-label={t('Tải lại lịch sử')}
+                aria-label={t('Tải lại')}
                 disabled={query.isFetching}
                 onClick={() => void query.refetch()}
               >
                 <RefreshCw size={16} aria-hidden="true" /> {t('Tải lại')}
               </button>
-              <Link className="btn" to="/packages">
+              <Link className="btn primary" to="/packages">
                 {isOrganizationBuyer(actor) ? t('Chọn gói Business') : t('Chọn gói Personal')}
               </Link>
             </>
@@ -386,7 +386,10 @@ function PaymentHistory({ actor }: { actor: Person }) {
                     </td>
                     <td>{formatLocaleDateTime(item.createdAt)}</td>
                     <td>
-                      <Link className="btn" to={'/payments/return?orderCode=' + item.payosOrderId}>
+                      <Link
+                        className="btn small"
+                        to={'/payments/return?orderCode=' + item.payosOrderId}
+                      >
                         {t('Xem trạng thái')}
                       </Link>
                     </td>
@@ -401,7 +404,7 @@ function PaymentHistory({ actor }: { actor: Person }) {
           {query.data && (
             <footer className="row pagination">
               <span>
-                {t('{totalCount} giao dịch · Trang {page}/{p4}', {
+                {t('{totalCount} kết quả · Trang {page}/{p4}', {
                   totalCount: query.data.totalCount,
                   page,
                   p4: Math.max(1, query.data.totalPages),
@@ -512,13 +515,6 @@ function PaymentResult({
         ) : (
           <>
             <p>{t('Mã đơn: {code}', { code })}</p>
-            <button
-              className="btn"
-              disabled={query.isFetching || cancelling}
-              onClick={() => void query.refetch()}
-            >
-              {t('Kiểm tra lại thanh toán')}
-            </button>
             <State loading={query.isPending} error={query.error} retry={() => query.refetch()}>
               {!payment && (
                 <p>
@@ -588,6 +584,17 @@ function PaymentResult({
                 </>
               )}
             </State>
+            {/* Re-check sits under the result as a normal-width button. */}
+            <div className="row">
+              <button
+                className="btn"
+                disabled={query.isFetching || cancelling}
+                onClick={() => void query.refetch()}
+              >
+                <RefreshCw size={16} aria-hidden="true" />
+                {t('Kiểm tra lại thanh toán')}
+              </button>
+            </div>
             {!payment && expired && !query.isError && (
               <p>{t('Đã dừng chờ tự động. Dùng Kiểm tra lại thanh toán hoặc tra cứu lịch sử.')}</p>
             )}
@@ -609,10 +616,17 @@ function PaymentResult({
           </>
         )}
         {success && isOrganizationBuyer(actor) && <OrganizationPool actor={actor} embedded />}
-        <Link to={isOrganizationBuyer(actor) ? '/center-admin/licenses' : '/license'}>
-          {t('Xem gói dịch vụ')}
-        </Link>
-        <Link to={paymentHistoryPath(actor)}>{t('Lịch sử thanh toán')}</Link>
+        <div className="row">
+          <Link
+            className="btn"
+            to={isOrganizationBuyer(actor) ? '/center-admin/licenses' : '/license'}
+          >
+            {t('Xem gói dịch vụ')}
+          </Link>
+          <Link className="btn" to={paymentHistoryPath(actor)}>
+            {t('Lịch sử thanh toán')}
+          </Link>
+        </div>
       </section>
       {confirmCancel && payment && (
         <Confirm

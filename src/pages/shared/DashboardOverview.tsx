@@ -1,3 +1,4 @@
+import { initialsOf } from '../../components/Avatar';
 import { t, formatNumber, formatMoney, formatLocaleDateTime } from '../../i18n';
 import { useAuditTargetNames } from '../super-admin/auditTargets';
 import { useQueries, useQuery } from '@tanstack/react-query';
@@ -32,7 +33,12 @@ import {
 import { emergenciesApi } from '../../services/api/emergencies';
 import { caregivingApi } from '../../services/api/caregiving';
 import { locationsApi } from '../../services/api/locations';
-import { inboxApi, inboxTypeLabels, notificationCopy } from '../../services/api/inbox';
+import {
+  inboxApi,
+  inboxTypeLabels,
+  notificationCopy,
+  type InboxItem,
+} from '../../services/api/inbox';
 import { monitoringApi, auditActionLabels, type AuditAction } from '../../services/api/monitoring';
 import { revenueApi } from '../../services/api/revenue';
 import { paymentsApi, canPay, paymentHistoryPath } from '../../services/api/payments';
@@ -133,7 +139,16 @@ function RecentNotices({ actor }: { actor: Person }) {
     queryKey: ['api-inbox-latest', actor.id, actor.orgId, 'dashboard'],
     queryFn: ({ signal }) => inboxApi.list({ page: 1 }, signal),
   });
-  const items = query.data?.items.slice(0, RECENT_SIZE) ?? [];
+  // Repeated reminders (the same text minutes apart) become one row with a count.
+  const items: { item: InboxItem; times: number }[] = [];
+  for (const item of query.data?.items ?? []) {
+    const copy = notificationCopy(item);
+    const last = items.at(-1);
+    const lastCopy = last && notificationCopy(last.item);
+    if (last && lastCopy?.title === copy.title && lastCopy?.body === copy.body) last.times += 1;
+    else items.push({ item, times: 1 });
+  }
+  items.splice(RECENT_SIZE);
   return (
     <section className="glass card stack overview-panel" aria-labelledby="overview-recent">
       <div className="row between">
@@ -143,15 +158,19 @@ function RecentNotices({ actor }: { actor: Person }) {
       <State loading={query.isPending} error={query.error} retry={() => query.refetch()}>
         {items.length ? (
           <ul className="feed">
-            {items.map((item) => {
+            {items.map(({ item, times }) => {
               const copy = notificationCopy(item);
               return (
                 <li key={item.id} className={item.readAt ? '' : 'unread'}>
+                  {/* The notice's own title tells same-type notices apart; the type is the fallback. */}
                   <strong>
-                    {inboxTypeLabels[item.notificationType] ?? copy.title ?? item.notificationType}
+                    {copy.title || inboxTypeLabels[item.notificationType] || t('Thông báo')}
                   </strong>
-                  {copy.body && <p>{copy.body}</p>}
-                  <time dateTime={item.createdAt}>{formatLocaleDateTime(item.createdAt)}</time>
+                  {copy.body && copy.body !== copy.title && <p title={copy.body}>{copy.body}</p>}
+                  <time dateTime={item.createdAt}>
+                    {formatLocaleDateTime(item.createdAt)}
+                    {times > 1 && ' · ' + t('{count} thông báo giống nhau', { count: times })}
+                  </time>
                 </li>
               );
             })}
@@ -338,7 +357,7 @@ function CareRoster({ actor, alertViuIds }: { actor: Person; alertViuIds: Set<st
               return (
                 <li key={person.id} className={alert ? 'roster-row alert' : 'roster-row'}>
                   <span className="roster-initial" aria-hidden="true">
-                    {person.fullName.trim().split(/\s+/).at(-1)?.charAt(0).toUpperCase()}
+                    {initialsOf(person.fullName)}
                   </span>
                   <span className="roster-main">
                     <strong>{person.fullName}</strong>
@@ -671,7 +690,7 @@ function FleetList({
               return (
                 <li key={m.viuId} className={m.hasOpenAlert ? 'roster-row alert' : 'roster-row'}>
                   <span className="roster-initial" aria-hidden="true">
-                    {m.fullName.trim().split(/\s+/).at(-1)?.charAt(0).toUpperCase()}
+                    {initialsOf(m.fullName)}
                   </span>
                   <span className="roster-main">
                     <strong>{m.fullName}</strong>

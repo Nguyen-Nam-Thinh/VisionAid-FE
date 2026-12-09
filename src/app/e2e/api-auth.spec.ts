@@ -187,7 +187,7 @@ test('U7b: Hybrid filters, pagination, metadata dialog and errors', async ({ pag
     });
   });
   await login(page);
-  await page.getByRole('link', { name: 'Nhật ký chỉ dẫn di chuyển', exact: true }).click();
+  await page.getByRole('link', { name: 'Nhật ký chỉ dẫn', exact: true }).click();
   await expect(page.getByRole('cell', { name: 'Dừng lại', exact: true })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Chưa có dữ liệu', exact: true })).toBeVisible();
   await openFilters(page);
@@ -195,7 +195,7 @@ test('U7b: Hybrid filters, pagination, metadata dialog and errors', async ({ pag
   await page.getByRole('combobox', { name: 'Bộ xử lý', exact: true }).selectOption('RuleBased');
   await page.getByLabel('Từ ngày').fill('2026-10-11');
   await page.getByLabel('Đến ngày').fill('2026-10-11');
-  await page.getByRole('button', { name: 'Lọc bản ghi' }).click();
+  await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
   await expect.poll(() => requests.at(-1)?.searchParams.get('userId')).toBe(id);
   expect(requests.at(-1)?.searchParams.get('engineUsed')).toBe('RuleBased');
   expect(requests.at(-1)?.searchParams.get('dateTo')).toBe('2026-10-11T16:59:59.9999999Z');
@@ -221,8 +221,8 @@ test('U7b: Hybrid filters, pagination, metadata dialog and errors', async ({ pag
   await page.keyboard.press('Escape');
   await openFilters(page);
   await page.getByRole('combobox', { name: 'Bộ xử lý', exact: true }).selectOption('Groq');
-  await page.getByRole('button', { name: 'Lọc bản ghi' }).click();
-  await expect(page.getByText('Không có bản ghi phù hợp.')).toBeVisible();
+  await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
+  await expect(page.getByText('Không có bản ghi nào để hiển thị.')).toBeVisible();
   // A single page shows only the count; the page part is dropped.
   await expect(page.getByText('Trang 1/1')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Xem số liệu AI' })).toHaveAttribute(
@@ -241,7 +241,7 @@ test('U7b: Hybrid filters, pagination, metadata dialog and errors', async ({ pag
 test('U7b: non-admin cannot open Hybrid administration', async ({ page }) => {
   const calls = await stubApi(page, 'CenterAdmin', '01900000-0000-7000-8000-000000000002');
   await login(page);
-  await expect(page.getByRole('link', { name: 'Nhật ký chỉ dẫn di chuyển' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Nhật ký chỉ dẫn' })).toHaveCount(0);
   await page.goto('/admin/hybrid');
   await expect(page).toHaveURL(/forbidden$/);
   expect(calls.some((path) => path.includes('/navigation/guidance'))).toBe(false);
@@ -344,7 +344,7 @@ test('U7a: ICE CRUD, credential exclusion and uncertain writes', async ({ page }
   await page.getByRole('button', { name: 'Xóa', exact: true }).click();
   await dialog.getByRole('button', { name: 'Xác nhận xóa' }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByText('Không có máy chủ phù hợp.')).toBeVisible();
+  await expect(page.getByText('Không có máy chủ nào để hiển thị.')).toBeVisible();
   await page.getByRole('combobox', { name: /Trạng thái máy chủ/ }).selectOption('');
   await page.getByRole('button', { name: 'Thêm máy chủ', exact: true }).click();
   await dialog.getByLabel('Địa chỉ máy chủ').fill('https://wrong.test');
@@ -478,11 +478,11 @@ test('13b: metrics, audit and delivery filters, details and independent errors',
   await expect(page.getByRole('cell', { name: 'Tesseract', exact: true })).toBeVisible();
   await expect(page.getByRole('cell', { name: '0 ms', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Trang sau' }).click();
-  await expect(page.getByText('Không có bản ghi phù hợp.')).toBeVisible();
+  await expect(page.getByText('Không có bản ghi nào để hiển thị.')).toBeVisible();
   await openFilters(page);
   await page.getByLabel('Tên mô hình').selectOption('VietOCR');
   await page.getByLabel('Từ ngày').fill('2026-10-10');
-  await page.getByRole('button', { name: 'Lọc bản ghi' }).click();
+  await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
   await expect(page.getByRole('cell', { name: 'Tesseract', exact: true })).toBeVisible();
   expect(calls.at(-1)?.searchParams.get('page')).toBe('1');
   expect(calls.at(-1)?.searchParams.get('dateFrom')).toBe('2026-10-10');
@@ -499,7 +499,7 @@ test('13b: metrics, audit and delivery filters, details and independent errors',
   await pick(page, 'Người thực hiện', 'quản', /Quản trị mẫu/);
   expect(people.at(-1)?.searchParams.get('search')).toBe('quản');
   await page.getByLabel('Đến ngày').fill('2026-10-11');
-  await page.getByRole('button', { name: 'Lọc bản ghi' }).click();
+  await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
   await expect(
     page.getByRole('cell', { name: 'Đổi cấu hình hệ thống', exact: true }),
   ).toBeVisible();
@@ -526,7 +526,7 @@ test('13b: metrics, audit and delivery filters, details and independent errors',
   await expect(page.getByRole('cell', { name: 'Phát hiện té ngã', exact: true })).toBeVisible();
   await openFilters(page);
   await page.getByRole('combobox', { name: /Kênh gửi/ }).selectOption('Fcm');
-  await page.getByRole('button', { name: 'Lọc bản ghi' }).click();
+  await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
   await expect.poll(() => calls.at(-1)?.searchParams.get('channel')).toBe('Fcm');
   await page.screenshot({ path: 'test-results/stage13b-delivery-desktop.png', fullPage: true });
   await page.setViewportSize({ width: 375, height: 812 });
@@ -632,8 +632,8 @@ test('13a: config edit, rollback old value, unknown key hidden and ambiguous wri
     .getByRole('button', { name: 'Chi tiết' })
     .click();
   const detail = page.getByRole('dialog', { name: 'Chi tiết cấu hình', exact: true });
-  await detail.getByRole('button', { name: 'Điều chỉnh', exact: true }).click();
-  const editor = page.getByRole('dialog', { name: 'Điều chỉnh cấu hình', exact: true });
+  await detail.getByRole('button', { name: 'Chỉnh sửa', exact: true }).click();
+  const editor = page.getByRole('dialog', { name: 'Chỉnh sửa cấu hình', exact: true });
   await editor.getByLabel('Giá trị mới').fill('31');
   await editor.getByRole('button', { name: 'Lưu cấu hình' }).click();
   await expect(editor.locator('p[role="alert"]')).toContainText('giới hạn');
@@ -658,7 +658,7 @@ test('13a: config edit, rollback old value, unknown key hidden and ambiguous wri
   expect(writes[1]).toEqual({ method: 'POST', body: { historyId, reason: null } });
   expect(config.configValue).toBe('5');
   fail = true;
-  await detail.getByRole('button', { name: 'Điều chỉnh', exact: true }).click();
+  await detail.getByRole('button', { name: 'Chỉnh sửa', exact: true }).click();
   await editor.getByLabel('Giá trị mới').fill('9');
   await editor.getByRole('button', { name: 'Lưu cấu hình' }).click();
   await expect(editor.getByRole('alert')).toContainText('Chưa xác nhận');
@@ -759,7 +759,7 @@ test('12b: organization report totals, UTC days, member pagination and scope err
   await page
     .getByRole('combobox', { name: 'Vai trò', exact: true })
     .selectOption('VisuallyImpaired');
-  await page.getByRole('button', { name: 'Lọc thành viên', exact: true }).click();
+  await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
   await expect(page.getByText('Thành viên trang một')).toBeVisible();
   expect(
     requests.some(
@@ -868,7 +868,7 @@ test('TC-FE59-02 · Center Admin reads caregiver alert handling with caregiver a
   const section = page.getByRole('region', { name: 'Bảng hoạt động xử lý cảnh báo' });
   await expect(section.getByRole('cell', { name: 'Nhân viên Lan' })).toBeVisible();
   await expect(section.getByRole('cell', { name: 'Bác Tư' })).toBeVisible();
-  await expect(section.getByRole('cell', { name: 'Đã gửi → Đã tiếp nhận' })).toBeVisible();
+  await expect(section.getByRole('cell', { name: 'Chờ tiếp nhận → Đã tiếp nhận' })).toBeVisible();
   expect(requests[0].searchParams.get('page')).toBe('1');
   expect(requests[0].searchParams.get('pageSize')).toBe('20');
   // The caregiver is picked by name from /members?role=Caregiver; no id is typed.
@@ -876,7 +876,7 @@ test('TC-FE59-02 · Center Admin reads caregiver alert handling with caregiver a
   await pick(page, 'Người chăm sóc', 'Lan', /Nhân viên Lan/);
   await page.getByLabel('Thao tác từ ngày').fill('2026-10-01');
   await page.getByLabel('Thao tác đến ngày').fill('2026-10-31');
-  await page.getByRole('button', { name: 'Lọc hoạt động', exact: true }).click();
+  await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
   await expect(page.getByText('Đang lọc theo: Nhân viên Lan')).toBeVisible();
   await expect
     .poll(() =>
@@ -1081,11 +1081,11 @@ test('12a: scoped activity history, dates, pagination, all details and revoked a
     .selectOption(viuId);
   await openTab(page, 'Theo loại hoạt động');
   await expect(page.getByText('21 kết quả', { exact: true })).toBeVisible();
-  // Panel 0 searches care recipients, panel 1 holds this list's dates (the trace tab is hidden).
-  await openFilters(page, 1);
+  // With one page of care recipients their search is hidden, so the first panel holds the dates.
+  await openFilters(page);
   await page.getByLabel('Từ ngày', { exact: true }).filter({ visible: true }).fill('2026-10-11');
   await page.getByLabel('Đến ngày', { exact: true }).filter({ visible: true }).fill('2026-10-11');
-  await page.getByRole('button', { name: 'Lọc lịch sử' }).click();
+  await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
   await expect
     .poll(() =>
       urls.some(
@@ -1421,7 +1421,7 @@ test('U6a: outgoing call negotiates native local media, mutes, ends and refreshe
   await expect(page.getByRole('cell', { name: 'Đã kết thúc', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Chi tiết', exact: true }).first().click();
   const historyDialog = page.getByRole('dialog', { name: 'Chi tiết cuộc gọi' });
-  await expect(historyDialog.locator('.record-details dd')).toHaveCount(6);
+  await expect(historyDialog.locator('.record-details dd')).toHaveCount(8);
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(historyDialog).toBeVisible();
@@ -1507,7 +1507,7 @@ const actionDialog = (page: Page) =>
   page.getByRole('dialog').filter({
     hasNot: page.locator(':scope > header > h2').filter({
       hasText:
-        /^(Chi tiết tổ chức|Chi tiết tài khoản|Thông tin liên kết|Chi tiết người được chăm sóc)$/,
+        /^(Chi tiết tổ chức|Chi tiết tài khoản|Thông tin liên kết|Thông tin phân công|Chi tiết người được chăm sóc)$/,
     }),
   });
 const id = '01900000-0000-7000-8000-000000000001';
@@ -1677,7 +1677,7 @@ test('11b: TTS create/update, percent mapping, cleared language, revoked link an
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByLabel('Âm lượng')).toHaveValue('80');
   await dialog.getByLabel('Âm lượng').fill('101');
-  await dialog.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await dialog.getByRole('button', { name: 'Tạo cấu hình', exact: true }).click();
   await expect(dialog.getByRole('alert')).toContainText('tối đa');
   expect(bodies).toHaveLength(0);
   await dialog.getByLabel('Âm lượng').fill('0');
@@ -1691,7 +1691,7 @@ test('11b: TTS create/update, percent mapping, cleared language, revoked link an
   expect(bounds!.x).toBeGreaterThanOrEqual(0);
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(375);
   await page.screenshot({ path: 'test-results/stage11b-mobile.png' });
-  await dialog.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await dialog.getByRole('button', { name: 'Tạo cấu hình', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   expect(bodies[0]).toMatchObject({
     volumeLevel: 0,
@@ -1881,7 +1881,7 @@ test('10: registry CRUD, authenticated photos, revoked permissions and recoverab
   await page.getByRole('button', { name: 'Thêm người thân', exact: true }).click();
   let dialog = page.getByRole('dialog');
   await dialog.getByLabel('Tên người thân').fill('Người thân test');
-  await dialog.getByRole('button', { name: 'Lưu thay đổi' }).click();
+  await dialog.getByRole('button', { name: 'Thêm người thân', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await page.getByRole('button', { name: 'Chỉnh sửa', exact: true }).click();
   await dialog.getByLabel('Mối quan hệ').fill('Gia đình');
@@ -1974,7 +1974,9 @@ test('10: registry CRUD, authenticated photos, revoked permissions and recoverab
   await page.getByRole('button', { name: 'Tải lại danh bạ', exact: true }).click();
   await page.getByRole('button', { name: 'Xóa', exact: true }).click();
   await dialog.getByRole('button', { name: 'Xác nhận', exact: true }).click();
-  await expect(page.getByText('Chưa có người thân phù hợp.', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('Không có người thân nào để hiển thị.', { exact: true }),
+  ).toBeVisible();
 });
 // People pickers search /api/users by name/email (pageSize 10) and send the chosen id.
 async function stubPeopleSearch(page: Page, people: Record<string, string>) {
@@ -2271,7 +2273,9 @@ test('profile save, reload, password rejection and successful change', async ({ 
   await expect(page.getByRole('status')).toContainText('Đã cập nhật hồ sơ');
   await page.reload();
   await expect(page.locator('.profile-details dd').filter({ hasText: 'Tên mới' })).toBeVisible();
-  await expect(page.locator('.profile-details dd').filter({ hasText: '0901234567' })).toBeVisible();
+  await expect(
+    page.locator('.profile-details dd').filter({ hasText: '0901 234 567' }),
+  ).toBeVisible();
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await expect
@@ -2680,7 +2684,7 @@ test('caregiver reads paginated users, link permissions, search and revoked acce
   await login(page);
   await expect(page).toHaveURL(/dashboard$/);
   await page.getByRole('link', { name: 'Người được chăm sóc', exact: true }).click();
-  await expect(page.getByRole('cell', { name: 'Người thân BE', exact: true })).toBeVisible();
+  await expect(page.getByRole('cell', { name: /^Người thân BE/ })).toBeVisible();
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.screenshot({ path: 'test-results/care-users-desktop.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -2688,7 +2692,7 @@ test('caregiver reads paginated users, link permissions, search and revoked acce
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page.getByRole('button', { name: 'Thêm người thân' })).toHaveCount(0);
-  await page.getByLabel('Người được chăm sóc trên trang này').selectOption(viuId);
+  await page.getByRole('button', { name: 'Xem liên kết của Người thân BE' }).click();
   await page.getByRole('button', { name: 'Xem quyền liên kết' }).click();
   await expect(page.getByRole('heading', { name: 'Quyền liên kết', exact: true })).toBeVisible();
   await expect(page.locator('dl')).toContainText('Quản lý gương mặtKhông');
@@ -2699,25 +2703,27 @@ test('caregiver reads paginated users, link permissions, search and revoked acce
   await page.getByRole('button', { name: 'Trang sau', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Quyền liên kết', exact: true })).toHaveCount(0);
   await expect(
-    page.getByRole('status').filter({ hasText: 'Không có người dùng phù hợp' }),
+    page.getByRole('status').filter({ hasText: 'Không có người dùng nào để hiển thị' }),
   ).toBeVisible();
   await openFilters(page);
   await page.getByLabel('Tìm người được chăm sóc').fill('Không tìm thấy');
   await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
   await expect(
-    page.getByRole('status').filter({ hasText: 'Không có người dùng phù hợp' }),
+    page.getByRole('status').filter({ hasText: 'Không có người dùng nào để hiển thị' }),
   ).toBeVisible();
   await openFilters(page);
   await page.getByLabel('Tìm người được chăm sóc').fill('');
   await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
-  await page.getByLabel('Người được chăm sóc trên trang này').selectOption(viuId);
+  await page.getByRole('button', { name: 'Xem liên kết của Người thân BE' }).click();
   revoked = true;
   await page
     .getByRole('dialog', { name: 'Chi tiết người được chăm sóc', exact: true })
     .getByRole('button', { name: 'Đóng hộp thoại' })
     .click();
   await page.getByRole('button', { name: 'Tải lại', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Liên kết với Người thân BE' })).toHaveCount(0);
+  await expect(
+    page.getByRole('dialog', { name: 'Chi tiết người được chăm sóc', exact: true }),
+  ).toHaveCount(0);
 });
 test('caregiver users 403 is visible with retry and no demo fallback', async ({ page }) => {
   await stubApi(page);
@@ -2959,7 +2965,8 @@ test('5a Admin: create, detail, update, status, delete and restore with confirma
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('heading', { name: org.name, exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Sửa tổ chức', exact: true }).click();
-  await expect(dialog.getByLabel('Mã số thuế / giấy phép')).toHaveCount(0);
+  // The BE cannot change the tax code, so the edit form shows it read-only.
+  await expect(dialog.getByLabel('Mã số thuế / giấy phép')).toBeDisabled();
   await dialog.getByLabel('Địa chỉ', { exact: true }).fill('Địa chỉ mới');
   await dialog.getByRole('button', { name: 'Lưu tổ chức' }).click();
   await expect(dialog).toHaveCount(0);
@@ -3337,7 +3344,7 @@ test('5b Admin: create/edit/status/reset/delete accounts without changing identi
   await expect(dialog).toContainText('Người dùng sẽ nhận email mời');
   await dialog.getByLabel('Email', { exact: false }).fill(account.email);
   await dialog.getByLabel('Họ và tên').fill(account.fullName);
-  await pick(dialog, 'Tổ chức', 'Trung tâm', /Trung tâm thử nghiệm/);
+  await pick(dialog, 'Tổ chức *', 'Trung tâm', /Trung tâm thử nghiệm/);
   await dialog.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   const createBody = writes.find((w) => w.method === 'POST')?.body;
@@ -3570,7 +3577,12 @@ for (const actorRole of ['Admin', 'CenterAdmin']) {
       });
       await login(page);
       await page.goto(actorRole === 'Admin' ? '/admin/links' : '/center-admin/assignments');
-      await page.getByRole('button', { name: 'Tạo liên kết', exact: true }).click();
+      await page
+        .getByRole('button', {
+          name: actorRole === 'Admin' ? 'Tạo liên kết' : 'Phân công chăm sóc',
+          exact: true,
+        })
+        .click();
       const dialog = actionDialog(page);
       if (actorRole === 'CenterAdmin') {
         await dialog.getByLabel('Nhân viên chăm sóc').selectOption(id);
@@ -3579,23 +3591,38 @@ for (const actorRole of ['Admin', 'CenterAdmin']) {
         await pick(dialog, 'Người chăm sóc *', 'Nhân', /Nhân viên mẫu/);
         await pick(dialog, 'Người khiếm thị *', 'VIU', /người khiếm thị mẫu/);
       }
-      await dialog.getByRole('button', { name: 'Tạo liên kết', exact: true }).click();
+      // Center Admin screens say "phân công" where Admin says "liên kết".
+      const word = (admin: string, center: string) => (actorRole === 'Admin' ? admin : center);
+      await dialog
+        .getByRole('button', { name: word('Tạo liên kết', 'Phân công chăm sóc'), exact: true })
+        .click();
       // TC-FE52-01: the person has no link yet, so BE makes it primary with every permission.
       const firstReview = dialog.getByRole('region', { name: 'Xác nhận thay đổi' });
       await expect(firstReview).toContainText('sẽ là chăm sóc chính');
       await expect(firstReview.locator('dl')).toContainText('Quản lý gương mặtCó');
       await expect(firstReview.locator('dl')).not.toContainText('Không');
-      await dialog.getByRole('button', { name: 'Xác nhận tạo liên kết' }).click();
+      await dialog
+        .getByRole('button', { name: word('Xác nhận tạo liên kết', 'Xác nhận phân công') })
+        .click();
       await expect(dialog).toHaveCount(0);
-      await expect(page.getByRole('heading', { name: 'Chi tiết liên kết' })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: word('Thông tin liên kết', 'Thông tin phân công') }),
+      ).toBeVisible();
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.screenshot({ path: `test-results/care-link-${actorRole}-desktop.png` });
       await page.setViewportSize({ width: 390, height: 844 });
       await page.screenshot({ path: `test-results/care-link-${actorRole}-mobile.png` });
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.getByRole('button', { name: 'Sửa quyền liên kết', exact: true }).click();
+      await page
+        .getByRole('button', {
+          name: word('Sửa quyền liên kết', 'Sửa quyền phân công'),
+          exact: true,
+        })
+        .click();
       await dialog.getByLabel('Quản lý gương mặt').check();
-      await dialog.getByRole('button', { name: 'Lưu quyền liên kết' }).click();
+      await dialog
+        .getByRole('button', { name: word('Lưu quyền liên kết', 'Lưu quyền phân công') })
+        .click();
       // Saving is confirmed on a separate review step that marks what changes.
       const review = dialog.getByRole('region', { name: 'Xác nhận thay đổi' });
       await expect(review).toContainText('Thay đổi');
@@ -3614,10 +3641,14 @@ for (const actorRole of ['Admin', 'CenterAdmin']) {
       await expect(page.getByRole('button', { name: 'Chuyển thành chăm sóc chính' })).toHaveCount(
         0,
       );
-      await page.getByRole('button', { name: 'Gỡ liên kết', exact: true }).click();
+      await page
+        .getByRole('button', { name: word('Gỡ liên kết', 'Gỡ phân công'), exact: true })
+        .click();
       await dialog.getByRole('button', { name: 'Xác nhận', exact: true }).click();
       await expect(dialog).toHaveCount(0);
-      await expect(page.getByRole('heading', { name: 'Chi tiết liên kết' })).toHaveCount(0);
+      await expect(
+        page.getByRole('heading', { name: word('Thông tin liên kết', 'Thông tin phân công') }),
+      ).toHaveCount(0);
       expect(writes).toBe(5);
     },
   );
@@ -3836,7 +3867,9 @@ test('FE-17: Mapbox failure keeps the coordinate table usable', async ({ page })
   await page.goto('/caregiver/map');
   await expect(page.getByRole('alert')).toContainText('Không tải được bản đồ Mapbox (401)');
   await expect(page.getByRole('cell', { name: /Người thử lỗi bản đồ/ }).first()).toBeVisible();
-  await expect(page.getByText('Chưa có vị trí khả dụng', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('cell', { name: 'Chưa có vị trí', exact: true }).first(),
+  ).toBeVisible();
 });
 
 test('TC-FE53-01..04 · Center Admin fleet: every VIU from one request, Safe/Alert filter, old position is a badge', async ({
@@ -4025,7 +4058,9 @@ for (const role of ['Caregiver']) {
     });
     await login(page);
     await page.goto(role === 'Caregiver' ? '/caregiver/map' : '/center-admin/map');
-    await expect(page.getByText('Chưa có vị trí khả dụng', { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('cell', { name: 'Chưa có vị trí', exact: true }).first(),
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Xem GPS của GPS Test VIU', exact: true }).click();
     await expect(page.getByRole('cell', { name: '0 %', exact: true })).toBeVisible();
     await expect(
@@ -4034,12 +4069,12 @@ for (const role of ['Caregiver']) {
     await openFilters(page, 1);
     await page.getByLabel('Từ thời gian').fill('2026-09-26T08:00');
     await page.getByLabel('Đến thời gian').fill('2026-09-25T08:00');
-    await page.getByRole('button', { name: 'Lọc lịch sử', exact: true }).click();
+    await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('Thời gian kết thúc');
     expect(historyCalls.every((url) => !url.searchParams.has('dateFrom'))).toBe(true);
     await openFilters(page, 1);
     await page.getByLabel('Đến thời gian').fill('2026-09-27T08:00');
-    await page.getByRole('button', { name: 'Lọc lịch sử', exact: true }).click();
+    await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
     await expect
       .poll(() => historyCalls.some((url) => url.searchParams.has('dateFrom')))
       .toBe(true);
@@ -4047,7 +4082,7 @@ for (const role of ['Caregiver']) {
       historyCalls.find((url) => url.searchParams.has('dateFrom'))!.searchParams.get('dateFrom'),
     ).toMatch(/Z$/);
     forbidden = true;
-    await page.getByRole('button', { name: 'Tải lại vị trí', exact: true }).click();
+    await page.getByRole('button', { name: 'Tải lại danh sách và vị trí', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Lịch sử di chuyển', exact: true })).toHaveCount(
       0,
     );
@@ -4163,7 +4198,7 @@ test('ST-02: an alert closed by the system shows Hệ thống and offers no furt
   // The history is a timeline: from/to badges, then who made the change.
   const step = dialog.locator('.alert-timeline-step');
   await expect(step).toHaveCount(1);
-  await expect(step).toContainText('Đã gửi');
+  await expect(step).toContainText('Chờ tiếp nhận');
   await expect(step).toContainText('Đã giải quyết');
   await expect(step.locator('.alert-timeline-actor')).toHaveText('Hệ thống');
   await expect(dialog.getByText('Auto-resolved')).toBeVisible();
@@ -4422,13 +4457,16 @@ test('BR-29: Sent alert past 5 minutes shows the 115 banner and opens the alert 
   await expect(banner.getByRole('status')).toHaveText(
     '1 cảnh báo chưa có ai tiếp nhận sau hơn 5 phút.',
   );
-  await expect(banner.getByRole('link', { name: 'Mở trình gọi 115' })).toHaveAttribute(
-    'href',
-    'tel:115',
-  );
   expect(statusQueries).toContain('Sent');
   await page.screenshot({ path: 'test-results/br29-escalation-banner.png', fullPage: true });
-  await banner.getByRole('button', { name: 'Xem và chuyển cấp' }).click();
+  // The escalate dialog carries what to tell the operator; nothing changes until "Chuyển cấp".
+  await banner.getByRole('button', { name: 'Chuyển cấp & gọi hỗ trợ' }).click();
+  const call = page.getByRole('dialog', { name: 'Chuyển cấp cảnh báo' });
+  await expect(
+    call.getByRole('region', { name: 'Thông tin để báo cho người nghe máy' }),
+  ).toContainText('Nguyễn Văn An');
+  await page.screenshot({ path: 'test-results/br29-call-dialog.png' });
+  await call.getByRole('button', { name: 'Xem ảnh và lịch sử xử lý' }).click();
   await expect(page.getByRole('dialog', { name: 'Chi tiết cảnh báo' })).toBeVisible();
   await page.keyboard.press('Escape');
   // Once someone acknowledges, the next refresh drops the suggestion.
@@ -4470,7 +4508,7 @@ test('8a SignalR: receives event, refreshes REST and stops after logout', async 
   await page.goto('/caregiver/alerts');
   await expect.poll(() => typeof send).toBe('function');
   await expect(page.getByText(/Đã kết nối realtime/)).toHaveCount(0);
-  await expect(page.getByText('Không có cảnh báo phù hợp.')).toBeVisible();
+  await expect(page.getByText('Không có cảnh báo nào để hiển thị.')).toBeVisible();
   await page.waitForTimeout(400);
   const before = reads;
   send!(
@@ -4531,7 +4569,7 @@ test('stage 8b preferences save false, reload and surface failure without succes
   await login(page);
   await page.goto('/caregiver/notifications');
   await page.getByRole('button', { name: 'Chỉnh sửa', exact: true }).click();
-  await page.getByLabel('Bật nhận khi không bắt buộc').uncheck();
+  await page.getByLabel('Nhận thông báo này').uncheck();
   await page.getByRole('button', { name: 'Lưu thay đổi', exact: true }).click();
   await expect(actionDialog(page)).toHaveCount(0);
   await page.reload();
@@ -4612,7 +4650,7 @@ for (const role of ['Admin', 'CenterAdmin']) {
     await dialog.getByLabel('Kênh thông báo').selectOption('Email');
     await dialog.getByLabel('Vai trò nhận').selectOption('Caregiver');
     // Saving is two steps: Tiếp tục shows a summary, Xác nhận lưu writes it.
-    await dialog.getByRole('button', { name: 'Tiếp tục' }).click();
+    await dialog.getByRole('button', { name: 'Xem lại trước khi lưu' }).click();
     await dialog.getByRole('button', { name: 'Xác nhận lưu' }).click();
     await expect(dialog.getByRole('alert')).toHaveText(
       'Thông tin này đã tồn tại. Hãy kiểm tra lại để tránh tạo trùng.',
@@ -4625,7 +4663,7 @@ for (const role of ['Admin', 'CenterAdmin']) {
     dialog = actionDialog(page);
     await dialog.getByLabel('Bắt buộc nhận').check();
     await dialog.getByLabel('Đang áp dụng').uncheck();
-    await dialog.getByRole('button', { name: 'Tiếp tục' }).click();
+    await dialog.getByRole('button', { name: 'Xem lại trước khi lưu' }).click();
     await dialog.getByRole('button', { name: 'Xác nhận lưu' }).click();
     await expect(row).toContainText('Ngừng áp dụng');
     await row.getByRole('button', { name: 'Xóa', exact: true }).click();
@@ -4896,6 +4934,10 @@ test('auto-renew switch: off/on via PATCH, resumes a cancelled plan, maps BE err
   await toggle.click();
   await expect(toggle).not.toBeChecked();
   await expect(page.getByText('Đã tắt tự gia hạn.')).toBeVisible();
+  // With renewal already off there is nothing to cancel, so the button is hidden.
+  await expect(page.getByRole('button', { name: 'Hủy gia hạn', exact: true })).toHaveCount(0);
+  await toggle.click();
+  await expect(toggle).toBeChecked();
   // Cancel, then turning it back on resumes the plan and brings the cancel button back.
   await page.getByRole('button', { name: 'Hủy gia hạn', exact: true }).click();
   await page
@@ -4909,7 +4951,7 @@ test('auto-renew switch: off/on via PATCH, resumes a cancelled plan, maps BE err
   await toggle.click();
   await expect(toggle).toBeChecked();
   await expect(page.getByRole('button', { name: 'Hủy gia hạn', exact: true })).toBeVisible();
-  expect(patches).toEqual([false, true]);
+  expect(patches).toEqual([false, true, true]);
   fail = true;
   await toggle.click();
   await expect(page.getByRole('alert')).toContainText('Gói không còn hiệu lực');
@@ -4922,7 +4964,7 @@ test('auto-renew switch: off/on via PATCH, resumes a cancelled plan, maps BE err
   await expect(toggle).toBeDisabled();
   await expect(page.locator('#auto-renew-hint')).toContainText('Gói dùng thử không tự gia hạn');
   await expect(page.getByRole('button', { name: 'Hủy gia hạn', exact: true })).toHaveCount(0);
-  expect(patches).toHaveLength(3);
+  expect(patches).toHaveLength(4);
 });
 test('UC-80: org-issued personal plan shows no cancel-renewal button', async ({ page }) => {
   await stubApi(page);
@@ -5090,8 +5132,8 @@ test('U2 Admin: create, detail popup, immutable fields, server errors and deacti
   await dialog.getByLabel('Mã gói').fill('NEW_TEST');
   await dialog.getByLabel('Loại gói').selectOption('Personal');
   await dialog.getByLabel('Tên gói').fill('New package test');
-  await dialog.getByLabel('Giá tháng *', { exact: true }).fill('99000');
-  await dialog.getByLabel('Đơn vị tiền tệ').fill('VND');
+  await dialog.getByLabel('Giá mỗi kỳ (VND) *', { exact: true }).fill('99000');
+  await dialog.getByLabel('Đơn vị tiền tệ').selectOption('VND');
   await dialog.getByRole('button', { name: 'Tạo gói', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText('New package test', { exact: true })).toBeVisible();
@@ -5099,12 +5141,12 @@ test('U2 Admin: create, detail popup, immutable fields, server errors and deacti
   await page.getByRole('button', { name: 'Chi tiết Personal test', exact: true }).click();
   await expect(dialog.getByText(/PERSONAL.*Personal.*không thể thay đổi/)).toBeVisible();
   await expect(dialog.getByLabel('Mã gói')).toHaveCount(0);
-  await dialog.getByLabel('Giá tháng *', { exact: true }).fill('234000');
+  await dialog.getByLabel('Giá mỗi kỳ (VND) *', { exact: true }).fill('234000');
   await dialog.getByLabel('Đang mở bán').uncheck();
   fail = true;
   await dialog.getByRole('button', { name: 'Lưu gói', exact: true }).click();
   await expect(dialog.getByRole('alert')).toContainText('Dữ liệu vừa được thay đổi ở nơi khác');
-  await expect(dialog.getByLabel('Giá tháng *', { exact: true })).toHaveValue('234000');
+  await expect(dialog.getByLabel('Giá mỗi kỳ (VND) *', { exact: true })).toHaveValue('234000');
   fail = false;
   await dialog.getByRole('button', { name: 'Lưu gói', exact: true }).click();
   await expect(dialog).toHaveCount(0);
@@ -5170,7 +5212,7 @@ for (const role of ['Caregiver', 'CenterAdmin']) {
     available = false;
     await page.getByRole('button', { name: 'Tải lại danh mục' }).click();
     await expect(page.getByText(name, { exact: true })).toHaveCount(0);
-    await expect(page.getByText('Chưa có gói phù hợp trên trang này.')).toBeVisible();
+    await expect(page.getByText('Không có gói nào để hiển thị.')).toBeVisible();
     const count = calls;
     await page.goto('/admin/packages');
     await expect(page).toHaveURL(/forbidden$/);
@@ -6368,7 +6410,7 @@ for (const kind of ['saved-locations', 'geofences'] as const) {
     await page
       .getByRole('combobox', { name: 'Người được chăm sóc', exact: true })
       .selectOption(viuId);
-    if (zone) await page.getByRole('button', { name: 'Vùng an toàn', exact: true }).click();
+    if (zone) await page.getByRole('tab', { name: 'Vùng an toàn', exact: true }).click();
     const add = page.getByRole('button', {
       name: zone ? 'Thêm vùng an toàn' : 'Thêm địa điểm',
       exact: true,
@@ -6376,7 +6418,12 @@ for (const kind of ['saved-locations', 'geofences'] as const) {
     await expect(add).toBeDisabled();
     await expect(page.getByText('Bạn có quyền xem.', { exact: false })).toBeVisible();
     canManage = true;
-    await page.getByRole('button', { name: 'Tải lại địa điểm', exact: true }).click();
+    await page
+      .getByRole('button', {
+        name: zone ? 'Tải lại vùng an toàn' : 'Tải lại địa điểm',
+        exact: true,
+      })
+      .click();
     await expect(add).toBeEnabled();
     await add.click();
     const dialog = page.getByRole('dialog');
@@ -6393,7 +6440,7 @@ for (const kind of ['saved-locations', 'geofences'] as const) {
     await dialog.getByRole('button', { name: 'Lưu thay đổi' }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('cell', { name: 'Nhà test', exact: !zone })).toBeVisible();
-    await page.getByRole('button', { name: 'Xem và sửa' }).click();
+    await page.getByRole('button', { name: 'Chỉnh sửa' }).click();
     await expect(dialog.getByLabel('Vĩ độ')).toHaveValue('0');
     await dialog.getByLabel('Hoạt động', { exact: true }).uncheck();
     if (zone) await dialog.getByLabel('Cảnh báo khi đi vào').check();
@@ -6407,9 +6454,14 @@ for (const kind of ['saved-locations', 'geofences'] as const) {
     await dialog.getByRole('button', { name: 'Lưu thay đổi' }).click();
     await expect(dialog).toHaveCount(0);
     await page.getByRole('combobox', { name: 'Trạng thái', exact: true }).selectOption('true');
-    await expect(page.getByText('Chưa có địa điểm phù hợp.', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(
+        zone ? 'Không có vùng an toàn nào để hiển thị.' : 'Không có địa điểm nào để hiển thị.',
+        { exact: true },
+      ),
+    ).toBeVisible();
     await page.getByRole('combobox', { name: 'Trạng thái', exact: true }).selectOption('false');
-    await expect(page.getByRole('button', { name: 'Xem và sửa' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Chỉnh sửa' })).toBeVisible();
     await page.getByRole('button', { name: 'Xóa', exact: true }).click();
     await dialog.getByRole('button', { name: 'Hủy', exact: true }).click();
     expect(writes).toEqual(['POST', 'PUT']);
@@ -6420,7 +6472,12 @@ for (const kind of ['saved-locations', 'geofences'] as const) {
     failDelete = false;
     await dialog.getByRole('button', { name: 'Xác nhận', exact: true }).click();
     await expect(dialog).toHaveCount(0);
-    await expect(page.getByText('Chưa có địa điểm phù hợp.', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(
+        zone ? 'Không có vùng an toàn nào để hiển thị.' : 'Không có địa điểm nào để hiển thị.',
+        { exact: true },
+      ),
+    ).toBeVisible();
     await add.click();
     await dialog.getByLabel('Tên', { exact: false }).fill('Không được tạo');
     await dialog.getByText('Nhập tọa độ (nếu bạn đã có)', { exact: true }).click();
@@ -6432,7 +6489,12 @@ for (const kind of ['saved-locations', 'geofences'] as const) {
     expect(writes).toEqual(['POST', 'PUT', 'DELETE', 'DELETE']);
     await page.keyboard.press('Escape');
     expired = true;
-    await page.getByRole('button', { name: 'Tải lại địa điểm', exact: true }).click();
+    await page
+      .getByRole('button', {
+        name: zone ? 'Tải lại vùng an toàn' : 'Tải lại địa điểm',
+        exact: true,
+      })
+      .click();
     await expect(page.getByRole('link', { name: 'Xem trạng thái gói dịch vụ' })).toBeVisible();
     await expect(page).toHaveURL(/caregiver\/locations/);
   });
@@ -6873,8 +6935,8 @@ test('FE-35: Admin license pools summary, filters, expiry badge and pagination',
     });
   });
   await login(page);
-  await page.getByRole('link', { name: 'Kho suất sử dụng các trung tâm' }).first().click();
-  await expect(page.getByRole('heading', { name: 'Kho suất sử dụng các trung tâm' })).toBeVisible();
+  await page.getByRole('link', { name: 'Kho suất các trung tâm' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Kho suất các trung tâm' })).toBeVisible();
   await expect(page.getByText('10/11 kho')).toBeVisible();
   await expect(
     page.getByText('2 trung tâm đang hoạt động chưa mua kho suất sử dụng.'),
@@ -6903,7 +6965,7 @@ test('FE-35: Admin license pools summary, filters, expiry badge and pagination',
 test('FE-35: license pools route denies CenterAdmin', async ({ page }) => {
   const calls = await stubApi(page, 'CenterAdmin', '01900000-0000-7000-8000-000000000002');
   await login(page);
-  await expect(page.getByRole('link', { name: 'Kho suất sử dụng các trung tâm' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Kho suất các trung tâm' })).toHaveCount(0);
   await page.goto('/admin/license-pools');
   await expect(page).toHaveURL(/forbidden$/);
   expect(calls.some((path) => path.includes('licenses/pools'))).toBe(false);
@@ -6947,7 +7009,7 @@ test('Center Admin reads organization call history with VIU and date filters', a
   await openFilters(page);
   await pick(page, 'Người khiếm thị', 'VIU', /người khiếm thị mẫu/);
   await page.getByLabel('Từ thời điểm').fill('2026-10-27T00:00');
-  await page.getByRole('button', { name: 'Lọc lịch sử' }).click();
+  await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click();
   const last = queries[queries.length - 1];
   expect(last.get('viuUserId')).toBe(viuId);
   expect(last.get('dateFrom')).toMatch(/^2026-10-26T17:00:00/);
@@ -7002,11 +7064,7 @@ test('FE-18: caregiver views geofence alerts of a chosen VIU with type and page 
   await page.goto('/caregiver/alerts');
   await page.getByRole('tab', { name: 'Cảnh báo vùng an toàn' }).click();
   const section = page.getByRole('region', { name: 'Cảnh báo vùng an toàn' });
-  await expect(section.getByText('Chưa chọn người được chăm sóc.')).toBeVisible();
-  expect(reads).toHaveLength(0);
-  await openFilters(page);
-  await pick(section, 'Người được chăm sóc', 'VIU', /người khiếm thị mẫu/);
-  await section.getByRole('button', { name: 'Xem sự kiện vùng' }).click();
+  // The caregiver follows exactly one person, so that person's events open without a pick.
   const table = section.getByRole('region', { name: 'Danh sách sự kiện vùng an toàn' });
   await expect(table.getByRole('row')).toHaveCount(3);
   await expect(table).toContainText('Ra khỏi vùng an toàn');

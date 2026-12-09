@@ -28,7 +28,7 @@ export function Alerts() {
   return (
     <>
       <PageHead
-        title={t('Trung tâm cảnh báo')}
+        title={t('Cảnh báo khẩn cấp')}
         description={t('Ưu tiên phản hồi kịp thời. Mỗi thao tác đều được ghi nhận trong lịch sử.')}
         actions={
           <button

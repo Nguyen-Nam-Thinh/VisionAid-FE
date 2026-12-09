@@ -1,3 +1,4 @@
+import { plainServerText } from '../http/serverMessages';
 import { t, msg, labelMap } from '../../i18n';
 import { z } from 'zod';
 import { apiGet, apiWrite } from './adapter';
@@ -57,8 +58,8 @@ export function notificationCopy(item: {
   // Titles copy the email subject ("VisionAid — Đã đến nơi"); the web shows the subject alone.
   if (!item.title || !englishTitles.has(item.title))
     return {
-      title: item.title?.replace(/^VisionAid\s*[—–-]\s*/, '') || item.title,
-      body: item.body,
+      title: plainServerText(item.title?.replace(/^VisionAid\s*[—–-]\s*/, '') ?? '') || item.title,
+      body: item.body && plainServerText(item.body),
     };
   const who = item.visuallyImpairedUserName?.trim() || t('Người được chăm sóc');
   switch (item.notificationType) {

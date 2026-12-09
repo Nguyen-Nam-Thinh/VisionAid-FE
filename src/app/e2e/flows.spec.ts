@@ -34,7 +34,7 @@ test('caregiver CRUD, validation, alert history and map reconnect', async ({ pag
     .click();
   await dialog(page).getByRole('button', { name: 'Hủy', exact: true }).click();
   await expect(page.getByRole('cell', { name: 'Liên hệ test', exact: true })).toBeVisible();
-  await screen(page, '/caregiver/alerts', 'Trung tâm cảnh báo');
+  await screen(page, '/caregiver/alerts', 'Cảnh báo khẩn cấp');
   await page.getByRole('button', { name: 'Xem chi tiết', exact: true }).first().click();
   await dialog(page).getByRole('button', { name: 'Xác nhận hỗ trợ', exact: true }).click();
   await dialog(page).getByRole('button', { name: 'Xác nhận', exact: true }).click();
@@ -133,7 +133,7 @@ test('center staff, VIU, assignments and org scoping', async ({ page }) => {
   await expect(page.getByRole('row').filter({ hasText: 'Học viên mới' })).toContainText(
     'Nhân viên mới',
   );
-  await screen(page, '/center-admin/map', 'Bản đồ toàn trung tâm');
+  await screen(page, '/center-admin/map', 'Bản đồ trung tâm');
   await expect(page.getByText('Người dùng tổ chức khác')).toHaveCount(0);
   await page.goto('/caregiver/registry');
   await expect(

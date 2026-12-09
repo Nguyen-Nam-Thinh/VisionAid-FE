@@ -43,8 +43,8 @@ function Registry({ actor }: { actor: Person }) {
   });
   const person =
     users.data?.items.find((item) => item.id === selected) ??
-    // Only one care recipient in scope: select them instead of asking.
-    (!selected && users.data?.totalCount === 1 ? users.data.items[0] : undefined);
+    // Nothing chosen yet: open the first care recipient instead of an empty page.
+    (!selected ? users.data?.items[0] : undefined);
   return (
     <>
       <PageHead
@@ -52,35 +52,27 @@ function Registry({ actor }: { actor: Person }) {
         description={t('Quản lý người thân và ảnh dùng cho nhận diện của người được chăm sóc.')}
       />
       <section className="glass card stack viu-picker">
-        <FilterPanel
-          active={search ? 1 : 0}
-          onApply={(form) => {
-            setSearch(String(new FormData(form).get('search') || '').trim());
-            setPage(1);
-            setSelected('');
-          }}
-          onReset={() => {
-            setSearch('');
-            setPage(1);
-            setSelected('');
-          }}
-          tools={
-            <button
-              type="button"
-              className="btn"
-              disabled={users.isFetching}
-              onClick={() => void users.refetch()}
-            >
-              <RefreshCw size={16} aria-hidden="true" />
-              {t('Tải lại người dùng')}
-            </button>
-          }
-        >
-          <label className="field wide">
-            {t('Tìm người được chăm sóc')}
-            <input name="search" placeholder={t('Tên, email hoặc số điện thoại')} />
-          </label>
-        </FilterPanel>
+        {/* The search box only helps when the people do not fit on one page. */}
+        {(search || (users.data?.totalPages ?? 0) > 1) && (
+          <FilterPanel
+            active={search ? 1 : 0}
+            onApply={(form) => {
+              setSearch(String(new FormData(form).get('search') || '').trim());
+              setPage(1);
+              setSelected('');
+            }}
+            onReset={() => {
+              setSearch('');
+              setPage(1);
+              setSelected('');
+            }}
+          >
+            <label className="field wide">
+              {t('Tìm người được chăm sóc')}
+              <input name="search" placeholder={t('Tên, email hoặc số điện thoại')} />
+            </label>
+          </FilterPanel>
+        )}
         <State loading={users.isPending} error={users.error} retry={() => users.refetch()}>
           <label className="field">
             {t('Người được chăm sóc')}
@@ -103,7 +95,7 @@ function Registry({ actor }: { actor: Person }) {
           {users.data && users.data.totalPages > 1 && (
             <div className="row pagination">
               <span>
-                {t('{totalCount} người · Trang {page}/{p4}', {
+                {t('{totalCount} kết quả · Trang {page}/{p4}', {
                   totalCount: users.data.totalCount,
                   page,
                   p4: Math.max(1, users.data.totalPages),
@@ -144,7 +136,7 @@ function Registry({ actor }: { actor: Person }) {
               />
             </div>
           )}
-          {!users.data?.items.length && <p>{t('Chưa có người được chăm sóc phù hợp.')}</p>}
+          {!users.data?.items.length && <p>{t('Không có người được chăm sóc nào để hiển thị.')}</p>}
         </State>
       </section>
       {!users.error && person && (
@@ -186,7 +178,7 @@ function RegistryList({ actor, viuId, name }: Scope & { name: string }) {
     ) || [];
   return (
     <section className="glass card stack">
-      <h2>{t('Danh bạ của {name}', { name })}</h2>
+      <h2>{t('Gương mặt thân quen của {name}', { name })}</h2>
       {notice && <Toast message={notice} onDismiss={() => setNotice('')} />}
       <div className="row">
         <label className="field">
@@ -201,9 +193,14 @@ function RegistryList({ actor, viuId, name }: Scope & { name: string }) {
             <option value="false">{t('Chưa hoạt động')}</option>
           </select>
         </label>
-        <button className="btn" disabled={query.isFetching} onClick={() => void query.refetch()}>
+        <button
+          aria-label={t('Tải lại danh bạ')}
+          className="btn"
+          disabled={query.isFetching}
+          onClick={() => void query.refetch()}
+        >
           <RefreshCw size={16} aria-hidden="true" />
-          {t('Tải lại danh bạ')}
+          {t('Tải lại')}
         </button>
         <button
           className="btn primary"
@@ -272,7 +269,9 @@ function RegistryList({ actor, viuId, name }: Scope & { name: string }) {
                   ))}
                 </tbody>
               </table>
-              {!items.length && <p className="empty">{t('Chưa có người thân phù hợp.')}</p>}
+              {!items.length && (
+                <p className="empty">{t('Không có người thân nào để hiển thị.')}</p>
+              )}
             </div>
             <p>{t('{length} kết quả', { length: items.length })}</p>
             {editing && (
@@ -325,9 +324,26 @@ function RegistryList({ actor, viuId, name }: Scope & { name: string }) {
   );
 }
 const fields: FieldSpec[] = [
-  { key: 'displayName', label: msg('Tên người thân'), required: true, max: 200 },
-  { key: 'relationship', label: msg('Mối quan hệ'), max: 100 },
-  { key: 'notes', label: msg('Ghi chú'), type: 'textarea', max: 1000 },
+  {
+    key: 'displayName',
+    label: msg('Tên người thân'),
+    required: true,
+    max: 200,
+    placeholder: msg('Ví dụ: Nguyễn Thị Lan'),
+  },
+  {
+    key: 'relationship',
+    label: msg('Mối quan hệ'),
+    max: 100,
+    placeholder: msg('Ví dụ: Con gái, hàng xóm'),
+  },
+  {
+    key: 'notes',
+    label: msg('Ghi chú'),
+    type: 'textarea',
+    max: 1000,
+    placeholder: msg('Điều giúp người khiếm thị nhận ra người này'),
+  },
 ];
 function RegistryEditor({
   actor,
@@ -370,6 +386,7 @@ function RegistryEditor({
             <Form
               fields={fields}
               initial={initial}
+              submit={creating ? t('Thêm người thân') : t('Lưu thay đổi')}
               onSubmit={async (values) => {
                 try {
                   await registryApi.save(

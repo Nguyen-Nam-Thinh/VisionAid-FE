@@ -69,31 +69,36 @@ export function PushSettings({ userId }: { userId: string }) {
               ? t('Đồng bộ đăng ký thông báo đẩy')
               : t('Bật thông báo trình duyệt')}
         </button>
-        <button
-          className="btn"
-          disabled={pending || !pushSupported()}
-          onClick={async () => {
-            setPending(true);
-            setMessage('');
-            try {
-              await disablePush();
-              setPushOptOut(userId, true);
-              setMessage(
-                t(
-                  'Đã tắt thông báo trên trình duyệt này. Các tùy chọn thông báo khác vẫn giữ nguyên.',
-                ),
-              );
-            } catch {
-              setMessage(
-                t('Chưa xác nhận tắt thông báo đẩy. Hãy chặn thông báo trong cài đặt trình duyệt.'),
-              );
-            } finally {
-              setPending(false);
-            }
-          }}
-        >
-          {t('Tắt thông báo đẩy trên trình duyệt')}
-        </button>
+        {/* Turning off only makes sense once this browser is registered. */}
+        {enabled && (
+          <button
+            className="btn"
+            disabled={pending || !pushSupported()}
+            onClick={async () => {
+              setPending(true);
+              setMessage('');
+              try {
+                await disablePush();
+                setPushOptOut(userId, true);
+                setMessage(
+                  t(
+                    'Đã tắt thông báo trên trình duyệt này. Các tùy chọn thông báo khác vẫn giữ nguyên.',
+                  ),
+                );
+              } catch {
+                setMessage(
+                  t(
+                    'Chưa xác nhận tắt thông báo đẩy. Hãy chặn thông báo trong cài đặt trình duyệt.',
+                  ),
+                );
+              } finally {
+                setPending(false);
+              }
+            }}
+          >
+            {t('Tắt thông báo đẩy trên trình duyệt')}
+          </button>
+        )}
       </div>
       {message && (
         <p role="status" className="notice">

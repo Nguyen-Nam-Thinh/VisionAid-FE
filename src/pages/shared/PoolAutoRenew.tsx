@@ -48,13 +48,13 @@ export function PoolAutoRenew({
         <span id={id + '-label'}>{t('Tự gia hạn kho')}</span>
         <strong>{known ? (on ? t('Bật') : t('Tắt')) : t('Chưa có từ máy chủ')}</strong>
       </div>
-      <small id={id + '-hint'}>
+      <p id={id + '-hint'} className="hint-text">
         {!known
           ? t('Máy chủ chưa trả trạng thái tự gia hạn. Hãy tải lại kho suất sử dụng.')
           : t(
               'Khi bật, trước ngày hết hạn máy chủ gửi liên kết thanh toán PayOS cho quản trị trung tâm qua email và thông báo. Chỉ áp dụng khi kho đang hoạt động; không tự trừ tiền.',
             )}
-      </small>
+      </p>
       {message && (
         <p role="status" className="notice">
           {message}

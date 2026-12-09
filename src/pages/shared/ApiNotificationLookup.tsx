@@ -1,10 +1,11 @@
+import { serverValue } from '../../constants/serverValues';
 import { t, formatLocaleDateTime } from '../../i18n';
 import { PageJump } from '../../components/PageJump';
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useSession } from '../../hooks/useService';
-import { Badge, PageHead, State } from '../../components/UI';
+import { Badge, Dialog, PageHead, State } from '../../components/UI';
 import { FilterPanel } from '../../components/FilterPanel';
 import { SearchPicker } from '../../components/SearchPicker';
 import { searchAccounts } from '../../services/api/pickers';
@@ -16,6 +17,7 @@ import {
   inboxTypeLabels,
   inboxTypes,
   type LookupFilters,
+  type NotificationDelivery,
   notificationCopy,
   failureReasonText,
 } from '../../services/api/inbox';
@@ -38,6 +40,8 @@ function Lookup({ actor }: { actor: Person }) {
   const [viu, setViu] = useState('');
   const [recipientText, setRecipientText] = useState('');
   const [viuText, setViuText] = useState('');
+  // The notice opened in the detail popup; the table keeps one short line per notice.
+  const [opened, setOpened] = useState<NotificationDelivery | null>(null);
   const query = useQuery({
     queryKey: ['api-notification-lookup', actor.id, actor.orgId, filters],
     queryFn: async ({ signal }) => {
@@ -75,7 +79,6 @@ function Lookup({ actor }: { actor: Person }) {
       <section className="glass card stack">
         <FilterPanel
           active={Object.entries(filters).filter(([key, value]) => key !== 'page' && value).length}
-          submitLabel={t('Lọc thông báo')}
           onReset={() => {
             setRecipient('');
             setViu('');
@@ -191,38 +194,20 @@ function Lookup({ actor }: { actor: Person }) {
                     <th scope="col">{t('Người nhận')}</th>
                     <th scope="col">{viuWord(actor.role)}</th>
                     <th scope="col">{t('Kênh và trạng thái')}</th>
+                    <th scope="col">{t('Thao tác')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.items.map((item) => (
                     <tr key={item.id}>
                       <td>{formatLocaleDateTime(item.createdAt)}</td>
+                      <td>{serverValue(item.notificationType, inboxTypeLabels)}</td>
+                      <td>{item.recipientName || t('Không rõ tên')}</td>
                       <td>
-                        {inboxTypeLabels[item.notificationType] ?? item.notificationType}
-                        {notificationCopy(item).title && (
-                          <>
-                            <br />
-                            <small>{notificationCopy(item).title}</small>
-                          </>
-                        )}
+                        {item.visuallyImpairedUserName || t('Không liên quan người khiếm thị')}
                       </td>
                       <td>
-                        {item.recipientName || t('Không rõ tên')}
-                        {item.recipientRole && (
-                          <>
-                            <br />
-                            <small>
-                              {roles[item.recipientRole as keyof typeof roles] ??
-                                item.recipientRole}
-                              {item.caregiverLinkId ? ' · ' + t('qua liên kết chăm sóc') : ''}
-                            </small>
-                          </>
-                        )}
-                      </td>
-                      <td>{item.visuallyImpairedUserName || t('Không về người khiếm thị nào')}</td>
-                      <td>
-                        {deliveryChannelLabels[item.channel] ?? item.channel}
-                        <br />
+                        {deliveryChannelLabels[item.channel] ?? item.channel}{' '}
                         <Badge
                           tone={
                             item.status === 'Sent'
@@ -232,26 +217,21 @@ function Lookup({ actor }: { actor: Person }) {
                                 : 'amber'
                           }
                         >
-                          {deliveryStatusLabels[item.status] ?? item.status}
+                          {serverValue(item.status, deliveryStatusLabels)}
                         </Badge>
-                        {item.status === 'Failed' && item.failureReason && (
-                          <>
-                            <br />
-                            <small>{failureReasonText(item.failureReason)}</small>
-                          </>
-                        )}
-                        <br />
-                        <small className="muted">
-                          {item.readAt
-                            ? t('Đã xem lúc {time}', { time: formatLocaleDateTime(item.readAt) })
-                            : t('Chưa xem')}
-                        </small>
+                      </td>
+                      <td>
+                        <button className="btn small" onClick={() => setOpened(item)}>
+                          {t('Chi tiết')}
+                        </button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {!data.items.length && <p className="empty">{t('Không có thông báo phù hợp.')}</p>}
+              {!data.items.length && (
+                <p className="empty">{t('Không có thông báo nào để hiển thị.')}</p>
+              )}
             </div>
           )}
           {data && (
@@ -295,6 +275,67 @@ function Lookup({ actor }: { actor: Person }) {
           )}
         </State>
       </section>
+      {opened && (
+        <Dialog title={t('Chi tiết thông báo')} onClose={() => setOpened(null)}>
+          <dl className="record-details">
+            <div>
+              <dt>{t('Thời gian')}</dt>
+              <dd>{formatLocaleDateTime(opened.createdAt)}</dd>
+            </div>
+            <div>
+              <dt>{t('Loại thông báo')}</dt>
+              <dd>{serverValue(opened.notificationType, inboxTypeLabels)}</dd>
+            </div>
+            {notificationCopy(opened).title && (
+              <div>
+                <dt>{t('Tiêu đề')}</dt>
+                <dd>{notificationCopy(opened).title}</dd>
+              </div>
+            )}
+            {notificationCopy(opened).body && (
+              <div>
+                <dt>{t('Nội dung')}</dt>
+                <dd style={{ whiteSpace: 'pre-wrap' }}>{notificationCopy(opened).body}</dd>
+              </div>
+            )}
+            <div>
+              <dt>{t('Người nhận')}</dt>
+              <dd>
+                {opened.recipientName || t('Không rõ tên')}
+                {opened.recipientRole &&
+                  ' · ' +
+                    (roles[opened.recipientRole as keyof typeof roles] ?? t('Khác')) +
+                    (opened.caregiverLinkId ? ' · ' + t('qua liên kết chăm sóc') : '')}
+              </dd>
+            </div>
+            <div>
+              <dt>{viuWord(actor.role)}</dt>
+              <dd>{opened.visuallyImpairedUserName || t('Không liên quan người khiếm thị')}</dd>
+            </div>
+            <div>
+              <dt>{t('Kênh gửi')}</dt>
+              <dd>{deliveryChannelLabels[opened.channel] ?? t('Khác')}</dd>
+            </div>
+            <div>
+              <dt>{t('Trạng thái')}</dt>
+              <dd>
+                {serverValue(opened.status, deliveryStatusLabels)}
+                {opened.status === 'Failed' &&
+                  opened.failureReason &&
+                  ' · ' + failureReasonText(opened.failureReason)}
+              </dd>
+            </div>
+            <div>
+              <dt>{t('Đã xem')}</dt>
+              <dd>
+                {opened.readAt
+                  ? t('Đã xem lúc {time}', { time: formatLocaleDateTime(opened.readAt) })
+                  : t('Chưa xem')}
+              </dd>
+            </div>
+          </dl>
+        </Dialog>
+      )}
     </>
   );
 }

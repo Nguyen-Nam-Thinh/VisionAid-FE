@@ -1,3 +1,4 @@
+import type { Fields } from '../../models/domain';
 import { RefreshCw } from 'lucide-react';
 import { PageJump } from '../../components/PageJump';
 import { t } from '../../i18n';
@@ -157,7 +158,7 @@ function Servers({ actor }: { actor: Person }) {
                   </tbody>
                 </table>
                 {!query.data.items.length && (
-                  <p className="empty">{t('Không có máy chủ phù hợp.')}</p>
+                  <p className="empty">{t('Không có máy chủ nào để hiển thị.')}</p>
                 )}
               </div>
               <div className="row pagination">
@@ -245,7 +246,7 @@ function Change({
       onClose={close}
     >
       <div className="stack">
-        {server && (
+        {server && remove && (
           <p style={{ overflowWrap: 'anywhere' }}>{t('Máy chủ: {url}', { url: server.url })}</p>
         )}
         {remove && (
@@ -306,6 +307,7 @@ function Change({
                       key: 'username',
                       label: t('Tên đăng nhập (chỉ cho máy chủ chuyển tiếp)'),
                       max: 200,
+                      showWhen: (v: Fields) => v.serverType === 'Turn',
                       autoComplete: 'off',
                     },
                     {
@@ -314,6 +316,7 @@ function Change({
                       type: 'password' as const,
                       max: 200,
                       autoComplete: 'new-password',
+                      showWhen: (v: Fields) => v.serverType === 'Turn',
                       hint: t(
                         'Để trống cả tên đăng nhập và mật khẩu (nên dùng): hệ thống tự cấp mật khẩu tạm cho mỗi cuộc gọi. Máy chủ tìm đường không cần hai ô này.',
                       ),
@@ -334,8 +337,11 @@ function Change({
                     {
                       serverType: String(values.serverType),
                       url: String(values.url),
-                      username: String(values.username || ''),
-                      credential: String(values.credential || ''),
+                      // A STUN server never carries a login, even if one was typed before
+                      // switching the type.
+                      username: values.serverType === 'Turn' ? String(values.username || '') : '',
+                      credential:
+                        values.serverType === 'Turn' ? String(values.credential || '') : '',
                       priority: Number(values.priority),
                       isActive: Boolean(values.isActive ?? true),
                     },

@@ -46,6 +46,8 @@ export const Badge = ({ children, tone = 'blue' }: { children: ReactNode; tone?:
 );
 // True inside a Dialog, whose own toasts stay in the dialog so they are announced and scoped with it.
 const InDialog = createContext(false);
+/** Closes the surrounding Dialog; a Form inside one offers a Hủy button with it. */
+export const DialogClose = createContext<(() => void) | null>(null);
 export function Toast({ message, onDismiss }: { message: string; onDismiss: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
@@ -241,6 +243,12 @@ export function Dialog({
           from="bottom"
           // Clicking the backdrop must not throw away a half-filled form; Escape and the close button do close.
           onInteractOutside={(event) => event.preventDefault()}
+          // Focus lands on the dialog itself, so no focus ring flashes on the close button when it
+          // opens; Tab then reaches the first field.
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            ref.current?.focus();
+          }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             trigger?.focus();
@@ -253,7 +261,9 @@ export function Dialog({
             </button>
           </header>
           <div className="dialog-body">
-            <InDialog.Provider value>{children}</InDialog.Provider>
+            <InDialog.Provider value>
+              <DialogClose.Provider value={close}>{children}</DialogClose.Provider>
+            </InDialog.Provider>
           </div>
         </AnimatedDialog.Content>
       </AnimatedDialog.Portal>

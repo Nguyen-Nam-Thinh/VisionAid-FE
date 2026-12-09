@@ -1,6 +1,8 @@
+import { Eye, EyeOff } from 'lucide-react';
+import { DialogClose } from './UI';
 import { t, tText } from '../i18n';
 import { errorText } from '../services/http/serverMessages';
-import { useId, useState } from 'react';
+import { useId, useState, useContext } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -29,8 +31,19 @@ export interface FieldSpec {
   options?: { value: string; label: string }[];
   disabled?: boolean;
   hint?: string;
+  /** Example text shown inside an empty box. */
+  placeholder?: string;
+  /** Number fields with min and max: a slider beside the box, both editing the same value. */
+  slider?: boolean;
+  /** Read-back of the typed value under the box, e.g. an amount with thousand separators. */
+  echo?: (value: unknown) => string;
   step?: number;
   autoComplete?: string;
+  /**
+   * Shown only while this returns true for the current values (e.g. a TURN-only password).
+   * Use for optional fields: a hidden field is not validated as required.
+   */
+  showWhen?: (values: Fields) => boolean;
   /** For type 'search': finds records by name/email; the field value is the chosen id. */
   search?: PickerSearch;
   /** Cache key identifying the actor/scope of `search`. */
@@ -55,6 +68,9 @@ export function Form({
   location?: { lat: string; lng: string; radius?: string };
 }) {
   const prefix = useId();
+  const closeDialog = useContext(DialogClose);
+  // Password boxes the person chose to show as plain text.
+  const [shown, setShown] = useState<Record<string, boolean>>({});
   const shape: Record<string, z.ZodType<string | number | boolean, string | number | boolean>> = {};
   for (const field of fields) {
     if (field.type === 'checkbox') shape[field.key] = z.boolean();
@@ -110,6 +126,7 @@ export function Form({
     const props = {
       id: fieldId,
       disabled: field.disabled || isSubmitting,
+      placeholder: field.placeholder ? tText(field.placeholder) : undefined,
       'aria-invalid': !!errors[field.key],
       'aria-describedby':
         (errors[field.key] ? fieldId + '-error ' : '') + (field.hint ? fieldId + '-hint' : ''),
@@ -122,6 +139,11 @@ export function Form({
           </span>
         )}
         {field.hint && <small id={fieldId + '-hint'}>{tText(field.hint)}</small>}
+        {field.echo && values[field.key] !== '' && values[field.key] !== undefined && (
+          <small className="field-echo" aria-live="polite">
+            {field.echo(values[field.key])}
+          </small>
+        )}
       </>
     );
     if (field.type === 'search' && field.search)
@@ -150,7 +172,12 @@ export function Form({
         </label>
         {field.type === 'select' ? (
           <select {...register(field.key)} {...props}>
-            <option value="">{t('Chọn…')}</option>
+            {/* No extra "Chọn…" when the options already include an empty choice ("Không dùng")
+                or when a required field has only one possible answer. */}
+            {!field.options?.some((option) => option.value === '') &&
+              !(field.required && field.options?.length === 1) && (
+                <option value="">{t('Chọn…')}</option>
+              )}
             {field.options?.map((option) => (
               <option key={option.value} value={option.value}>
                 {tText(option.label)}
@@ -159,20 +186,61 @@ export function Form({
           </select>
         ) : field.type === 'textarea' ? (
           <textarea {...register(field.key)} {...props} />
+        ) : field.type === 'password' ? (
+          <span className="password-box">
+            <input
+              {...register(field.key)}
+              {...props}
+              type={shown[field.key] ? 'text' : 'password'}
+              autoComplete={field.autoComplete ?? 'current-password'}
+            />
+            <button
+              type="button"
+              className="btn small password-toggle"
+              aria-pressed={!!shown[field.key]}
+              aria-label={shown[field.key] ? t('Ẩn ký tự đã nhập') : t('Hiện ký tự đã nhập')}
+              onClick={() => setShown((s) => ({ ...s, [field.key]: !s[field.key] }))}
+            >
+              {shown[field.key] ? (
+                <EyeOff size={16} aria-hidden="true" />
+              ) : (
+                <Eye size={16} aria-hidden="true" />
+              )}
+            </button>
+          </span>
+        ) : field.type === 'number' && field.slider ? (
+          <span className="slider-box">
+            <input
+              type="range"
+              aria-hidden="true"
+              tabIndex={-1}
+              min={field.min}
+              max={field.max}
+              step={field.step ?? 'any'}
+              disabled={props.disabled}
+              value={Number(values[field.key] ?? field.min ?? 0)}
+              onChange={(e) =>
+                setValue(field.key, Number(e.target.value), {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                })
+              }
+            />
+            <input
+              {...register(field.key, { valueAsNumber: true })}
+              {...props}
+              type="number"
+              step={field.step ?? 'any'}
+              autoComplete="off"
+            />
+          </span>
         ) : (
           <input
             {...register(field.key, { valueAsNumber: field.type === 'number' })}
             {...props}
             type={field.type ?? 'text'}
             step={field.step ?? 'any'}
-            autoComplete={
-              field.autoComplete ??
-              (field.type === 'password'
-                ? 'current-password'
-                : field.type === 'email'
-                  ? 'email'
-                  : 'off')
-            }
+            autoComplete={field.autoComplete ?? (field.type === 'email' ? 'email' : 'off')}
           />
         )}
         {feedback}
@@ -198,6 +266,7 @@ export function Form({
       })}
     >
       {fields.map((field) => {
+        if (field.showWhen && !field.showWhen(values as Fields)) return null;
         if (location && field.key === location.lng) return null;
         if (location && field.key === location.lat) {
           const coordinate = (key: string) => {
@@ -280,9 +349,16 @@ export function Form({
           {failure}
         </p>
       )}
-      <button type="submit" className="btn primary" disabled={isSubmitting}>
-        {isSubmitting ? t('Đang xử lý…') : submit}
-      </button>
+      <div className="form-actions">
+        {closeDialog && (
+          <button type="button" className="btn" disabled={isSubmitting} onClick={closeDialog}>
+            {t('Hủy')}
+          </button>
+        )}
+        <button type="submit" className="btn primary" disabled={isSubmitting}>
+          {isSubmitting ? t('Đang xử lý…') : submit}
+        </button>
+      </div>
     </form>
   );
 }

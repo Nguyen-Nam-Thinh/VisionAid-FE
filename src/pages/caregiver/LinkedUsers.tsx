@@ -1,3 +1,4 @@
+import { formatPhone } from '../../services/api/phone';
 import { FileInput } from '../../components/FileInput';
 import { errorText } from '../../services/http/serverMessages';
 import { t } from '../../i18n';
@@ -58,7 +59,7 @@ export function LinkedUsers() {
                   </Badge>
                 </div>
                 <h2>{p.name}</h2>
-                <p className="muted">{p.phone || t('Chưa có số điện thoại')}</p>
+                <p className="muted">{formatPhone(p.phone) || t('Chưa có số điện thoại')}</p>
                 <div className="row">
                   <Link className="btn" to="/caregiver/map" onClick={() => setSelected(p.id)}>
                     {t('Theo dõi')} <ArrowUpRight size={16} />

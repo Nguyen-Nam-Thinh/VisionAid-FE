@@ -1925,5 +1925,418 @@ button.alert-snapshot span {
   text-align: center;
 }
 .page-jump input[aria-invalid='true'] {
-  border-color: var(--danger, #b42318);
+  border-color: var(--danger);
+}
+
+/* Escalate & call: emergency number shown large, then contacts as call buttons. */
+.emergency-number {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--panel-sunk);
+}
+.emergency-number-digits {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.call-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.call-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.call-list li > span:first-child {
+  display: grid;
+}
+.call-list-number {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* What to read out to the operator while calling. */
+.incident-summary {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.incident-script {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* Activity timeline: larger text, emergencies and safe-zone events stand out, empty values recede. */
+.activity-table {
+  font-size: 1.125rem;
+}
+.activity-table th {
+  font-size: 1rem;
+}
+.activity-table td {
+  padding-block: 14px;
+}
+.activity-table .timeline-quiet {
+  color: var(--ink-muted);
+  font-size: 1rem;
+}
+/* Every activity name is bold; the other cells keep normal weight. */
+.activity-table td.timeline-activity {
+  font-weight: 700;
+}
+.activity-table tr.timeline-important td:first-child {
+  box-shadow: inset 4px 0 0 var(--tactile);
+}
+.activity-table tr.timeline-urgent td {
+  background: var(--danger-soft);
+}
+.activity-table tr.timeline-urgent td:first-child {
+  box-shadow: inset 4px 0 0 var(--danger);
+}
+
+/* Buttons and fields hidden with the hidden attribute stay hidden despite their display rule. */
+.btn[hidden],
+.field[hidden] {
+  display: none;
+}
+
+/* ---- UI review 2026-12-09: shared fixes ------------------------------------------------- */
+/* Text blocks never leave one or two words alone on their last line. */
+p,
+small,
+li,
+.notice,
+.page-head p {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+/* An intro paragraph or notice in a popup keeps a gap above the first field. */
+.dialog-body > * + * {
+  margin-top: 16px;
+}
+/* Save and cancel side by side at the end of a form; Hủy first, the main action last. */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+.form-actions > .btn.primary {
+  min-width: 140px;
+}
+/* Checkbox rows sit at an even rhythm whether or not they carry a hint. */
+.field-checkbox {
+  row-gap: 2px;
+}
+.field-checkbox > label {
+  min-height: 36px;
+}
+.stack > .field-checkbox + .field-checkbox {
+  margin-top: -6px;
+}
+/* The unread count sits on the bell's corner instead of hanging past it. */
+.inbox-bell-count {
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-width: 1.5px;
+  font-size: 0.6875rem;
+  line-height: 17px;
+}
+/* Menus: no focus outline on the open box, a soft fill for the highlighted row. */
+.account-menu:focus,
+.account-menu:focus-visible,
+.dialog:focus-visible {
+  outline: none;
+}
+.account-menu > [role='menuitem'][data-highlighted] {
+  box-shadow: none;
+}
+.account-menu > [role='menuitem']:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.inbox-menu [role='menuitem'] {
+  white-space: nowrap;
+}
+/* Sidebar: labels stay on one line; the menu fits a 768 px tall screen without its own bar. */
+.nav a > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-height: 820px) {
+  .sidebar {
+    gap: 16px;
+    padding-block: 18px 14px;
+  }
+  .nav a {
+    min-height: 38px;
+    padding-block: 7px;
+  }
+}
+.sidebar {
+  scrollbar-width: none;
+}
+.sidebar::-webkit-scrollbar {
+  display: none;
+}
+/* A popup opened from another popup replaces it on screen: the one beneath is hidden until the
+   top one closes, so only one title and one close button are visible at a time. */
+body > *:has(.dialog):has(~ * .dialog) :is(.dialog, .dialog-overlay) {
+  visibility: hidden;
+}
+
+/* Informational badge (Đã tiếp nhận, Đang gọi…) is filled like the others, in a neutral ink tint. */
+.badge.blue {
+  background: color-mix(in oklab, var(--ink) 9%, var(--panel));
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 22%, transparent);
+}
+
+/* Menu labels at 14 px so the longest Vietnamese entries fit one line in the 252 px sidebar. */
+.nav a {
+  font-size: 0.875rem;
+}
+/* Tables: buttons, badges and short codes never break mid-word ("Chi / tiết", "Đã hết / hạn");
+   headers wrap evenly instead of leaving one word on the second line. */
+td .btn,
+td .badge,
+.badge,
+td a.btn {
+  white-space: nowrap;
+}
+th {
+  text-wrap: balance;
+}
+td > .row {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* An action column ("Thao tác") takes just the width of its buttons, so the information columns
+   get the room instead of wrapping. */
+tr > td:last-child:has(> .btn, > .row > .btn, > a.btn) {
+  width: 1%;
+  white-space: nowrap;
+}
+tr > td:last-child > .row:has(> .btn) {
+  flex-wrap: nowrap;
+}
+/* A switch that is off keeps a visible track and outline on both themes. */
+.toggle:not([data-state='checked']) {
+  background: var(--panel-sunk);
+  border-color: var(--ink-muted);
+}
+/* Password box with a show/hide eye button inside its right edge. */
+.password-box {
+  position: relative;
+  display: block;
+}
+.password-box > input {
+  width: 100%;
+  padding-right: 48px;
+}
+.password-box > .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  min-height: 32px;
+  min-width: 32px;
+  padding: 4px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* Amount and count columns line up on the right with even-width digits. */
+th.num,
+td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Summary tiles: labels in the readable muted ink; a tile holding a sentence uses body size. */
+.overview-stats dt,
+.report-stats dt,
+.record-details dt {
+  color: var(--ink-muted);
+}
+.overview-stats dd.overview-stats-text {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.report-tile-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+/* "Đang tải bản đồ…" over the map box until Mapbox has drawn it. */
+.gps-map-wrap {
+  position: relative;
+}
+.gps-map-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: var(--panel-sunk);
+  color: var(--ink-muted);
+  font-weight: 600;
+  pointer-events: none;
+}
+/* Buyer plan cards. */
+.package-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 380px));
+  gap: 16px;
+}
+.package-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  background: var(--panel);
+}
+.package-card h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.package-facts {
+  margin: 0;
+  padding-left: 1.1em;
+  line-height: 1.6;
+}
+/* Activation codes stay on one line. */
+code.license-key {
+  white-space: nowrap;
+}
+/* Explanations under a control: readable size and ink, no lone last word. */
+.hint-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+  max-width: 72ch;
+}
+/* Overview panel heads: title left, link right on one line; panels in a row share a height. */
+.overview-panel > .row.between,
+.card > .row.between:first-child {
+  flex-wrap: nowrap;
+  align-items: baseline;
+}
+.overview-panel > .row.between > h2,
+.card > .row.between:first-child > h2 {
+  min-width: 0;
+}
+.overview-panel > .row.between > a,
+.card > .row.between:first-child > a {
+  flex: none;
+  white-space: nowrap;
+}
+.overview-columns > .card {
+  align-self: stretch;
+}
+/* Shortcut descriptions: two lines at most, so the tiles line up. */
+.shortcut-list small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Overview roster: the whole address wraps onto a second line instead of ending in "…". */
+.roster-main small {
+  white-space: normal;
+  text-overflow: clip;
+  text-wrap: pretty;
+}
+/* Account popup actions: one row that wraps evenly, Vô hiệu hóa/Xóa pushed to the end. */
+.account-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.account-detail-actions > .btn {
+  flex: 1 1 0;
+  min-width: max-content;
+  padding-inline: 14px;
+}
+/* Form labels such as "Người khiếm thị" never break mid-phrase. */
+.field > label,
+label.field {
+  text-wrap: balance;
+}
+/* Tracking table: names, times and short labels stay on one line. */
+.nowrap-name,
+.tracking-table td:nth-child(3),
+.tracking-table th {
+  white-space: nowrap;
+}
+.tracking-table td a {
+  white-space: nowrap;
+}
+/* Activity table: the place column is wide enough for a short address or "Xem trên bản đồ". */
+.activity-table td:last-child {
+  min-width: 160px;
+}
+/* Slider and number box side by side for the same value. */
+.slider-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  gap: 12px;
+  align-items: center;
+}
+.slider-box > input[type='range'] {
+  accent-color: var(--ink);
+  min-height: 32px;
+}
+/* Contacts: the contact column takes the room; priority and actions shrink to their content. */
+.care-contacts-table th:nth-child(1) {
+  width: 100%;
+}
+.care-contacts-table td:nth-child(2),
+.care-contacts-table th:nth-child(2) {
+  width: 1%;
+  white-space: nowrap;
+  text-align: center;
+}
+.field-echo {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* Table search boxes are wide enough for their hint text. */
+.table-search {
+  width: min(360px, 100%);
+}
+/* A button inside a detail value keeps its own width. */
+.record-details dd > .btn {
+  justify-self: start;
+  align-self: flex-start;
+  width: auto;
+}
+/* Sign-in, sign-up and recovery keep their full-width main button. */
+.auth-form .form-actions > .btn.primary {
+  flex: 1 1 100%;
 }

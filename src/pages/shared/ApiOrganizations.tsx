@@ -258,7 +258,7 @@ function Organizations({ user }: { user: Person }) {
                     </tbody>
                   </table>
                   {!list.data.items.length && (
-                    <p className="empty">{t('Không có tổ chức phù hợp.')}</p>
+                    <p className="empty">{t('Không có tổ chức nào để hiển thị.')}</p>
                   )}
                 </div>
                 <Pagination
@@ -359,7 +359,16 @@ function OrganizationEditor({
       <Form
         fields={
           org
-            ? fields
+            ? [
+                ...fields,
+                // The server keeps the tax code set at creation; shown so the form matches the profile.
+                {
+                  key: 'taxCode',
+                  label: t('Mã số thuế / giấy phép'),
+                  disabled: true,
+                  hint: t('Mã số thuế không thay đổi được sau khi tạo tổ chức.'),
+                },
+              ]
             : [...fields, { key: 'taxCode', label: t('Mã số thuế / giấy phép'), max: 50 }]
         }
         initial={
@@ -369,6 +378,7 @@ function OrganizationEditor({
                 address: org.address || '',
                 phoneNumber: org.phoneNumber || '',
                 contactEmail: org.contactEmail || '',
+                taxCode: org.taxCode || t('Chưa có'),
               }
             : {}
         }
@@ -624,14 +634,20 @@ function OrganizationDetails({
                           <td>{m.fullName}</td>
                           <td>{m.email}</td>
                           <td>{formatPhone(m.phoneNumber) || t('Chưa có')}</td>
-                          <td>{roles[m.role]}</td>
-                          <td>{m.isActive ? t('Hoạt động') : t('Vô hiệu hóa')}</td>
+                          <td>
+                            <Badge tone="blue">{roles[m.role]}</Badge>
+                          </td>
+                          <td>
+                            <Badge tone={m.isActive ? 'green' : 'gray'}>
+                              {m.isActive ? t('Hoạt động') : t('Vô hiệu hóa')}
+                            </Badge>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                   {!members.data.items.length && (
-                    <p className="empty">{t('Chưa có thành viên phù hợp.')}</p>
+                    <p className="empty">{t('Không có thành viên nào để hiển thị.')}</p>
                   )}
                 </div>
                 <Pagination data={members.data} busy={members.isFetching} change={setPage} />
@@ -710,9 +726,14 @@ function OrganizationPoolAdmin({ user, org }: { user: Person; org: Organization 
     <section className="stack" aria-labelledby={'pool-' + org.id}>
       <div className="row between">
         <h3 id={'pool-' + org.id}>{t('Kho suất sử dụng')}</h3>
-        <button className="btn small" disabled={pool.isFetching} onClick={() => void reload()}>
+        <button
+          aria-label={t('Tải lại kho suất sử dụng')}
+          className="btn small"
+          disabled={pool.isFetching}
+          onClick={() => void reload()}
+        >
           <RefreshCw size={16} aria-hidden="true" />
-          {t('Tải lại kho suất sử dụng')}
+          {t('Tải lại')}
         </button>
       </div>
       {notice && <Toast message={notice} onDismiss={() => setNotice('')} />}

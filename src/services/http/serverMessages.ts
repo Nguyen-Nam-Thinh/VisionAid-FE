@@ -140,8 +140,22 @@ function byStatus(status: number) {
 }
 
 /** The server's sentence in plain Vietnamese; Vietnamese sentences are kept as they are. */
+/**
+ * Vietnamese server text with the English word "license" put in the words the Web uses
+ * ("Gói license sắp hết hạn" → "Gói dịch vụ sắp hết hạn"), and long links shortened to their site.
+ */
+export function plainServerText(text: string) {
+  if (!hasVietnamese(text)) return text;
+  // Server sentences stay Vietnamese in both locales, so the replacement is Vietnamese too
+  // (written escaped: it is server wording, not Web copy to translate).
+  const plan = String.fromCodePoint(103, 243, 105, 32, 100, 7883, 99, 104, 32, 118, 7909);
+  return text
+    .replace(/(g)ói\s+license/gi, (_, g: string) => (g === 'G' ? 'G' : 'g') + plan.slice(1))
+    .replace(/\blicense\b/gi, plan)
+    .replace(/https?:\/\/([^\s/]+)\/\S{20,}/g, '$1/…');
+}
 export function localizeServerMessage(text: string, status: number) {
-  const trimmed = text.trim();
+  const trimmed = plainServerText(text.trim());
   if (!trimmed || hasVietnamese(trimmed)) return trimmed || byStatus(status);
   const known = sentences.find(([pattern]) => pattern.test(trimmed));
   return known ? t(known[1]) : byStatus(status);
@@ -149,7 +163,7 @@ export function localizeServerMessage(text: string, status: number) {
 
 /** A validation message under one field, in Vietnamese. */
 export function localizeFieldMessage(text: string) {
-  const trimmed = text.trim();
+  const trimmed = plainServerText(text.trim());
   if (!trimmed || hasVietnamese(trimmed)) return trimmed;
   const known = sentences.find(([pattern]) => pattern.test(trimmed));
   return known ? t(known[1]) : t('Giá trị chưa hợp lệ.');

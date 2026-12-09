@@ -33,7 +33,7 @@ export function TrackingMap({ fleet = false }: { fleet?: boolean }) {
   return (
     <>
       <PageHead
-        title={fleet ? t('Bản đồ toàn trung tâm') : t('Bản đồ theo dõi')}
+        title={fleet ? t('Bản đồ trung tâm') : t('Bản đồ theo dõi')}
         description={t('Vị trí gần nhất và tình trạng kết nối của người được chăm sóc.')}
         actions={
           <Badge tone={rt.state === 'connected' ? 'green' : 'amber'}>

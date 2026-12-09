@@ -4,11 +4,15 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { runtime } from '../configs/runtime';
 import { mapLocale } from './mapLocale';
+import { useTheme } from '../stores/theme';
 import { coordinates, mapPoints, mapView, type MapPoint } from '../services/maps/adapter';
 
 // Street map only: the documents do not ask for a satellite view, and Mapbox limits satellite
 // tiles on accounts without billing.
-const style = 'mapbox://styles/mapbox/streets-v12';
+const lightStyle = 'mapbox://styles/mapbox/streets-v12';
+// The dark workspace gets Mapbox's dark street map so the map is not a bright block.
+const darkStyle = 'mapbox://styles/mapbox/dark-v11';
+const styleFor = (theme: string) => (theme === 'dark' ? darkStyle : lightStyle);
 // Close enough to read alley names around one person; bounds never zoom in past it.
 const detailZoom = 17;
 
@@ -23,6 +27,7 @@ export default function GpsMapCanvas({
   onSelect: (id: string) => void;
 }) {
   const { locale } = useI18n();
+  const theme = useTheme();
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
   const markers = useRef<mapboxgl.Marker[]>([]);
@@ -30,8 +35,14 @@ export default function GpsMapCanvas({
   const framed = useRef('');
   const select = useRef(onSelect);
   const [failure, setFailure] = useState(() =>
-    mapboxgl.supported() ? '' : t('Trình duyệt không hỗ trợ WebGL nên không hiển thị được bản đồ.'),
+    mapboxgl.supported()
+      ? ''
+      : t(
+          'Trình duyệt này không hiển thị được bản đồ. Hãy dùng Chrome, Edge hoặc Firefox bản mới, và bật tăng tốc phần cứng.',
+        ),
   );
+  // Mapbox needs a few seconds for its style and tiles; say so instead of showing a grey box.
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     select.current = onSelect;
   }, [onSelect]);
@@ -41,7 +52,7 @@ export default function GpsMapCanvas({
     mapboxgl.accessToken = runtime.mapboxToken;
     const instance = new mapboxgl.Map({
       container: box.current,
-      style,
+      style: styleFor(theme),
       center: [106.7, 10.78],
       zoom: 11,
       language: locale,
@@ -49,6 +60,7 @@ export default function GpsMapCanvas({
       cooperativeGestures: true,
     });
     instance.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
+    instance.on('load', () => setReady(true));
     instance.on('error', (e) => {
       // Token, style or network failures; keep the coordinate table as the source of truth.
       if (!instance.isStyleLoaded())
@@ -74,6 +86,14 @@ export default function GpsMapCanvas({
   useEffect(() => {
     map.current?.setLanguage(locale);
   }, [locale]);
+
+  // Switching the workspace theme swaps the base map; markers are DOM elements and stay put.
+  const shownTheme = useRef(theme);
+  useEffect(() => {
+    if (!map.current || shownTheme.current === theme) return;
+    shownTheme.current = theme;
+    map.current.setStyle(styleFor(theme));
+  }, [theme]);
 
   useEffect(() => {
     const instance = map.current;
@@ -139,6 +159,11 @@ export default function GpsMapCanvas({
 
   return (
     <div className="gps-map-wrap">
+      {!ready && !failure && (
+        <p role="status" className="gps-map-loading gps-map-overlay">
+          {t('Đang tải bản đồ…')}
+        </p>
+      )}
       <div
         ref={box}
         className="gps-map"

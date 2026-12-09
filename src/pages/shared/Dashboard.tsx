@@ -1,3 +1,5 @@
+import { formatPhone } from '../../services/api/phone';
+import { initialsOf } from '../../components/Avatar';
 import { t, intlLocale } from '../../i18n';
 import { Link } from 'react-router-dom';
 import {
@@ -94,7 +96,7 @@ export function Dashboard() {
   return (
     <>
       <PageHead
-        title={t('Xin chào, {p0}.', { p0: user.name.split(' ').at(-1) })}
+        title={t('Xin chào, {p0}.', { p0: user.name })}
         description={
           admin
             ? t('Một góc nhìn rõ ràng về toàn bộ nền tảng.')
@@ -193,10 +195,12 @@ export function Dashboard() {
                         to={base + '/map'}
                         onClick={() => setSelected(p.id)}
                       >
-                        <span className="avatar">{p.name.split(' ').at(-1)?.slice(0, 1)}</span>
+                        <span className="avatar">{initialsOf(p.name)}</span>
                         <div>
                           <strong>{p.name}</strong>
-                          <p className="muted">{p.phone || t('Chưa có số điện thoại')}</p>
+                          <p className="muted">
+                            {formatPhone(p.phone) || t('Chưa có số điện thoại')}
+                          </p>
                         </div>
                         <ArrowUpRight size={16} />
                       </Link>

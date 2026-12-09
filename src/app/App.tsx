@@ -360,11 +360,11 @@ function Shell() {
       ? [
           {
             to: '/admin/license-pools',
-            label: t('Kho suất sử dụng các trung tâm'),
+            label: t('Kho suất các trung tâm'),
             Icon: ShieldCheck,
           },
           { to: '/admin/revenue', label: t('Báo cáo doanh thu'), Icon: BarChart3 },
-          { to: '/admin/hybrid', label: t('Nhật ký chỉ dẫn di chuyển'), Icon: Activity },
+          { to: '/admin/hybrid', label: t('Nhật ký chỉ dẫn'), Icon: Activity },
           { to: '/admin/ice-servers', label: t('Máy chủ hỗ trợ cuộc gọi'), Icon: Settings },
         ]
       : []),
@@ -398,8 +398,12 @@ function Shell() {
     ...footItems,
     { to: '/profile', label: t('Hồ sơ của tôi') },
   ];
+  // The PayOS check page (/payments/return|cancel) belongs to the role's Thanh toán page.
+  const paymentsTo = footItems.find((item) => item.to.endsWith('/payments'))?.to;
+  const here =
+    paymentsTo && location.pathname.startsWith('/payments/') ? paymentsTo : location.pathname;
   const currentPage = pages
-    .filter((page) => location.pathname === page.to || location.pathname.startsWith(page.to + '/'))
+    .filter((page) => here === page.to || here.startsWith(page.to + '/'))
     .sort((a, b) => b.to.length - a.to.length)[0];
   const content = (
     <div className={'shell' + (collapsed ? ' sidebar-collapsed' : '')}>
@@ -465,7 +469,14 @@ function Shell() {
                 <NavHighlight className="nav-items">
                   {footItems.map(({ to, label, Icon }) => (
                     <NavTip key={to} label={label} show={collapsed}>
-                      <NavLink to={to} data-sidebar="menu-button" onClick={() => setOpen(false)}>
+                      <NavLink
+                        to={to}
+                        className={({ isActive }) =>
+                          isActive || (to === paymentsTo && here === to) ? 'active' : undefined
+                        }
+                        data-sidebar="menu-button"
+                        onClick={() => setOpen(false)}
+                      >
                         <Icon size={18} aria-hidden="true" />
                         <span>{label}</span>
                       </NavLink>
@@ -508,7 +519,12 @@ function Shell() {
             </button>
             <nav aria-label={t('Vị trí hiện tại')} className="muted" style={{ fontSize: 13 }}>
               VisionAid <span aria-hidden="true">/</span>{' '}
-              <span aria-current="page">{currentPage?.label ?? roles[user.role]}</span>
+              <span aria-current="page">
+                {/* The alerts page names its open tab instead of the menu label. */}
+                {here.endsWith('/alerts') && location.search.includes('tab=boundary')
+                  ? t('Cảnh báo vùng an toàn')
+                  : (currentPage?.label ?? t('Không tìm thấy trang'))}
+              </span>
             </nav>
           </div>
           <div className="topbar-actions">

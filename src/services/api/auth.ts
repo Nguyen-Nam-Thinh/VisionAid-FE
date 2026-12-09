@@ -30,6 +30,38 @@ export const authSessionKey = 'visionaid.api.session.v1';
 const deviceKey = 'visionaid.api.device.v1';
 
 // This is a per-tab test-session policy, not a persistent login or HttpOnly cookie.
+/** Waits before trying a read again; one and then three seconds. */
+const RETRY_DELAYS_MS = [1000, 3000];
+const sleep = (ms: number, signal?: AbortSignal | null) =>
+  new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
+/** A gateway hiccup or a dropped connection, worth one more try; never a timeout or a 4xx. */
+function transient(error: unknown) {
+  if (error instanceof ServiceError) return [502, 503, 504].includes(error.status);
+  if (error instanceof DOMException) return false;
+  return true;
+}
+function mapTransportError(error: unknown) {
+  if (error instanceof ServiceError) return error;
+  if (error instanceof DOMException && error.name === 'TimeoutError')
+    return new ServiceError(
+      t('Máy chủ phản hồi quá thời gian chờ. Kiểm tra mạng rồi thử lại.'),
+      504,
+      {},
+      REQUEST_TIMEOUT,
+    );
+  return new ServiceError(
+    t('Không kết nối được máy chủ. Kiểm tra mạng và địa chỉ Web.'),
+    503,
+    {},
+    NETWORK_ERROR,
+  );
+}
 export function createApiAuth(
   baseUrl: string,
   storage?: AuthStorage,
@@ -103,8 +135,12 @@ export function createApiAuth(
         501,
       );
     let response: unknown;
-    try {
-      response = await request<unknown>(
+    // Reads survive a short server hiccup (BE restarting, gateway 502/503/504, a dropped
+    // connection): try again twice before showing the red error. Writes are never repeated, so
+    // a save or an emergency action can't run twice.
+    const read = !init.method || init.method.toUpperCase() === 'GET';
+    const attempt = () =>
+      request<unknown>(
         baseUrl.replace(/\/$/, '') + path,
         {
           ...init,
@@ -113,21 +149,23 @@ export function createApiAuth(
         transport,
         responseType,
       );
-    } catch (error) {
-      if (error instanceof ServiceError) throw error;
-      if (error instanceof DOMException && error.name === 'TimeoutError')
-        throw new ServiceError(
-          t('Máy chủ phản hồi quá thời gian chờ. Kiểm tra mạng rồi thử lại.'),
-          504,
-          {},
-          REQUEST_TIMEOUT,
-        );
-      throw new ServiceError(
-        t('Không kết nối được máy chủ. Kiểm tra mạng và địa chỉ Web.'),
-        503,
-        {},
-        NETWORK_ERROR,
-      );
+    try {
+      response = await attempt();
+    } catch (first) {
+      let error = first;
+      if (read)
+        for (const delay of RETRY_DELAYS_MS) {
+          if (!transient(error) || init.signal?.aborted) break;
+          await sleep(delay, init.signal);
+          try {
+            response = await attempt();
+            error = undefined;
+            break;
+          } catch (next) {
+            error = next;
+          }
+        }
+      if (error !== undefined) throw mapTransportError(error);
     }
     if (response === undefined) return undefined;
     if (responseType === 'blob') return response;
