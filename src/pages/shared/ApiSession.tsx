@@ -9,7 +9,7 @@ export function ApiSession() {
   return (
     <>
       <PageHead
-        title={t('Xin chào{p0}.', { p0: user ? ', ' + user.name.split(' ').at(-1) : '' })}
+        title={t('Xin chào{p0}.', { p0: user ? ', ' + user.name : '' })}
         description={
           user?.role === 'Admin'
             ? t('Tình hình toàn hệ thống hôm nay.')

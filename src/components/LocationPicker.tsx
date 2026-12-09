@@ -1,7 +1,9 @@
 import { t } from '../i18n';
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { MapPin, Search } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { runtime } from '../configs/runtime';
+import { reverseGeocode } from '../services/maps/geocode';
 
 const LocationPickerMap = lazy(() => import('./LocationPickerMap'));
 
@@ -82,13 +84,22 @@ export function LocationPicker({
     }
   };
   const has = lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng);
+  // Name the point already in the form (an existing place, or a pin dropped on the map).
+  const here = useQuery({
+    queryKey: ['reverse-geocode', has ? lat!.toFixed(5) : '', has ? lng!.toFixed(5) : ''],
+    queryFn: ({ signal }) => reverseGeocode(lat!, lng!, signal),
+    enabled: has && !chosen,
+    staleTime: Infinity,
+    retry: false,
+  });
+  const address = chosen || here.data || '';
   return (
     <div className="field location-picker">
       <span className="location-picker-label">{t('Vị trí *')}</span>
       <div className="row location-picker-search">
         <input
           aria-label={t('Tìm địa chỉ')}
-          placeholder={t('Gõ địa chỉ, ví dụ 12 Nguyễn Trãi, Quận 5')}
+          placeholder={address || t('Gõ địa chỉ, ví dụ 12 Nguyễn Trãi, Quận 5')}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -146,8 +157,8 @@ export function LocationPicker({
       </Suspense>
       <small role="status">
         {has
-          ? chosen
-            ? t('Đã chọn: {place}. Có thể kéo ghim để chỉnh cho đúng chỗ.', { place: chosen })
+          ? address
+            ? t('Đã chọn: {place}. Có thể kéo ghim để chỉnh cho đúng chỗ.', { place: address })
             : t('Đã chọn một điểm trên bản đồ. Có thể kéo ghim để chỉnh cho đúng chỗ.')
           : t('Tìm địa chỉ ở trên hoặc bấm lên bản đồ để đặt ghim.')}
       </small>

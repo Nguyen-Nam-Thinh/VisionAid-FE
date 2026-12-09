@@ -70,7 +70,11 @@ export function CaregiverActivityLog({
   });
   return (
     <section className="glass card stack">
-      <h2>{t('Hoạt động xử lý cảnh báo của người chăm sóc')}</h2>
+      <h2>
+        {actor.role === 'CenterAdmin'
+          ? t('Xử lý cảnh báo của nhân viên')
+          : t('Hoạt động xử lý cảnh báo của người chăm sóc')}
+      </h2>
       <p className="muted">
         {t(
           'Các lần người chăm sóc của trung tâm đổi trạng thái cảnh báo. Thao tác của quản trị trung tâm không nằm trong danh sách này.',
@@ -82,7 +86,6 @@ export function CaregiverActivityLog({
             Boolean,
           ).length
         }
-        submitLabel={t('Lọc hoạt động')}
         onApply={(form) => {
           const data = new FormData(form);
           setFilters({
@@ -102,13 +105,14 @@ export function CaregiverActivityLog({
         }}
         tools={
           <button
+            aria-label={t('Tải lại hoạt động')}
             type="button"
             className="btn"
             disabled={log.isFetching}
             onClick={() => void log.refetch()}
           >
             <RefreshCw size={16} aria-hidden="true" />
-            {t('Tải lại hoạt động')}
+            {t('Tải lại')}
           </button>
         }
       >
@@ -177,7 +181,9 @@ export function CaregiverActivityLog({
               ))}
             </tbody>
           </table>
-          {!log.data?.items.length && <p className="empty">{t('Chưa có hoạt động phù hợp.')}</p>}
+          {!log.data?.items.length && (
+            <p className="empty">{t('Không có hoạt động nào để hiển thị.')}</p>
+          )}
         </div>
         {log.data && (
           <div className="row pagination">

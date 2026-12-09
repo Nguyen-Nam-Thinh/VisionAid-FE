@@ -6,6 +6,13 @@ import { onSessionEnded } from '../services/sessionLifecycle';
  * A user's picture. The BE route needs the session token, so it is fetched as a blob instead of
  * an <img src>; demo data URLs render directly. Falls back to initials when there is no picture.
  */
+/** Two letters for a person without a picture: first word and last word ("Nguyễn Văn Phúc" → NP). */
+export function initialsOf(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '';
+  const first = words[0].charAt(0);
+  return (words.length > 1 ? first + words.at(-1)!.charAt(0) : first).toUpperCase();
+}
 export function Avatar({
   url,
   name,
@@ -54,7 +61,7 @@ export function Avatar({
       clean();
     };
   }, [url]);
-  const initials = name.split(' ').at(-1)?.slice(0, 2).toUpperCase();
+  const initials = initialsOf(name);
   return (
     <span className={className} style={size ? { width: size, height: size } : undefined}>
       {src ? <img src={src} alt={alt} width={size} height={size} /> : initials}

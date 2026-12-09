@@ -135,13 +135,14 @@ function Reports({ actor }: { actor: Person }) {
                   }}
                   tools={
                     <button
+                      aria-label={t('Tải lại báo cáo')}
                       type="button"
                       className="btn"
                       disabled={summary.isFetching}
                       onClick={() => void summary.refetch()}
                     >
                       <RefreshCw size={16} aria-hidden="true" />
-                      {t('Tải lại báo cáo')}
+                      {t('Tải lại')}
                     </button>
                   }
                 >
@@ -254,7 +255,6 @@ function Reports({ actor }: { actor: Person }) {
                 <h2>{t('Thành viên hiện tại')}</h2>
                 <FilterPanel
                   active={Object.values(filters).filter(Boolean).length}
-                  submitLabel={t('Lọc thành viên')}
                   onApply={(form) => {
                     const data = new FormData(form);
                     setFilters({
@@ -270,13 +270,14 @@ function Reports({ actor }: { actor: Person }) {
                   }}
                   tools={
                     <button
+                      aria-label={t('Tải lại thành viên')}
                       type="button"
                       className="btn"
                       disabled={members.isFetching}
                       onClick={() => void members.refetch()}
                     >
                       <RefreshCw size={16} aria-hidden="true" />
-                      {t('Tải lại thành viên')}
+                      {t('Tải lại')}
                     </button>
                   }
                 >
@@ -344,7 +345,7 @@ function Reports({ actor }: { actor: Person }) {
                       </tbody>
                     </table>
                     {!members.data?.items.length && (
-                      <p className="empty">{t('Chưa có thành viên phù hợp.')}</p>
+                      <p className="empty">{t('Không có thành viên nào để hiển thị.')}</p>
                     )}
                   </div>
                   {members.data && (

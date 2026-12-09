@@ -347,7 +347,6 @@ function ActivityHistory({ actor, viuId, name }: { actor: Person; viuId: string;
       </label>
       <FilterPanel
         active={[range.dateFrom, range.dateTo].filter(Boolean).length}
-        submitLabel={t('Lọc lịch sử')}
         onApply={(form) => {
           const fields = new FormData(form);
           try {
@@ -370,13 +369,14 @@ function ActivityHistory({ actor, viuId, name }: { actor: Person; viuId: string;
         tools={
           <>
             <button
+              aria-label={t('Tải lại lịch sử')}
               type="button"
               className="btn"
               disabled={query.isFetching}
               onClick={() => void query.refetch()}
             >
               <RefreshCw size={16} aria-hidden="true" />
-              {t('Tải lại lịch sử')}
+              {t('Tải lại')}
             </button>
             <button
               type="button"
@@ -433,7 +433,7 @@ function ActivityHistory({ actor, viuId, name }: { actor: Person; viuId: string;
             </tbody>
           </table>
           {!query.data?.items.length && (
-            <p className="empty">{t('Chưa có lịch sử phù hợp với bộ lọc.')}</p>
+            <p className="empty">{t('Không có lịch sử nào để hiển thị.')}</p>
           )}
         </div>
         {query.data && (
@@ -478,44 +478,36 @@ function Activity({ actor }: { actor: Person }) {
   });
   const person =
     users.data?.items.find((item) => item.id === selected) ??
-    // Only one care recipient in scope: select them instead of asking.
-    (!selected && users.data?.totalCount === 1 ? users.data.items[0] : undefined);
+    // Nothing chosen yet: open the first care recipient instead of an empty page.
+    (!selected ? users.data?.items[0] : undefined);
   return (
     <>
       <PageHead
-        title={t('Lịch sử hoạt động')}
+        title={t('Nhật ký hoạt động')}
         description={t('Xem các hoạt động đã được ghi nhận của người bạn chăm sóc.')}
       />
       <section className="glass card stack viu-picker">
-        <FilterPanel
-          active={search ? 1 : 0}
-          onApply={(form) => {
-            setSearch(String(new FormData(form).get('search') || '').trim());
-            setPage(1);
-            setSelected('');
-          }}
-          onReset={() => {
-            setSearch('');
-            setPage(1);
-            setSelected('');
-          }}
-          tools={
-            <button
-              type="button"
-              className="btn"
-              disabled={users.isFetching}
-              onClick={() => void users.refetch()}
-            >
-              <RefreshCw size={16} aria-hidden="true" />
-              {t('Tải lại người dùng')}
-            </button>
-          }
-        >
-          <label className="field wide">
-            {t('Tìm người được chăm sóc')}
-            <input name="search" placeholder={t('Tên, email hoặc số điện thoại')} />
-          </label>
-        </FilterPanel>
+        {/* The search box only helps when the people do not fit on one page. */}
+        {(search || (users.data?.totalPages ?? 0) > 1) && (
+          <FilterPanel
+            active={search ? 1 : 0}
+            onApply={(form) => {
+              setSearch(String(new FormData(form).get('search') || '').trim());
+              setPage(1);
+              setSelected('');
+            }}
+            onReset={() => {
+              setSearch('');
+              setPage(1);
+              setSelected('');
+            }}
+          >
+            <label className="field wide">
+              {t('Tìm người được chăm sóc')}
+              <input name="search" placeholder={t('Tên, email hoặc số điện thoại')} />
+            </label>
+          </FilterPanel>
+        )}
         <State loading={users.isPending} error={users.error} retry={() => users.refetch()}>
           <label className="field">
             {t('Người được chăm sóc')}
@@ -531,7 +523,7 @@ function Activity({ actor }: { actor: Person }) {
           {users.data && users.data.totalPages > 1 && (
             <div className="row pagination">
               <span>
-                {t('{totalCount} người · Trang {page}/{p4}', {
+                {t('{totalCount} kết quả · Trang {page}/{p4}', {
                   totalCount: users.data.totalCount,
                   page,
                   p4: Math.max(1, users.data.totalPages),
@@ -572,7 +564,7 @@ function Activity({ actor }: { actor: Person }) {
               />
             </div>
           )}
-          {!users.data?.items.length && <p>{t('Chưa có người được chăm sóc phù hợp.')}</p>}
+          {!users.data?.items.length && <p>{t('Không có người được chăm sóc nào để hiển thị.')}</p>}
         </State>
       </section>
       {!users.error && person && (
@@ -582,7 +574,7 @@ function Activity({ actor }: { actor: Person }) {
           tabs={[
             {
               value: 'timeline',
-              label: t('Truy vết hoạt động'),
+              label: t('Dòng thời gian'),
               icon: ListOrdered,
               content: (
                 <ActivityTimeline

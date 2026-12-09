@@ -98,33 +98,10 @@ export function ApiLinkedUsers() {
         <State loading={query.isPending} error={query.error} retry={() => query.refetch()}>
           {query.data && (
             <>
-              <p>
-                {t('{totalCount} kết quả · Trang {page}/{p4}', {
-                  totalCount: query.data.totalCount,
-                  page: query.data.page,
-                  p4: Math.max(1, query.data.totalPages),
-                })}
-              </p>
               {query.data.items.length === 0 ? (
-                <p role="status">
-                  {t('Không có người dùng phù hợp trong danh sách được phép xem.')}
-                </p>
+                <p role="status">{t('Không có người dùng nào để hiển thị.')}</p>
               ) : (
                 <>
-                  <label className="field">
-                    {t('Người được chăm sóc trên trang này')}
-                    <select
-                      value={selectedUser?.id ?? ''}
-                      onChange={(e) => setSelected(e.target.value)}
-                    >
-                      <option value="">{t('Chọn người dùng')}</option>
-                      {query.data.items.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.fullName}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
                   <div
                     className="table-scroll"
                     tabIndex={0}
@@ -134,9 +111,7 @@ export function ApiLinkedUsers() {
                     <table className="care-people-table">
                       <thead>
                         <tr>
-                          <th>{t('Họ và tên')}</th>
-                          <th>Email</th>
-                          <th>{t('Điện thoại')}</th>
+                          <th>{t('Người được chăm sóc')}</th>
                           <th>{t('Tài khoản')}</th>
                           <th>{t('Gói dịch vụ')}</th>
                           <th>{t('Thao tác')}</th>
@@ -145,11 +120,15 @@ export function ApiLinkedUsers() {
                       <tbody>
                         {query.data.items.map((p) => (
                           <tr key={p.id}>
+                            {/* Name with email and phone underneath keeps the table to four columns. */}
                             <td>
                               <strong>{p.fullName}</strong>
+                              <br />
+                              <small className="muted">
+                                {p.email}
+                                {p.phoneNumber ? ' · ' + formatPhone(p.phoneNumber) : ''}
+                              </small>
                             </td>
-                            <td>{p.email}</td>
-                            <td>{formatPhone(p.phoneNumber) || t('Chưa có')}</td>
                             <td>
                               <Badge tone={p.isActive ? 'green' : 'amber'}>
                                 {p.isActive ? t('Đang hoạt động') : t('Đã vô hiệu hóa')}
@@ -158,7 +137,8 @@ export function ApiLinkedUsers() {
                             <td>
                               {viuLicenseLabel(p.licenseStatus)}
                               {p.licenseExpiresAt && (
-                                <p>
+                                <small className="muted">
+                                  <br />
                                   {t('Hết hạn ngày {p1}', {
                                     p1: formatLocaleDateTime(p.licenseExpiresAt, {
                                       day: '2-digit',
@@ -166,14 +146,14 @@ export function ApiLinkedUsers() {
                                       year: 'numeric',
                                     }),
                                   })}
-                                </p>
+                                </small>
                               )}
                             </td>
                             <td>
                               <div className="care-row-actions">
                                 <CallButton viuId={p.id} name={p.fullName} disabled={!p.isActive} />
                                 <button
-                                  className="btn"
+                                  className="btn small"
                                   onClick={() => setSelected(p.id)}
                                   aria-label={t('Xem liên kết của ') + p.fullName}
                                 >
@@ -189,6 +169,13 @@ export function ApiLinkedUsers() {
                 </>
               )}
               <div className="row pagination">
+                <span>
+                  {t('{totalCount} kết quả · Trang {page}/{p4}', {
+                    totalCount: query.data.totalCount,
+                    page: query.data.page,
+                    p4: Math.max(1, query.data.totalPages),
+                  })}
+                </span>
                 {(query.data.hasPreviousPage || query.data.hasNextPage) && (
                   <button
                     className="btn"
@@ -276,7 +263,7 @@ function UserLinks({
   });
   return (
     <section className="stack">
-      <h2>{t('Liên kết với {fullName}', { fullName: person.fullName })}</h2>
+      <p className="muted">{person.fullName}</p>
       {unlinkId && (
         <Confirm
           title={t('Gỡ liên kết chăm sóc')}
@@ -302,14 +289,17 @@ function UserLinks({
               {link.isPrimary ? t('Chăm sóc chính') : t('Chăm sóc phụ')} ·{' '}
               {link.linkType === 'Personal' ? t('Gia đình') : t('Tổ chức')}
             </span>
-            {link.linkType === 'Personal' && !link.unlinkedAt && (
-              <button className="btn danger" onClick={() => setUnlinkId(link.id)}>
-                {t('Gỡ liên kết')}
+            {/* The everyday action first; the destructive one last and smaller. */}
+            <span className="row">
+              <button className="btn" onClick={() => setDetailId(link.id)}>
+                {t('Xem quyền liên kết')}
               </button>
-            )}
-            <button className="btn" onClick={() => setDetailId(link.id)}>
-              {t('Xem quyền liên kết')}
-            </button>
+              {link.linkType === 'Personal' && !link.unlinkedAt && (
+                <button className="btn danger small" onClick={() => setUnlinkId(link.id)}>
+                  {t('Gỡ liên kết')}
+                </button>
+              )}
+            </span>
           </div>
         ))}
         {links.data && links.data.totalPages > 1 && (

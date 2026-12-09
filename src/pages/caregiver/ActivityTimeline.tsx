@@ -35,6 +35,18 @@ function Place({ latitude, longitude }: { latitude: number | null; longitude: nu
   );
 }
 
+/**
+ * How much a timeline row needs the caregiver's eye: an emergency nobody has handled yet
+ * ("urgent"), any other emergency or a safe-zone event ("important"), the rest ("").
+ */
+function rowWeight(type: string, result: string | null) {
+  if (type === 'Emergency') return result === 'Sent' ? 'urgent' : 'important';
+  if (type === 'BoundaryEvent') return 'important';
+  return '';
+}
+/** Empty values read in a softer grey so the real information stands out. */
+const quiet = (text: string) => <span className="timeline-quiet">{text}</span>;
+
 function Pages({
   page,
   pages,
@@ -105,7 +117,6 @@ export function ActivityTimeline({
       <h2 id="timeline-title">{t('Truy vết hoạt động của {name}', { name })}</h2>
       <FilterPanel
         active={[range.dateFrom, range.dateTo, types.length ? 'x' : ''].filter(Boolean).length}
-        submitLabel={t('Lọc lịch sử')}
         onApply={(form) => {
           const fields = new FormData(form);
           try {
@@ -216,7 +227,7 @@ function Timeline({
     <State loading={query.isPending} error={query.error} retry={() => query.refetch()}>
       {data && (
         <div className="table-scroll" role="region" aria-label={t('Dòng thời gian')} tabIndex={0}>
-          <table style={{ minWidth: 820 }}>
+          <table className="activity-table" style={{ minWidth: 820 }}>
             <thead>
               <tr>
                 <th scope="col">{t('Thời gian')}</th>
@@ -225,26 +236,59 @@ function Timeline({
                 <th scope="col">{t('Kết quả')}</th>
                 <th scope="col">{t('Câu đã đọc')}</th>
                 <th scope="col">{t('Vị trí')}</th>
-                <th scope="col">{t('Người xử lý')}</th>
               </tr>
             </thead>
             <tbody>
-              {data.items.map((item) => (
-                <tr key={item.activityType + item.sourceId}>
-                  <td>{formatLocaleDateTime(item.occurredAt)}</td>
-                  <td>{timelineTypeLabels[item.activityType] ?? item.activityLabel}</td>
-                  <td>{timelineDetail(item.activityType, item.detail) || t('Không có')}</td>
-                  <td>{timelineResult(item.activityType, item.result) || t('Không có')}</td>
-                  <td>{qrContentText(item.spokenText) || t('Không đọc thành tiếng')}</td>
-                  <td>
-                    <Place latitude={item.latitude} longitude={item.longitude} />
-                  </td>
-                  <td>{item.actorName || t('Không có')}</td>
-                </tr>
-              ))}
+              {data.items.map((item) => {
+                const weight = rowWeight(item.activityType, item.result);
+                const detail = timelineDetail(item.activityType, item.detail);
+                const spoken = qrContentText(item.spokenText);
+                return (
+                  <tr
+                    key={item.activityType + item.sourceId}
+                    className={weight ? 'timeline-' + weight : undefined}
+                  >
+                    <td>{formatLocaleDateTime(item.occurredAt)}</td>
+                    <td className="timeline-activity">
+                      {timelineTypeLabels[item.activityType] ?? item.activityLabel}
+                      {weight === 'urgent' && (
+                        <>
+                          {' '}
+                          <Badge tone="red">{t('Cần xử lý')}</Badge>
+                        </>
+                      )}
+                    </td>
+                    {/* The same long text is printed once: under "Câu đã đọc" when it was read out. */}
+                    <td>
+                      {detail && detail !== spoken
+                        ? detail
+                        : detail
+                          ? quiet(t('Như câu đã đọc'))
+                          : quiet(t('Không có'))}
+                    </td>
+                    <td>
+                      {timelineResult(item.activityType, item.result) || quiet(t('Không có'))}
+                      {item.actorName && (
+                        <>
+                          <br />
+                          <small className="muted">
+                            {t('Người xử lý: {name}', { name: item.actorName })}
+                          </small>
+                        </>
+                      )}
+                    </td>
+                    <td>{spoken || quiet(t('Không đọc thành tiếng'))}</td>
+                    <td>
+                      <Place latitude={item.latitude} longitude={item.longitude} />
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
-          {!data.items.length && <p className="empty">{t('Chưa có hoạt động phù hợp.')}</p>}
+          {!data.items.length && (
+            <p className="empty">{t('Không có hoạt động nào để hiển thị.')}</p>
+          )}
         </div>
       )}
       {data && (
@@ -285,7 +329,7 @@ function Guidance({ actor, viuId, range }: { actor: Person; viuId: string; range
           aria-label={t('Chỉ dẫn di chuyển')}
           tabIndex={0}
         >
-          <table style={{ minWidth: 760 }}>
+          <table className="activity-table" style={{ minWidth: 760 }}>
             <thead>
               <tr>
                 <th scope="col">{t('Thời gian')}</th>
@@ -305,7 +349,7 @@ function Guidance({ actor, viuId, range }: { actor: Person; viuId: string; range
                       {engineLabels[item.engineUsed] ?? item.engineUsed}
                     </Badge>
                   </td>
-                  <td>{item.spokenText || t('Không nói gì')}</td>
+                  <td>{item.spokenText || quiet(t('Không nói gì'))}</td>
                   <td>
                     <Place latitude={item.latitude} longitude={item.longitude} />
                   </td>

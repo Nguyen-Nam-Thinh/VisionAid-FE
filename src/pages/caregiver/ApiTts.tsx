@@ -37,6 +37,7 @@ const fields: FieldSpec[] = [
     min: 0.5,
     max: 2,
     step: 0.1,
+    slider: true,
     hint: msg('Từ 0,5× (chậm) đến 2× (nhanh); 1× là tốc độ bình thường.'),
   },
   {
@@ -47,6 +48,7 @@ const fields: FieldSpec[] = [
     min: 0,
     max: 100,
     step: 1,
+    slider: true,
     hint: msg('Từ 0 đến 100%. Mức 0 sẽ tắt âm thanh giọng đọc.'),
   },
   {
@@ -105,9 +107,14 @@ function TtsSettings({ actor, viuId, name }: { actor: Person; viuId: string; nam
       <State loading={query.isPending} error={query.error} retry={() => query.refetch()}>
         {/* Actions sit above the settings, like the toolbar of every other page. */}
         <div className="row">
-          <button className="btn" disabled={query.isFetching} onClick={() => void query.refetch()}>
+          <button
+            aria-label={t('Tải lại cấu hình')}
+            className="btn"
+            disabled={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
             <RefreshCw size={16} aria-hidden="true" />
-            {t('Tải lại cấu hình')}
+            {t('Tải lại')}
           </button>
           <button
             className="btn primary"
@@ -152,6 +159,7 @@ function TtsSettings({ actor, viuId, name }: { actor: Person; viuId: string; nam
             <Form
               fields={fields}
               initial={initial}
+              submit={data ? t('Lưu thay đổi') : t('Tạo cấu hình')}
               onSubmit={async (values) => {
                 try {
                   await ttsApi.save(actor, viuId, values);
@@ -194,8 +202,8 @@ function Tts({ actor }: { actor: Person }) {
   });
   const person =
     users.data?.items.find((item) => item.id === selected) ??
-    // Only one care recipient in scope: select them instead of asking.
-    (!selected && users.data?.totalCount === 1 ? users.data.items[0] : undefined);
+    // Nothing chosen yet: open the first care recipient instead of an empty page.
+    (!selected ? users.data?.items[0] : undefined);
   return (
     <>
       <PageHead
@@ -205,35 +213,27 @@ function Tts({ actor }: { actor: Person }) {
         )}
       />
       <section className="glass card stack viu-picker">
-        <FilterPanel
-          active={search ? 1 : 0}
-          onApply={(form) => {
-            setSearch(String(new FormData(form).get('search') || '').trim());
-            setPage(1);
-            setSelected('');
-          }}
-          onReset={() => {
-            setSearch('');
-            setPage(1);
-            setSelected('');
-          }}
-          tools={
-            <button
-              type="button"
-              className="btn"
-              disabled={users.isFetching}
-              onClick={() => void users.refetch()}
-            >
-              <RefreshCw size={16} aria-hidden="true" />
-              {t('Tải lại người dùng')}
-            </button>
-          }
-        >
-          <label className="field wide">
-            {t('Tìm người được chăm sóc')}
-            <input name="search" placeholder={t('Tên, email hoặc số điện thoại')} />
-          </label>
-        </FilterPanel>
+        {/* The search box only helps when the people do not fit on one page. */}
+        {(search || (users.data?.totalPages ?? 0) > 1) && (
+          <FilterPanel
+            active={search ? 1 : 0}
+            onApply={(form) => {
+              setSearch(String(new FormData(form).get('search') || '').trim());
+              setPage(1);
+              setSelected('');
+            }}
+            onReset={() => {
+              setSearch('');
+              setPage(1);
+              setSelected('');
+            }}
+          >
+            <label className="field wide">
+              {t('Tìm người được chăm sóc')}
+              <input name="search" placeholder={t('Tên, email hoặc số điện thoại')} />
+            </label>
+          </FilterPanel>
+        )}
         <State loading={users.isPending} error={users.error} retry={() => users.refetch()}>
           <label className="field">
             {t('Người được chăm sóc')}
@@ -249,7 +249,7 @@ function Tts({ actor }: { actor: Person }) {
           {users.data && users.data.totalPages > 1 && (
             <div className="row pagination">
               <span>
-                {t('{totalCount} người · Trang {page}/{p4}', {
+                {t('{totalCount} kết quả · Trang {page}/{p4}', {
                   totalCount: users.data.totalCount,
                   page,
                   p4: Math.max(1, users.data.totalPages),
@@ -290,7 +290,7 @@ function Tts({ actor }: { actor: Person }) {
               />
             </div>
           )}
-          {!users.data?.items.length && <p>{t('Chưa có người được chăm sóc phù hợp.')}</p>}
+          {!users.data?.items.length && <p>{t('Không có người được chăm sóc nào để hiển thị.')}</p>}
         </State>
       </section>
       {!users.isPending && !users.error && !person && !!users.data?.items.length && (

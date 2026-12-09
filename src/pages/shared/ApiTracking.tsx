@@ -1,3 +1,4 @@
+import { PageJump } from '../../components/PageJump';
 import { RefreshCw } from 'lucide-react';
 import { MapLink } from '../../components/MapLink';
 import { errorText } from '../../services/http/serverMessages';
@@ -24,6 +25,13 @@ const time = (value: string) => formatLocaleDateTime(value);
 const optional = (value: number | null, unit: string) =>
   value === null ? t('Không có dữ liệu') : `${value} ${unit}`;
 type Viu = { id: string; fullName: string; email: string; isActive: boolean };
+/**
+ * The location panel opens below the list: scroll it into view when a person is picked. A module
+ * function keeps the ref stable, so it runs when the panel (keyed by person) mounts, not on every
+ * 30-second refresh.
+ */
+const reveal = (node: HTMLElement | null) =>
+  node?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 export function ApiTracking() {
   const { data: actor } = useSession();
   if (actor?.role === 'CenterAdmin') return <Fleet key={actor.id + actor.orgId} actor={actor} />;
@@ -83,7 +91,7 @@ function Fleet({ actor }: { actor: Person }) {
   return (
     <>
       <PageHead
-        title={t('Bản đồ toàn trung tâm')}
+        title={t('Bản đồ trung tâm')}
         description={t('Vị trí gần nhất của mọi người khiếm thị đang hoạt động trong trung tâm.')}
       />
       <section className="glass card stack">
@@ -102,13 +110,14 @@ function Fleet({ actor }: { actor: Person }) {
             ))}
           </div>
           <button
+            aria-label={t('Tải lại vị trí')}
             type="button"
             className="btn"
             disabled={fleet.isFetching}
             onClick={() => void fleet.refetch()}
           >
             <RefreshCw size={16} aria-hidden="true" />
-            {t('Tải lại vị trí')}
+            {t('Tải lại')}
           </button>
         </div>
         <State loading={fleet.isPending} error={fleet.error} retry={() => fleet.refetch()}>
@@ -153,8 +162,13 @@ function Fleet({ actor }: { actor: Person }) {
                             )}
                           </td>
                           <td>
-                            <Badge tone={item.hasOpenAlert ? 'red' : 'green'}>
-                              {item.hasOpenAlert ? t('Đang có cảnh báo') : t('An toàn')}
+                            {/* "An toàn" only with a known position; without one there is just no alert. */}
+                            <Badge tone={item.hasOpenAlert ? 'red' : located ? 'green' : 'gray'}>
+                              {item.hasOpenAlert
+                                ? t('Đang có cảnh báo')
+                                : located
+                                  ? t('An toàn')
+                                  : t('Không có cảnh báo')}
                             </Badge>
                           </td>
                           <td>
@@ -196,7 +210,7 @@ function Fleet({ actor }: { actor: Person }) {
                   </tbody>
                 </table>
                 {!shown.length && (
-                  <p className="empty">{t('Không có người khiếm thị phù hợp bộ lọc.')}</p>
+                  <p className="empty">{t('Không có người khiếm thị nào để hiển thị.')}</p>
                 )}
               </div>
             </>
@@ -204,7 +218,12 @@ function Fleet({ actor }: { actor: Person }) {
         </State>
       </section>
       {person && (
-        <section className="glass card stack" aria-label={t('GPS của ') + person.fullName}>
+        <section
+          key={person.viuId}
+          ref={reveal}
+          className="glass card stack"
+          aria-label={t('GPS của ') + person.fullName}
+        >
           <h2>{t('{fullName}: vị trí và lịch sử', { fullName: person.fullName })}</h2>
           {person.latitude === null && (
             <p>{t('Chưa có vị trí khả dụng. Lịch sử bên dưới có thể vẫn còn dữ liệu.')}</p>
@@ -216,6 +235,7 @@ function Fleet({ actor }: { actor: Person }) {
   );
 }
 function Tracking({ actor }: { actor: Person }) {
+  const cache = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const users = useQuery({
@@ -242,13 +262,20 @@ function Tracking({ actor }: { actor: Person }) {
           }}
           tools={
             <button
+              aria-label={t('Tải lại danh sách và vị trí')}
               type="button"
               className="btn"
               disabled={users.isFetching}
-              onClick={() => void users.refetch()}
+              onClick={() => {
+                // One reload for the page: the people and their latest positions.
+                void users.refetch();
+                void cache.invalidateQueries({
+                  queryKey: ['api-location-live', actor.id, actor.orgId],
+                });
+              }}
             >
               <RefreshCw size={16} aria-hidden="true" />
-              {t('Tải lại danh sách')}
+              {t('Tải lại')}
             </button>
           }
         >
@@ -260,13 +287,11 @@ function Tracking({ actor }: { actor: Person }) {
         <State loading={users.isPending} error={users.error} retry={() => users.refetch()}>
           {users.data && (
             <>
-              {!users.data.items.length && (
-                <p>{t('Chưa có người dùng phù hợp hoặc liên kết được phép xem.')}</p>
-              )}
+              {!users.data.items.length && <p>{t('Không có người dùng nào để hiển thị.')}</p>}
               {users.data.totalPages > 1 && (
                 <div className="row pagination">
                   <span>
-                    {t('{totalCount} người · Trang {page}/{p4}', {
+                    {t('{totalCount} kết quả · Trang {page}/{p4}', {
                       totalCount: users.data.totalCount,
                       page: users.data.page,
                       p4: Math.max(1, users.data.totalPages),
@@ -278,7 +303,7 @@ function Tracking({ actor }: { actor: Person }) {
                       disabled={users.isFetching || !users.data.hasPreviousPage}
                       onClick={() => setPage(page - 1)}
                     >
-                      {t('Trang người dùng trước')}
+                      {t('Trang trước')}
                     </button>
                   )}
                   {(users.data.hasPreviousPage || users.data.hasNextPage) && (
@@ -287,7 +312,7 @@ function Tracking({ actor }: { actor: Person }) {
                       disabled={users.isFetching || !users.data.hasNextPage}
                       onClick={() => setPage(page + 1)}
                     >
-                      {t('Trang người dùng sau')}
+                      {t('Trang sau')}
                     </button>
                   )}
                 </div>
@@ -301,7 +326,6 @@ function Tracking({ actor }: { actor: Person }) {
   );
 }
 function PageLocations({ actor, people }: { actor: Person; people: Viu[] }) {
-  const cache = useQueryClient();
   const now = useNow();
   const [selected, setSelected] = useState('');
   const live = useQueries({
@@ -346,18 +370,6 @@ function PageLocations({ actor, people }: { actor: Person; people: Viu[] }) {
   return (
     <div className="stack">
       <p>{t('Danh sách này chỉ lấy vị trí của tối đa 10 người trên trang hiện tại.')}</p>
-      <div className="row">
-        <button
-          className="btn"
-          disabled={live.some((q) => q.isFetching)}
-          onClick={() =>
-            void cache.invalidateQueries({ queryKey: ['api-location-live', actor.id, actor.orgId] })
-          }
-        >
-          <RefreshCw size={16} aria-hidden="true" />
-          {t('Tải lại vị trí')}
-        </button>
-      </div>
       <GpsMap points={points} selected={selected} onSelect={setSelected} />
       <div className="table-scroll" tabIndex={0} role="region" aria-label={t('Dữ liệu vị trí')}>
         <table className="tracking-table">
@@ -377,23 +389,31 @@ function PageLocations({ actor, people }: { actor: Person; people: Viu[] }) {
               return (
                 <tr key={person.id}>
                   <td>
-                    {person.fullName}
+                    <strong className="nowrap-name">{person.fullName}</strong>
                     <br />
-                    {person.email}
-                    {!person.isActive && <p>{t('Tài khoản vô hiệu hóa')}</p>}
+                    <small className="muted">{person.email}</small>
+                    {!person.isActive && (
+                      <>
+                        <br />
+                        <Badge tone="gray">{t('Tài khoản vô hiệu hóa')}</Badge>
+                      </>
+                    )}
                   </td>
                   <td>
                     <MapLink latitude={point?.latitude} longitude={point?.longitude} />
                   </td>
                   <td>{point ? time(point.cachedAt) : t('Chưa có')}</td>
                   <td>
+                    {/* Every state is a badge, so the column reads the same on each row. */}
                     {q.isPending ? (
-                      t('Đang tải…')
+                      <Badge tone="gray">{t('Đang tải…')}</Badge>
                     ) : q.error ? (
                       <span role="status">
-                        {q.error instanceof ServiceError && q.error.status === 404
-                          ? t('Chưa có vị trí khả dụng')
-                          : errorText(q.error)}
+                        <Badge tone="gray">
+                          {q.error instanceof ServiceError && q.error.status === 404
+                            ? t('Chưa có vị trí')
+                            : t('Không tải được')}
+                        </Badge>
                       </span>
                     ) : (
                       point && (
@@ -437,7 +457,12 @@ function PageLocations({ actor, people }: { actor: Person; people: Viu[] }) {
         </table>
       </div>
       {person && current && (
-        <section className="stack" aria-label={t('GPS của ') + person.fullName}>
+        <section
+          key={person.id}
+          ref={reveal}
+          className="stack"
+          aria-label={t('GPS của ') + person.fullName}
+        >
           <h2>{t('{fullName}: vị trí và lịch sử', { fullName: person.fullName })}</h2>
           {current.error instanceof ServiceError && current.error.status === 404 ? (
             <p>{t('Chưa có vị trí khả dụng. Lịch sử bên dưới có thể vẫn còn dữ liệu.')}</p>
@@ -485,7 +510,6 @@ function MovementHistory({ actor, viuId }: { actor: Person; viuId: string }) {
       <h3>{t('Lịch sử di chuyển')}</h3>
       <FilterPanel
         active={[range.dateFrom, range.dateTo].filter(Boolean).length}
-        submitLabel={t('Lọc lịch sử')}
         onApply={(form) => {
           const data = new FormData(form);
           try {
@@ -503,13 +527,14 @@ function MovementHistory({ actor, viuId }: { actor: Person; viuId: string }) {
         }}
         tools={
           <button
+            aria-label={t('Tải lại lịch sử')}
             type="button"
             className="btn"
             disabled={query.isFetching}
             onClick={() => void query.refetch()}
           >
             <RefreshCw size={16} aria-hidden="true" />
-            {t('Tải lại lịch sử')}
+            {t('Tải lại')}
           </button>
         }
       >
@@ -582,28 +607,41 @@ function MovementHistory({ actor, viuId }: { actor: Person; viuId: string }) {
                 <p className="empty">{t('Không có lịch sử trong khoảng thời gian này.')}</p>
               )}
             </div>
-            <div className="row">
+            {/* Same pager as every other list: count left, buttons right, hidden on one page. */}
+            <div className="row pagination">
               <span>
-                {t('{totalCount} bản ghi · Trang {page}/{p4}', {
+                {t('{totalCount} kết quả · Trang {page}/{p4}', {
                   totalCount: query.data.totalCount,
                   page: query.data.page,
                   p4: Math.max(1, query.data.totalPages),
                 })}
               </span>
-              <button
-                className="btn"
-                disabled={query.isFetching || !query.data.hasPreviousPage}
-                onClick={() => setPage(page - 1)}
-              >
-                {t('Lịch sử trước')}
-              </button>
-              <button
-                className="btn"
-                disabled={query.isFetching || !query.data.hasNextPage}
-                onClick={() => setPage(page + 1)}
-              >
-                {t('Lịch sử sau')}
-              </button>
+              {(query.data.hasPreviousPage || query.data.hasNextPage) && (
+                <>
+                  <button
+                    className="btn"
+                    aria-label={t('Lịch sử trước')}
+                    disabled={query.isFetching || !query.data.hasPreviousPage}
+                    onClick={() => setPage(page - 1)}
+                  >
+                    {t('Trang trước')}
+                  </button>
+                  <button
+                    className="btn"
+                    aria-label={t('Lịch sử sau')}
+                    disabled={query.isFetching || !query.data.hasNextPage}
+                    onClick={() => setPage(page + 1)}
+                  >
+                    {t('Trang sau')}
+                  </button>
+                  <PageJump
+                    page={query.data.page}
+                    pages={query.data.totalPages}
+                    busy={query.isFetching}
+                    onGo={setPage}
+                  />
+                </>
+              )}
             </div>
           </>
         )}

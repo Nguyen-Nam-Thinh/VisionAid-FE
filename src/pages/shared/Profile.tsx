@@ -1,3 +1,4 @@
+import { formatPhone } from '../../services/api/phone';
 import { t } from '../../i18n';
 import { errorText } from '../../services/http/serverMessages';
 import { useState } from 'react';
@@ -50,7 +51,7 @@ export function Profile() {
   return (
     <>
       <PageHead
-        title={t('Hồ sơ của bạn')}
+        title={t('Hồ sơ của tôi')}
         description={t('Thông tin cá nhân, mật khẩu và các thiết bị đang đăng nhập.')}
       />
       {message && <Toast message={message} onDismiss={() => setMessage('')} />}
@@ -131,7 +132,7 @@ export function Profile() {
                   </div>
                   <div>
                     <dt>{t('Số điện thoại')}</dt>
-                    <dd>{user.phone || t('Chưa có số điện thoại')}</dd>
+                    <dd>{formatPhone(user.phone) || t('Chưa có số điện thoại')}</dd>
                   </div>
                 </dl>
                 <button className="btn" onClick={() => setEditor('profile')}>

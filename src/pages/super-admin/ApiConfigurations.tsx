@@ -96,7 +96,7 @@ function Change({
   const engineChoice = config.configKey === 'hybrid_navigation_engine';
   return (
     <Dialog
-      title={history ? t('Xác nhận khôi phục cấu hình') : t('Điều chỉnh cấu hình')}
+      title={history ? t('Xác nhận khôi phục cấu hình') : t('Chỉnh sửa cấu hình')}
       onClose={close}
     >
       <div className="stack">
@@ -106,23 +106,25 @@ function Change({
             <dt>{t('Giá trị hiện tại')}</dt>
             <dd>{configValue(config)}</dd>
           </div>
-          <div>
-            <dt>{t('Giới hạn')}</dt>
-            <dd>
-              {config.minValue === null && config.maxValue === null
-                ? t('Không giới hạn')
-                : t('Từ {min} đến {max}', {
-                    min:
-                      config.minValue === null
-                        ? '…'
-                        : configValue({ ...config, configValue: config.minValue }),
-                    max:
-                      config.maxValue === null
-                        ? '…'
-                        : configValue({ ...config, configValue: config.maxValue }),
-                  })}
-            </dd>
-          </div>
+          {(config.valueType === 'Integer' || config.valueType === 'Decimal') && (
+            <div>
+              <dt>{t('Giới hạn')}</dt>
+              <dd>
+                {config.minValue === null && config.maxValue === null
+                  ? t('Không giới hạn')
+                  : t('Từ {min} đến {max}', {
+                      min:
+                        config.minValue === null
+                          ? '…'
+                          : configValue({ ...config, configValue: config.minValue }),
+                      max:
+                        config.maxValue === null
+                          ? '…'
+                          : configValue({ ...config, configValue: config.maxValue }),
+                    })}
+              </dd>
+            </div>
+          )}
         </dl>
         {history && (
           <p>
@@ -239,23 +241,25 @@ function ConfigPanel({
           <dt>{t('Nhóm')}</dt>
           <dd>{configCategory(config.category)}</dd>
         </div>
-        <div>
-          <dt>{t('Giới hạn')}</dt>
-          <dd>
-            {config.minValue === null && config.maxValue === null
-              ? t('Không giới hạn')
-              : t('Từ {min} đến {max}', {
-                  min:
-                    config.minValue === null
-                      ? '…'
-                      : configValue({ ...config, configValue: config.minValue }),
-                  max:
-                    config.maxValue === null
-                      ? '…'
-                      : configValue({ ...config, configValue: config.maxValue }),
-                })}
-          </dd>
-        </div>
+        {(config.valueType === 'Integer' || config.valueType === 'Decimal') && (
+          <div>
+            <dt>{t('Giới hạn')}</dt>
+            <dd>
+              {config.minValue === null && config.maxValue === null
+                ? t('Không giới hạn')
+                : t('Từ {min} đến {max}', {
+                    min:
+                      config.minValue === null
+                        ? '…'
+                        : configValue({ ...config, configValue: config.minValue }),
+                    max:
+                      config.maxValue === null
+                        ? '…'
+                        : configValue({ ...config, configValue: config.maxValue }),
+                  })}
+            </dd>
+          </div>
+        )}
         <div>
           <dt>{t('Nơi sử dụng')}</dt>
           <dd>{config.isPublic ? t('Ứng dụng di động đọc được') : t('Chỉ máy chủ dùng')}</dd>
@@ -266,7 +270,7 @@ function ConfigPanel({
         </div>
       </dl>
       <button className="btn primary" onClick={() => setChange('edit')}>
-        {t('Điều chỉnh')}
+        {t('Chỉnh sửa')}
       </button>
       <h3>{t('Lịch sử thay đổi')}</h3>
       <State loading={history.isPending} error={history.error} retry={() => history.refetch()}>
@@ -483,13 +487,14 @@ function Configurations({ actor }: { actor: Person }) {
           </label>
           <button className="btn primary">{t('Tìm kiếm')}</button>
           <button
+            aria-label={t('Tải lại cấu hình')}
             type="button"
             className="btn"
             disabled={query.isFetching}
             onClick={() => void query.refetch()}
           >
             <RefreshCw size={16} aria-hidden="true" />
-            {t('Tải lại cấu hình')}
+            {t('Tải lại')}
           </button>
         </form>
         <State loading={query.isPending} error={query.error} retry={() => query.refetch()}>
@@ -530,7 +535,9 @@ function Configurations({ actor }: { actor: Person }) {
                 ))}
               </tbody>
             </table>
-            {!query.data?.items.length && <p className="empty">{t('Chưa có cấu hình phù hợp.')}</p>}
+            {!query.data?.items.length && (
+              <p className="empty">{t('Không có cấu hình nào để hiển thị.')}</p>
+            )}
           </div>
           {query.data && <Pager data={query.data} busy={query.isFetching} change={setPage} />}
           {selected && (

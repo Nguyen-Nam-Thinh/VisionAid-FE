@@ -1,3 +1,4 @@
+import { serverValue } from '../../constants/serverValues';
 import { t, formatLocaleDateTime } from '../../i18n';
 import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
@@ -233,7 +234,6 @@ function Inbox({ actor }: { actor: Person }) {
             Object.entries(filters).filter(([key, value]) => key !== 'page' && value).length +
             (viuText ? 1 : 0)
           }
-          submitLabel={t('Lọc thông báo')}
           onReset={() => {
             setViu('');
             setDraftText('');
@@ -339,7 +339,7 @@ function Inbox({ actor }: { actor: Person }) {
         <State loading={query.isPending} error={query.error} retry={() => query.refetch()}>
           {data && !data.items.length && (
             <div className="table-scroll">
-              <p className="empty">{t('Không có thông báo phù hợp.')}</p>
+              <p className="empty">{t('Không có thông báo nào để hiển thị.')}</p>
             </div>
           )}
           {data && data.items.length > 0 && (
@@ -354,7 +354,7 @@ function Inbox({ actor }: { actor: Person }) {
                     </div>
                     {notificationCopy(item).body && <p>{notificationCopy(item).body}</p>}
                     <p className="muted inbox-item-meta">
-                      <span>{inboxTypeLabels[item.notificationType] ?? item.notificationType}</span>
+                      <span>{serverValue(item.notificationType, inboxTypeLabels)}</span>
                       {item.visuallyImpairedUserName && (
                         <span>{item.visuallyImpairedUserName}</span>
                       )}

@@ -57,19 +57,20 @@ function Revenue({ actor }: { actor: Person }) {
           onReset={() => setFilters({ dateFrom: '', dateTo: '', groupBy: 'Month' })}
           tools={
             <button
+              aria-label={t('Tải lại báo cáo')}
               type="button"
               className="btn"
               disabled={report.isFetching}
               onClick={() => void report.refetch()}
             >
               <RefreshCw size={16} aria-hidden="true" />
-              {t('Tải lại báo cáo')}
+              {t('Tải lại')}
             </button>
           }
         >
           <label className="field wide">
             {t('Xem theo')}
-            <select name="groupBy" defaultValue="Month">
+            <select name="groupBy" defaultValue={filters.groupBy}>
               <option value="Month">{t('Tháng')}</option>
               <option value="Day">{t('Ngày')}</option>
             </select>
@@ -77,11 +78,22 @@ function Revenue({ actor }: { actor: Person }) {
           <div className="filter-range wide">
             <label className="field">
               {t('Từ ngày')}
-              <input type="date" name="dateFrom" />
+              {/* Shows the period the report covers, also when the server picked it. */}
+              <input
+                key={'from' + (report.data?.dateFrom ?? '')}
+                type="date"
+                name="dateFrom"
+                defaultValue={filters.dateFrom || report.data?.dateFrom.slice(0, 10) || ''}
+              />
             </label>
             <label className="field">
               {t('Đến ngày')}
-              <input type="date" name="dateTo" />
+              <input
+                key={'to' + (report.data?.dateTo ?? '')}
+                type="date"
+                name="dateTo"
+                defaultValue={filters.dateTo || report.data?.dateTo.slice(0, 10) || ''}
+              />
             </label>
           </div>
         </FilterPanel>
@@ -233,9 +245,17 @@ function Timeline({ data, money }: { data: RevenueReport; money: (value: number)
   const max = Math.max(0, ...points.map((p) => p.revenue));
   // Three recessive gridlines with compact labels so the axis never crowds.
   const ticks = max > 0 ? [max, max / 2, 0] : [0];
-  const compact = (value: number) => formatNumber(value, { notation: 'compact' });
-  // At most about eight period labels under the axis.
-  const step = Math.max(1, Math.ceil(points.length / 8));
+  // Axis amounts in words ("1,5 triệu") rather than the browser's terse "1,5 Tr" / "N".
+  const compact = (value: number) => {
+    const short = (n: number) => formatNumber(Math.round(n * 10) / 10);
+    if (value >= 1e9) return t('{n} tỷ', { n: short(value / 1e9) });
+    if (value >= 1e6) return t('{n} triệu', { n: short(value / 1e6) });
+    if (value >= 1e3) return t('{n} nghìn', { n: short(value / 1e3) });
+    return formatNumber(value);
+  };
+  // Every period is labelled up to 13 columns (a year of months); longer ranges label about
+  // eight, always including the latest one.
+  const step = points.length <= 13 ? 1 : Math.ceil(points.length / 8);
   return (
     <section className="revenue-card stack" role="region" aria-label={caption}>
       <header className="row between">
@@ -278,7 +298,7 @@ function Timeline({ data, money }: { data: RevenueReport; money: (value: number)
                     </span>
                   </div>
                   <span className="revenue-chart-label">
-                    {i % step === 0 ? periodText(p.period) : ''}
+                    {i % step === 0 || i === points.length - 1 ? periodText(p.period) : ''}
                   </span>
                 </div>
               ))}
@@ -291,16 +311,20 @@ function Timeline({ data, money }: { data: RevenueReport; money: (value: number)
                 <thead>
                   <tr>
                     <th scope="col">{data.groupBy === 'Month' ? t('Tháng') : t('Ngày')}</th>
-                    <th scope="col">{t('Doanh thu')}</th>
-                    <th scope="col">{t('Giao dịch')}</th>
+                    <th scope="col" className="num">
+                      {t('Doanh thu')}
+                    </th>
+                    <th scope="col" className="num">
+                      {t('Giao dịch')}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {points.map((p) => (
                     <tr key={p.period}>
                       <td>{periodText(p.period)}</td>
-                      <td>{money(p.revenue)}</td>
-                      <td>{formatNumber(p.transactions)}</td>
+                      <td className="num">{money(p.revenue)}</td>
+                      <td className="num">{formatNumber(p.transactions)}</td>
                     </tr>
                   ))}
                 </tbody>

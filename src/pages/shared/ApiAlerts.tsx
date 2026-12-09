@@ -1,9 +1,7 @@
-import { runtime } from '../../configs/runtime';
 import { PageJump } from '../../components/PageJump';
 import { MapLink } from '../../components/MapLink';
 import { errorText } from '../../services/http/serverMessages';
 import { ArrowRight, MapPinned, RefreshCw, Siren } from 'lucide-react';
-import { formatPhone } from '../../services/api/phone';
 import * as AnimatedTabs from '@animate-ui/react/primitives/radix-ui/tabs';
 import { t, formatLocaleDateTime } from '../../i18n';
 import { useEffect, useState } from 'react';
@@ -40,8 +38,8 @@ import {
   detectionMethodLabels,
   elapsedText,
   historyReason,
+  serverValue,
 } from '../../constants/serverValues';
-import { contactTypes } from '../../services/api/contacts';
 import { roles, viuWord } from '../../constants/labels';
 import {
   deliveryChannelLabels,
@@ -49,6 +47,7 @@ import {
   failureReasonText,
 } from '../../services/api/inbox';
 import { useSearchParams } from 'react-router-dom';
+import { ContactCallList, EmergencyNumberCall, EscalateAndCallDialog } from './EscalateAndCall';
 const time = (value: string) => formatLocaleDateTime(value);
 const methods = detectionMethodLabels;
 export function ApiAlerts() {
@@ -67,7 +66,7 @@ function Alerts({ actor }: { actor: Person }) {
   });
   const cache = useQueryClient();
   // The inbox links here with ?event=<id> (open that alert) or ?tab=boundary.
-  const [search] = useSearchParams();
+  const [search, setSearch] = useSearchParams();
   const [selected, setSelected] = useState(() => {
     const id = search.get('event') ?? '';
     return /^[0-9a-f-]{36}$/i.test(id) ? id : '';
@@ -109,7 +108,7 @@ function Alerts({ actor }: { actor: Person }) {
   return (
     <>
       <PageHead
-        title={t('Trung tâm cảnh báo')}
+        title={t('Cảnh báo khẩn cấp')}
         description={t(
           'Cảnh báo của người bạn được phép theo dõi, tự cập nhật theo thời gian thực.',
         )}
@@ -119,7 +118,19 @@ function Alerts({ actor }: { actor: Person }) {
           card starts where other pages' cards do). Both stay
           mounted so filters and pages survive switching. */}
       <AnimatedTabs.Root
-        defaultValue={search.get('tab') === 'boundary' ? 'boundary' : 'emergency'}
+        // The tab lives in the address, so the breadcrumb and a reload follow it.
+        value={search.get('tab') === 'boundary' ? 'boundary' : 'emergency'}
+        onValueChange={(tab) =>
+          setSearch(
+            (params) => {
+              const next = new URLSearchParams(params);
+              if (tab === 'boundary') next.set('tab', 'boundary');
+              else next.delete('tab');
+              return next;
+            },
+            { replace: true },
+          )
+        }
         className="glass card stack alert-tabs"
       >
         <AnimatedTabs.List className="tabs-list" aria-label={t('Loại cảnh báo')}>
@@ -143,7 +154,6 @@ function Alerts({ actor }: { actor: Person }) {
                   Boolean,
                 ).length
               }
-              submitLabel={t('Lọc cảnh báo')}
               onApply={(form) => {
                 const data = new FormData(form);
                 try {
@@ -166,6 +176,7 @@ function Alerts({ actor }: { actor: Person }) {
               }}
               tools={
                 <button
+                  aria-label={t('Tải lại cảnh báo')}
                   type="button"
                   className="btn"
                   disabled={query.isFetching}
@@ -176,7 +187,7 @@ function Alerts({ actor }: { actor: Person }) {
                   }
                 >
                   <RefreshCw size={16} aria-hidden="true" />
-                  {t('Tải lại cảnh báo')}
+                  {t('Tải lại')}
                 </button>
               }
             >
@@ -258,7 +269,7 @@ function Alerts({ actor }: { actor: Person }) {
                       </tbody>
                     </table>
                     {!query.data.items.length && (
-                      <p className="empty">{t('Không có cảnh báo phù hợp.')}</p>
+                      <p className="empty">{t('Không có cảnh báo nào để hiển thị.')}</p>
                     )}
                   </div>
                   <div className="row pagination">
@@ -314,8 +325,8 @@ function Alerts({ actor }: { actor: Person }) {
 // FE-18 / WF-05: geofence entries/exits and saved-place arrivals are read-only history of one
 // VIU (the API needs viuId). SignalR GeofenceBreach refreshes the 'api-boundary-events' query.
 function BoundaryAlerts({ actor }: { actor: Person }) {
-  const [viu, setViu] = useState('');
-  const [viuId, setViuId] = useState('');
+  const [pickedViu, setViu] = useState('');
+  const [appliedViu, setViuId] = useState('');
   const [filters, setFilters] = useState<BoundaryFilters>({
     eventType: '',
     dateFrom: '',
@@ -323,6 +334,19 @@ function BoundaryAlerts({ actor }: { actor: Person }) {
     page: 1,
   });
   const [error, setError] = useState('');
+  // Same cache as the emergency tab. With one care recipient they are picked straight away;
+  // a short list becomes a plain select, a long one keeps the type-to-search box.
+  const recipients = useQuery({
+    queryKey: ['alert-recipients', actor.id, actor.orgId],
+    queryFn: ({ signal }) => caregivingApi.users(1, '', signal),
+    retry: false,
+  });
+  const people = recipients.data?.items ?? [];
+  const short = !!recipients.data && recipients.data.totalCount <= people.length;
+  const only = short && people.length === 1 ? people[0].id : '';
+  // Nothing chosen yet falls back to the only care recipient.
+  const viu = pickedViu || only;
+  const viuId = appliedViu || only;
   const query = useQuery({
     queryKey: ['api-boundary-events', actor.id, actor.orgId, viuId, filters],
     queryFn: ({ signal }) => locationsApi.boundaryEvents(actor, viuId, filters, signal),
@@ -362,18 +386,46 @@ function BoundaryAlerts({ actor }: { actor: Person }) {
         onReset={() => {
           setViu('');
           setViuId('');
+          setViu('');
+          setViuId('');
           setFilters({ eventType: '', dateFrom: '', dateTo: '', page: 1 });
           setError('');
         }}
+        tools={
+          <button
+            type="button"
+            className="btn"
+            aria-label={t('Tải lại sự kiện vùng an toàn')}
+            disabled={!viuId || query.isFetching}
+            onClick={() => void query.refetch()}
+          >
+            <RefreshCw size={16} aria-hidden="true" />
+            {t('Tải lại')}
+          </button>
+        }
       >
-        <SearchPicker
-          label={viuWord(actor.role)}
-          placeholder={t('Gõ tên hoặc email')}
-          value={viu}
-          onChange={setViu}
-          search={searchCareRecipients()}
-          queryKey={['boundary-viu', actor.id, actor.orgId]}
-        />
+        {short ? (
+          <label className="field">
+            {viuWord(actor.role)}
+            <select value={viu} onChange={(e) => setViu(e.target.value)}>
+              {people.length !== 1 && <option value="">{t('Chọn…')}</option>}
+              {people.map((person) => (
+                <option key={person.id} value={person.id}>
+                  {person.fullName}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <SearchPicker
+            label={viuWord(actor.role)}
+            placeholder={t('Gõ tên hoặc email')}
+            value={viu}
+            onChange={setViu}
+            search={searchCareRecipients()}
+            queryKey={['boundary-viu', actor.id, actor.orgId]}
+          />
+        )}
         <label className="field">
           {t('Loại sự kiện')}
           <select name="eventType">
@@ -402,7 +454,11 @@ function BoundaryAlerts({ actor }: { actor: Person }) {
         </p>
       )}
       {!viuId ? (
-        <p>{t('Chưa chọn người được chăm sóc.')}</p>
+        <p className="empty">
+          {actor.role === 'CenterAdmin'
+            ? t('Chọn người khiếm thị rồi bấm "Xem sự kiện vùng" để xem sự kiện ra/vào vùng.')
+            : t('Chọn người được chăm sóc rồi bấm "Xem sự kiện vùng" để xem sự kiện ra/vào vùng.')}
+        </p>
       ) : (
         <State loading={query.isPending} error={query.error} retry={() => query.refetch()}>
           {query.data && (
@@ -445,7 +501,7 @@ function BoundaryAlerts({ actor }: { actor: Person }) {
                     </tbody>
                   </table>
                   {!query.data.items.length && (
-                    <p className="empty">{t('Không có sự kiện vùng an toàn phù hợp.')}</p>
+                    <p className="empty">{t('Không có sự kiện vùng an toàn nào để hiển thị.')}</p>
                   )}
                 </div>
               }
@@ -526,7 +582,10 @@ function EscalationBanner({ actor, open }: { actor: Person; open: (id: string) =
   });
   const overdue = sent.data ? overdueAlerts(sent.data.items, now) : [];
   const names = useViuNames(actor, overdue.length > 0);
-  if (!overdue.length) return null;
+  const [calling, setCalling] = useState<Emergency | null>(null);
+  const nameOf = (event: Emergency) =>
+    names.data?.[event.visuallyImpairedUserId] ?? t('Một người được chăm sóc');
+  if (!overdue.length && !calling) return null;
   return (
     <section
       className="glass card stack escalation-banner"
@@ -538,7 +597,9 @@ function EscalationBanner({ actor, open }: { actor: Person; open: (id: string) =
         {t('{count} cảnh báo chưa có ai tiếp nhận sau hơn 5 phút.', { count: overdue.length })}
       </p>
       <ul className="stack">
-        {overdue.slice(0, 3).map(({ event, minutes }) => (
+        {/* Only the longest-waiting alert gets a button, so the banner stays one row high and the
+            list below stays on screen; the rest are counted and handled from the list. */}
+        {overdue.slice(0, 1).map(({ event, minutes }) => (
           <li key={event.id} className="row between">
             <span>
               <strong>
@@ -551,32 +612,36 @@ function EscalationBanner({ actor, open }: { actor: Person; open: (id: string) =
                 time: time(event.sentAt!),
               })}
             </span>
-            <button className="btn danger" onClick={() => open(event.id)}>
-              {t('Xem và chuyển cấp')}
+            <button className="btn danger" onClick={() => setCalling(event)}>
+              {t('Chuyển cấp & gọi hỗ trợ')}
             </button>
           </li>
         ))}
       </ul>
-      {overdue.length > 3 && (
+      {overdue.length > 1 && (
         <small>
           {t('Còn {count} cảnh báo khác chưa có ai tiếp nhận, xem trong danh sách bên dưới.', {
-            count: overdue.length - 3,
+            count: overdue.length - 1,
           })}
         </small>
       )}
       {sent.data?.hasNextPage && (
-        <small>{t('Còn cảnh báo Đã gửi khác; lọc theo trạng thái Đã gửi để xem đủ.')}</small>
-      )}
-      <div className="row">
-        <a className="btn" href={runtime.emergencyDialHref}>
-          {t('Mở trình gọi 115')}
-        </a>
         <small>
-          {t(
-            'Mở trình gọi không xác nhận cuộc gọi đã diễn ra. Web không tự gọi hoặc tự chuyển trạng thái “Đã gọi”.',
-          )}
+          {t('Còn cảnh báo chờ tiếp nhận khác; lọc theo trạng thái Chờ tiếp nhận để xem đủ.')}
         </small>
-      </div>
+      )}
+      {calling && (
+        <EscalateAndCallDialog
+          actor={actor}
+          event={calling}
+          viuName={nameOf(calling)}
+          onClose={() => setCalling(null)}
+          onOpenDetail={() => {
+            setCalling(null);
+            open(calling.id);
+          }}
+        />
+      )}
     </section>
   );
 }
@@ -667,12 +732,10 @@ function AlertDetail({ actor, id, onClose }: { actor: Person; id: string; onClos
                   hasSnapshot={!!event.snapshotPath}
                   canView={permission.data}
                 />
-                <State
-                  loading={permission.isPending}
-                  error={permission.error}
-                  retry={() => permission.refetch()}
-                >
-                  {permission.data ? (
+                {/* While the permission check runs, show nothing rather than a second loading box
+                    beside the snapshot message. */}
+                <State loading={false} error={permission.error} retry={() => permission.refetch()}>
+                  {permission.isPending ? null : permission.data ? (
                     <>
                       <label className="field">
                         {t('Ghi chú xử lý')}
@@ -683,9 +746,12 @@ function AlertDetail({ actor, id, onClose }: { actor: Person; id: string; onClos
                         />
                       </label>
                       <div className="row">
-                        {alertActions(event.currentStatus).map((a) => (
+                        {alertActions(event.currentStatus).map((a, i) => (
                           <button
-                            className="btn"
+                            // The first valid step is the main one; escalation stays red.
+                            className={
+                              'btn' + (a === 'escalate' ? ' danger' : i === 0 ? ' primary' : '')
+                            }
                             key={a}
                             disabled={pending || detail.isFetching || permission.isFetching}
                             onClick={() => setAction(a)}
@@ -701,27 +767,14 @@ function AlertDetail({ actor, id, onClose }: { actor: Person; id: string; onClos
                 </State>
                 {contacts && !permission.isError && permission.data && (
                   <section className="stack">
-                    <h3>{t('Liên hệ khẩn cấp')}</h3>
+                    <h3>{t('Gọi hỗ trợ')}</h3>
                     <p>
                       {t(
-                        'Chuyển cấp không có nghĩa cuộc gọi đã diễn ra. Web không tự gọi hoặc mở Zalo.',
+                        'Đã chuyển cấp. Gọi cấp cứu hoặc người thân bên dưới; gọi xong hãy bấm "Xác nhận đã gọi hỗ trợ".',
                       )}
                     </p>
-                    {contacts.emergencyContacts.length ? (
-                      [...contacts.emergencyContacts]
-                        .sort((a, b) => a.priorityOrder - b.priorityOrder)
-                        .map((c) => (
-                          <p key={c.id}>
-                            {c.priorityOrder}. {c.contactName} ·{' '}
-                            {contactTypes[c.contactType as keyof typeof contactTypes] ??
-                              c.contactType}{' '}
-                            · {formatPhone(c.phoneNumber) || t('Không có số điện thoại')}
-                            {c.zaloDeepLink && <span> · Zalo: {c.zaloDeepLink}</span>}
-                          </p>
-                        ))
-                    ) : (
-                      <p>{t('Chưa có liên hệ khẩn cấp.')}</p>
-                    )}
+                    <EmergencyNumberCall />
+                    <ContactCallList contacts={contacts.emergencyContacts} />
                   </section>
                 )}
                 <h3>{t('Lịch sử xử lý')}</h3>
@@ -805,7 +858,7 @@ function AlertDetail({ actor, id, onClose }: { actor: Person; id: string; onClos
                                         : 'amber'
                                   }
                                 >
-                                  {deliveryStatusLabels[n.status] ?? n.status}
+                                  {serverValue(n.status, deliveryStatusLabels)}
                                 </Badge>
                                 {n.sentAt && (
                                   <>

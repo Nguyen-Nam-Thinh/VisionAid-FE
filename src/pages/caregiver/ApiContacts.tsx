@@ -70,8 +70,8 @@ function Contacts({ actor }: { actor: Person }) {
   });
   const person =
     users.data?.items.find((item) => item.id === selected) ??
-    // Only one care recipient in scope: select them instead of asking.
-    (!selected && users.data?.totalCount === 1 ? users.data.items[0] : undefined);
+    // Nothing chosen yet: open the first care recipient instead of an empty page.
+    (!selected ? users.data?.items[0] : undefined);
   return (
     <>
       <PageHead
@@ -85,35 +85,27 @@ function Contacts({ actor }: { actor: Person }) {
         }
       />
       <section className="glass card stack viu-picker">
-        <FilterPanel
-          active={search ? 1 : 0}
-          onApply={(form) => {
-            setSearch(String(new FormData(form).get('search') || '').trim());
-            setPage(1);
-            setSelected('');
-          }}
-          onReset={() => {
-            setSearch('');
-            setPage(1);
-            setSelected('');
-          }}
-          tools={
-            <button
-              type="button"
-              className="btn"
-              disabled={users.isFetching}
-              onClick={() => void users.refetch()}
-            >
-              <RefreshCw size={16} aria-hidden="true" />
-              {t('Tải lại người dùng')}
-            </button>
-          }
-        >
-          <label className="field wide">
-            {center ? t('Tìm người khiếm thị') : t('Tìm người được chăm sóc')}
-            <input name="search" placeholder={t('Tên, email hoặc số điện thoại')} />
-          </label>
-        </FilterPanel>
+        {/* The search box only helps when the people do not fit on one page. */}
+        {(search || (users.data?.totalPages ?? 0) > 1) && (
+          <FilterPanel
+            active={search ? 1 : 0}
+            onApply={(form) => {
+              setSearch(String(new FormData(form).get('search') || '').trim());
+              setPage(1);
+              setSelected('');
+            }}
+            onReset={() => {
+              setSearch('');
+              setPage(1);
+              setSelected('');
+            }}
+          >
+            <label className="field wide">
+              {center ? t('Tìm người khiếm thị') : t('Tìm người được chăm sóc')}
+              <input name="search" placeholder={t('Tên, email hoặc số điện thoại')} />
+            </label>
+          </FilterPanel>
+        )}
         <State loading={users.isPending} error={users.error} retry={() => users.refetch()}>
           <label className="field">
             {who}
@@ -140,7 +132,7 @@ function Contacts({ actor }: { actor: Person }) {
           {users.data && users.data.totalPages > 1 && (
             <div className="row pagination">
               <span>
-                {t('{totalCount} người · Trang {page}/{p4}', {
+                {t('{totalCount} kết quả · Trang {page}/{p4}', {
                   totalCount: users.data.totalCount,
                   page,
                   p4: Math.max(1, users.data.totalPages),
@@ -185,7 +177,7 @@ function Contacts({ actor }: { actor: Person }) {
             <p>
               {center
                 ? t('Trung tâm chưa có người khiếm thị phù hợp.')
-                : t('Chưa có người được chăm sóc phù hợp.')}
+                : t('Không có người được chăm sóc nào để hiển thị.')}
             </p>
           )}
         </State>
@@ -241,9 +233,14 @@ function ContactList({ actor, viuId, name }: { actor: Person; viuId: string; nam
           >
             {t('Thêm liên hệ')}
           </button>
-          <button className="btn" disabled={query.isFetching} onClick={() => void query.refetch()}>
+          <button
+            aria-label={t('Tải lại liên hệ')}
+            className="btn"
+            disabled={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
             <RefreshCw size={16} aria-hidden="true" />
-            {t('Tải lại liên hệ')}
+            {t('Tải lại')}
           </button>
         </div>
         <div className="table-scroll" tabIndex={0} role="region" aria-label={t('Danh bạ khẩn cấp')}>
@@ -312,6 +309,11 @@ function ContactList({ actor, viuId, name }: { actor: Person; viuId: string; nam
           </table>
           {!query.data?.length && <p className="empty">{t('Chưa có liên hệ khẩn cấp.')}</p>}
         </div>
+        {!!query.data?.length && (
+          <p className="muted">
+            {t('{count}/{max} liên hệ', { count: query.data.length, max: maxContacts })}
+          </p>
+        )}
         {editing && (
           <Dialog
             title={editing === 'new' ? t('Thêm liên hệ khẩn cấp') : t('Sửa liên hệ khẩn cấp')}
@@ -337,12 +339,15 @@ function ContactList({ actor, viuId, name }: { actor: Person; viuId: string; nam
                   label: t('Số điện thoại'),
                   max: 20,
                   hint: t('Bắt buộc với Điện thoại hoặc Điện thoại và Zalo.'),
+                  // Only the box the chosen type needs is shown.
+                  showWhen: (v) => v.contactType !== 'Zalo',
                 },
                 {
                   key: 'zaloDeepLink',
                   label: t('Liên kết Zalo'),
                   max: 500,
                   hint: t('Bắt buộc với Zalo hoặc Điện thoại và Zalo.'),
+                  showWhen: (v) => v.contactType !== 'Phone',
                 },
                 {
                   key: 'priorityOrder',
@@ -369,7 +374,12 @@ function ContactList({ actor, viuId, name }: { actor: Person; viuId: string; nam
                   await contactsApi.save(
                     actor,
                     viuId,
-                    values,
+                    {
+                      ...values,
+                      // A box hidden by the type is sent empty, so an old value never sticks.
+                      phoneNumber: values.contactType === 'Zalo' ? '' : values.phoneNumber,
+                      zaloDeepLink: values.contactType === 'Phone' ? '' : values.zaloDeepLink,
+                    },
                     editing === 'new' ? undefined : editing.id,
                   );
                   setEditing(null);

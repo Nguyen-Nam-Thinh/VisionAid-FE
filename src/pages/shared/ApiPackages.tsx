@@ -1,6 +1,7 @@
+import { serverValue } from '../../constants/serverValues';
 import { RefreshCw } from 'lucide-react';
 import { PageJump } from '../../components/PageJump';
-import { t, msg, labelMap } from '../../i18n';
+import { t, msg, labelMap, formatMoney } from '../../i18n';
 import { Toast, CardActions } from '../../components/UI';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -29,15 +30,34 @@ const packageTypeLabels: Record<string, string> = labelMap({
 
 const editorFields: FieldSpec[] = [
   { key: 'name', label: msg('Tên gói'), required: true, max: 200 },
-  { key: 'priceMonthly', label: msg('Giá tháng'), type: 'number', min: 0, required: true },
+  {
+    key: 'priceMonthly',
+    label: msg('Giá mỗi kỳ (VND)'),
+    type: 'number',
+    min: 0,
+    required: true,
+    // 4500000 is easy to mistype; read it back as 4.500.000 ₫.
+    echo: (value) => (Number.isFinite(Number(value)) ? formatMoney(Number(value), 'VND', 0) : ''),
+  },
   {
     key: 'priceYearly',
-    label: msg('Giá năm'),
+    label: msg('Giá năm (VND)'),
+    echo: (value) =>
+      String(value ?? '').trim() !== '' && Number.isFinite(Number(value))
+        ? formatMoney(Number(value), 'VND', 0)
+        : '',
     hint: msg(
       'Để trống để bỏ giá năm; gói khi đó chỉ bán theo tháng. Giá năm chưa dùng để thanh toán trên Web.',
     ),
   },
-  { key: 'currency', label: msg('Đơn vị tiền tệ'), required: true, max: 10 },
+  // PayOS charges in đồng only, so the currency is a fixed choice instead of free text.
+  {
+    key: 'currency',
+    label: msg('Đơn vị tiền tệ'),
+    type: 'select',
+    required: true,
+    options: [{ value: 'VND', label: msg('VND (đồng Việt Nam)') }],
+  },
   {
     key: 'maxViuPerLicense',
     label: msg('Số người khiếm thị trên mỗi suất'),
@@ -127,7 +147,7 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
   return (
     <>
       <PageHead
-        title={admin ? t('Quản lý gói dịch vụ') : t('Danh mục gói')}
+        title={t('Gói dịch vụ')}
         description={
           admin
             ? t('Tạo gói, đặt giá và mở bán hoặc ngừng bán.')
@@ -168,66 +188,37 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
               </select>
             </label>
           )}
-          <button className="btn" disabled={query.isFetching} onClick={() => void query.refetch()}>
+          <button
+            aria-label={t('Tải lại danh mục')}
+            className="btn"
+            disabled={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
             <RefreshCw size={16} aria-hidden="true" />
-            {t('Tải lại danh mục')}
+            {t('Tải lại')}
           </button>
         </div>
         <State loading={query.isPending} error={query.error} retry={() => query.refetch()}>
-          <div className="table-scroll">
-            <table className="package-table">
-              <caption className="sr-only">{t('Danh sách gói dịch vụ')}</caption>
-              <thead>
-                <tr>
-                  <th>{t('Gói')}</th>
-                  <th>{t('Giá tháng')}</th>
-                  <th>{t('Thời hạn')}</th>
-                  <th>{t('Quy mô')}</th>
-                  {(admin || buyer) && <th>{t('Thao tác')}</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((p) => (
-                  <tr key={p.id}>
-                    <td>
-                      <strong>{p.name}</strong>
-                      {/* Codes and sale state are for the Admin; buyers only need the plan. */}
-                      {admin ? (
-                        <>
-                          <p className="package-meta">
-                            {p.code} · {packageTypeLabels[p.packageType] ?? p.packageType}
-                          </p>
-                          <p className="package-meta">
-                            {p.isActive ? t('Đang bán') : t('Ngừng bán')}
-                          </p>
-                        </>
-                      ) : (
-                        <p className="package-meta">
-                          {packageTypeLabels[p.packageType] ?? p.packageType}
-                        </p>
-                      )}
-                    </td>
-                    <td>
-                      <strong className="package-price">
-                        {packagePrice(p.priceMonthly, p.currency)}
-                      </strong>
-                      {p.priceYearly !== null && (
-                        <p className="package-meta">
-                          {t('Giá năm tham khảo: {p1}', {
-                            p1: packagePrice(p.priceYearly, p.currency),
-                          })}
-                        </p>
-                      )}
-                    </td>
-                    <td>
-                      {t('{durationDays} ngày', { durationDays: p.durationDays })}
-                      <p className="package-meta">
-                        {p.trialDays
-                          ? t('Dùng thử: {trialDays} ngày', { trialDays: p.trialDays })
-                          : t('Không có dùng thử')}
-                      </p>
-                    </td>
-                    <td>
+          {/* Buyers see one card per plan; the Admin keeps the comparison table. */}
+          {!admin && !items.length && <p className="empty">{t('Không có gói nào để hiển thị.')}</p>}
+          {!admin && (
+            <div className="package-cards">
+              {items.map((p) => (
+                <article key={p.id} className="package-card stack">
+                  <header>
+                    <h2>{p.name}</h2>
+                    <p className="package-meta">{serverValue(p.packageType, packageTypeLabels)}</p>
+                  </header>
+                  <p>
+                    <strong className="package-price">
+                      {packagePrice(p.priceMonthly, p.currency)}
+                    </strong>{' '}
+                    <span className="muted">
+                      {t('cho {durationDays} ngày', { durationDays: p.durationDays })}
+                    </span>
+                  </p>
+                  <ul className="package-facts">
+                    <li>
                       {p.packageType === 'Personal'
                         ? t('Tối đa {max} người khiếm thị theo chính sách gói gia đình', {
                             max: maxVius,
@@ -235,57 +226,148 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
                         : t('{includedLicenses} suất sử dụng đi kèm', {
                             includedLicenses: p.includedLicenses,
                           })}
-                    </td>
-                    {buyer && (
+                    </li>
+                    <li>
+                      {p.trialDays
+                        ? t('Dùng thử: {trialDays} ngày', { trialDays: p.trialDays })
+                        : t('Không có dùng thử')}
+                    </li>
+                    {p.priceYearly !== null && (
+                      <li>
+                        {t('Giá năm tham khảo: {p1}', {
+                          p1: packagePrice(p.priceYearly, p.currency),
+                        })}
+                      </li>
+                    )}
+                  </ul>
+                  {buyer &&
+                    (canCheckout(p, actor) ? (
+                      <div className="row">
+                        <button className="btn primary" onClick={() => setCheckout(p)}>
+                          {t('Chọn gói {name}', { name: p.name })}
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="muted">{t('Gói chưa hỗ trợ thanh toán trực tuyến.')}</p>
+                    ))}
+                </article>
+              ))}
+            </div>
+          )}
+          {admin && (
+            <div className="table-scroll">
+              <table className="package-table">
+                <caption className="sr-only">{t('Danh sách gói dịch vụ')}</caption>
+                <thead>
+                  <tr>
+                    <th>{t('Gói')}</th>
+                    <th>{t('Giá mỗi kỳ')}</th>
+                    <th>{t('Thời hạn mỗi kỳ')}</th>
+                    <th>{t('Quy mô')}</th>
+                    {(admin || buyer) && <th>{t('Thao tác')}</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((p) => (
+                    <tr key={p.id}>
                       <td>
-                        {canCheckout(p, actor) ? (
-                          <button className="btn primary" onClick={() => setCheckout(p)}>
-                            {t('Chọn gói {name}', { name: p.name })}
-                          </button>
+                        <strong>{p.name}</strong>
+                        {/* Codes and sale state are for the Admin; buyers only need the plan. */}
+                        {admin ? (
+                          <>
+                            <p className="package-meta">
+                              {p.code} · {serverValue(p.packageType, packageTypeLabels)}
+                            </p>
+                            <p className="package-meta">
+                              {p.isActive ? t('Đang bán') : t('Ngừng bán')}
+                            </p>
+                          </>
                         ) : (
-                          <span>{t('Gói chưa hỗ trợ thanh toán trực tuyến.')}</span>
+                          <p className="package-meta">
+                            {serverValue(p.packageType, packageTypeLabels)}
+                          </p>
                         )}
                       </td>
-                    )}
-                    {admin && (
                       <td>
-                        <div className="row">
-                          <button
-                            className="btn"
-                            onClick={() => {
-                              setNotice('');
-                              setSelected(p.id);
-                            }}
-                            aria-label={t('Chi tiết ') + p.name}
-                          >
-                            {t('Chi tiết / Sửa')}
-                          </button>
-                          {canDeletePackage(p) && (
+                        <strong className="package-price">
+                          {packagePrice(p.priceMonthly, p.currency)}
+                        </strong>
+                        {p.priceYearly !== null && (
+                          <p className="package-meta">
+                            {t('Giá năm tham khảo: {p1}', {
+                              p1: packagePrice(p.priceYearly, p.currency),
+                            })}
+                          </p>
+                        )}
+                      </td>
+                      <td>
+                        {t('{durationDays} ngày', { durationDays: p.durationDays })}
+                        <p className="package-meta">
+                          {p.trialDays
+                            ? t('Dùng thử: {trialDays} ngày', { trialDays: p.trialDays })
+                            : t('Không có dùng thử')}
+                        </p>
+                      </td>
+                      <td>
+                        {p.packageType === 'Personal'
+                          ? t('Tối đa {max} người khiếm thị theo chính sách gói gia đình', {
+                              max: maxVius,
+                            })
+                          : t('{includedLicenses} suất sử dụng đi kèm', {
+                              includedLicenses: p.includedLicenses,
+                            })}
+                      </td>
+                      {buyer && (
+                        <td>
+                          {canCheckout(p, actor) ? (
+                            <button className="btn primary" onClick={() => setCheckout(p)}>
+                              {t('Chọn gói {name}', { name: p.name })}
+                            </button>
+                          ) : (
+                            <span>{t('Gói chưa hỗ trợ thanh toán trực tuyến.')}</span>
+                          )}
+                        </td>
+                      )}
+                      {admin && (
+                        <td>
+                          <div className="row">
                             <button
-                              className="btn danger"
+                              className="btn"
                               onClick={() => {
                                 setNotice('');
-                                setRemoving(p);
+                                setSelected(p.id);
                               }}
-                              aria-label={t('Xóa “{name}”', { name: p.name })}
+                              aria-label={t('Chi tiết ') + p.name}
                             >
-                              {t('Xóa')}
+                              {t('Chi tiết / Sửa')}
                             </button>
-                          )}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {!items.length && (
-              <p className="empty">
-                {t('Chưa có gói phù hợp trên trang này.')}
-                {query.data?.hasNextPage ? t(' Hãy xem trang tiếp theo.') : ''}
-              </p>
-            )}
-          </div>
+                            {canDeletePackage(p) && (
+                              <button
+                                className="btn danger"
+                                onClick={() => {
+                                  setNotice('');
+                                  setRemoving(p);
+                                }}
+                                aria-label={t('Xóa “{name}”', { name: p.name })}
+                              >
+                                {t('Xóa')}
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {!items.length && (
+                <p className="empty">
+                  {t('Không có gói nào để hiển thị.')}
+                  {query.data?.hasNextPage ? t(' Hãy xem trang tiếp theo.') : ''}
+                </p>
+              )}
+            </div>
+          )}
           {query.data && (
             <footer className="pagination">
               <span>
@@ -434,7 +516,7 @@ function PackageEditor({
                       priceYearly: current.priceYearly ?? '',
                       ...featureInitial(current.featureFlags),
                     }
-                  : featureInitial({ webrtc: true, ai_navigation: true })
+                  : { currency: 'VND', ...featureInitial({ webrtc: true, ai_navigation: true }) }
               }
               submit={creating ? t('Tạo gói') : t('Lưu gói')}
               onSubmit={async (values) => {

@@ -106,7 +106,8 @@ export function ApiLicense() {
                     </button>
                   </div>
                   <p>{licenseSummary(user, undefined, warning)}</p>
-                  {personal && (
+                  {/* The personal plan card beside this one already shows the end date. */}
+                  {personal && detail.isError && (
                     <p>
                       {t('Dùng được đến hết ngày {p1}', { p1: dateLabel(user.licenseExpiresAt) })}
                     </p>
@@ -223,6 +224,8 @@ export function ApiLicense() {
                                 )}
                               </p>
                             ) : (
+                              // Nothing renews while Tự gia hạn is off, so there is nothing to cancel.
+                              detail.data.autoRenew &&
                               canCancelRenewal(detail.data) && (
                                 <button
                                   className="btn danger small"
