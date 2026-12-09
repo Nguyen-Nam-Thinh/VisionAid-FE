@@ -12,7 +12,7 @@ import {
   type CallFilters,
   type CallHistoryItem,
 } from '../../services/api/calls';
-import { PageHead, State, Dialog } from '../../components/UI';
+import { PageHead, State, Dialog, Badge } from '../../components/UI';
 import type { Person } from '../../models/domain';
 import { SearchPicker } from '../../components/SearchPicker';
 import { searchAccounts, searchCareRecipients } from '../../services/api/pickers';
@@ -26,6 +26,33 @@ const callLength = (seconds: number) =>
     ? t('{durationSeconds} giây', { durationSeconds: seconds })
     : t('{m} phút {s} giây', { m: Math.floor(seconds / 60), s: seconds % 60 });
 const time = (value: string | null) => (value ? formatLocaleDateTime(value) : t('Chưa có'));
+// The detail shows seconds, so start and pick-up a few seconds apart no longer look identical.
+const exact = (value: string | null) =>
+  value
+    ? formatLocaleDateTime(value, {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      })
+    : t('Chưa có');
+const statusTone = {
+  Initiated: 'amber',
+  Ringing: 'amber',
+  Connected: 'blue',
+  Ended: 'green',
+  Missed: 'red',
+  Rejected: 'gray',
+} as const;
+/** Talk time, or why there was none. */
+const lengthText = (call: { durationSeconds: number | null; status: string }) =>
+  call.durationSeconds !== null
+    ? callLength(call.durationSeconds)
+    : ['Missed', 'Rejected'].includes(call.status)
+      ? t('Không có (chưa bắt máy)')
+      : t('Đang diễn ra');
 export function ApiCalls() {
   const { data: actor } = useSession();
   return actor?.role === 'Caregiver' || actor?.role === 'CenterAdmin' ? (
@@ -100,7 +127,6 @@ function History({ actor }: { actor: Person }) {
           active={
             [filters.viuUserId || viuText, filters.dateFrom, filters.dateTo].filter(Boolean).length
           }
-          submitLabel={t('Lọc lịch sử')}
           onApply={(form) => {
             const data = new FormData(form);
             setViuText(viu ? '' : draftText.trim());
@@ -177,14 +203,12 @@ function History({ actor }: { actor: Person }) {
                     <td>{time(call.startedAt)}</td>
                     <td>{nameOf(call.viuUserId)}</td>
                     <td>{callTriggers[call.triggerType]}</td>
-                    <td>{callStatuses[call.status]}</td>
                     <td>
-                      {call.durationSeconds === null
-                        ? ['Missed', 'Rejected'].includes(call.status)
-                          ? t('Không kết nối')
-                          : t('Đang diễn ra')
-                        : callLength(call.durationSeconds)}
+                      <Badge tone={statusTone[call.status] ?? 'gray'}>
+                        {callStatuses[call.status]}
+                      </Badge>
                     </td>
+                    <td>{lengthText(call)}</td>
                     <td>
                       <button className="btn small" onClick={() => setSelected(call)}>
                         {t('Chi tiết')}
@@ -195,7 +219,7 @@ function History({ actor }: { actor: Person }) {
               </tbody>
             </table>
             {!result.data?.items.length && (
-              <p className="empty">{t('Chưa có cuộc gọi phù hợp.')}</p>
+              <p className="empty">{t('Không có cuộc gọi nào để hiển thị.')}</p>
             )}
           </div>
           <div className="row pagination">
@@ -251,20 +275,34 @@ function History({ actor }: { actor: Person }) {
                     <dd>{nameOf(selected.viuUserId)}</dd>
                   </div>
                   <div>
+                    <dt>{t('Loại cuộc gọi')}</dt>
+                    <dd>{callTriggers[selected.triggerType]}</dd>
+                  </div>
+                  <div>
                     <dt>{t('Trạng thái')}</dt>
-                    <dd>{callStatuses[selected.status]}</dd>
+                    <dd>
+                      <Badge tone={statusTone[selected.status] ?? 'gray'}>
+                        {callStatuses[selected.status]}
+                      </Badge>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t('Thời lượng')}</dt>
+                    <dd>{lengthText(selected)}</dd>
                   </div>
                   <div>
                     <dt>{t('Bắt đầu')}</dt>
-                    <dd>{time(selected.startedAt)}</dd>
+                    <dd>{exact(selected.startedAt)}</dd>
                   </div>
                   <div>
                     <dt>{t('Lúc bắt máy')}</dt>
-                    <dd>{selected.connectedAt ? time(selected.connectedAt) : t('Chưa bắt máy')}</dd>
+                    <dd>
+                      {selected.connectedAt ? exact(selected.connectedAt) : t('Chưa bắt máy')}
+                    </dd>
                   </div>
                   <div>
                     <dt>{t('Kết thúc')}</dt>
-                    <dd>{time(selected.endedAt)}</dd>
+                    <dd>{exact(selected.endedAt)}</dd>
                   </div>
                   <div>
                     <dt>{t('Lý do')}</dt>

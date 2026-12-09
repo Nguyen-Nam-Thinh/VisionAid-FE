@@ -108,7 +108,7 @@ export const features: Feature[] = [
   },
   { role: 'CenterAdmin', path: 'routing', label: msg('Quy tắc thông báo'), component: Routing },
   { role: 'CenterAdmin', path: 'reports', label: msg('Báo cáo hoạt động'), component: Reports },
-  { role: 'CenterAdmin', path: 'map', label: msg('Bản đồ toàn trung tâm'), component: Fleet },
+  { role: 'CenterAdmin', path: 'map', label: msg('Bản đồ trung tâm'), component: Fleet },
   // BE lets a Center Admin acknowledge, escalate and resolve alerts of their organization.
   { role: 'CenterAdmin', path: 'alerts', label: msg('Cảnh báo khẩn cấp'), component: Alerts },
   // BE lets a Center Admin manage the emergency contacts of their organization's VIUs.

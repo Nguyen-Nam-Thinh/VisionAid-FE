@@ -108,9 +108,7 @@ export function packageInput(values: Fields, current?: LicensePackage) {
   });
   if (!result.success)
     throw new ServiceError(
-      t(
-        'Kiểm tra thông tin gói: giá hợp lệ, số lượng/ngày là số nguyên và danh sách tính năng chỉ chứa true/false.',
-      ),
+      t('Kiểm tra thông tin gói: giá phải hợp lệ, số người và số ngày phải là số nguyên.'),
       400,
       Object.fromEntries(result.error.issues.map((i) => [String(i.path[0]), i.message])),
     );

@@ -158,7 +158,13 @@ function Accounts({
               ? t('Người khiếm thị')
               : t('Quản lý tài khoản')
         }
-        description={t('Hồ sơ và trạng thái tài khoản trong phạm vi của bạn.')}
+        description={
+          fixedRole === 'Caregiver'
+            ? t('Tài khoản nhân viên chăm sóc của trung tâm: tạo, sửa hồ sơ và khóa hoặc mở lại.')
+            : fixedRole
+              ? t('Người khiếm thị của trung tâm, cùng trạng thái tài khoản và suất sử dụng.')
+              : t('Hồ sơ và trạng thái tài khoản trong phạm vi của bạn.')
+        }
       />
       {notice && <Toast message={notice} onDismiss={() => setNotice('')} />}
       {creating && (
@@ -323,7 +329,7 @@ function Accounts({
                   </tbody>
                 </table>
                 {!list.data.items.length && (
-                  <p className="empty">{t('Không có tài khoản phù hợp.')}</p>
+                  <p className="empty">{t('Không có tài khoản nào để hiển thị.')}</p>
                 )}
               </div>
               <div className="row pagination">
@@ -443,17 +449,17 @@ function AccountEditor({
         ...profileFields,
         // A new account gets its first password, not a "new" one.
         ...(viu ? [{ ...passwordFields[0], label: msg('Mật khẩu') }, passwordFields[1]] : []),
-        ...(actor.role === 'Admin'
+        // A system administrator belongs to no organization; every other role needs one.
+        ...(actor.role === 'Admin' && role !== 'Admin'
           ? [
               {
                 key: 'organizationId',
                 label: t('Tổ chức'),
                 type: 'search' as const,
+                required: true,
                 search: searchOrganizations(actor),
                 searchKey: ['account-org', actor.id],
-                hint: t(
-                  'Bắt buộc với vai trò không phải quản trị viên hệ thống; tổ chức phải hoạt động.',
-                ),
+                hint: t('Chọn tổ chức đang hoạt động.'),
               },
             ]
           : []),
@@ -481,18 +487,23 @@ function AccountEditor({
               p3: roles[fixedRole || 'Caregiver'],
             })}
           </p>
-          <p>
-            {t(
-              'Nhân viên không tính vào số suất. Để tạo người được chăm sóc, tổ chức cần gói dịch vụ đang hoạt động và còn suất. Nếu không cấp được suất, tài khoản sẽ không được tạo.',
-            )}{' '}
-            <Link to="/center-admin/licenses">{t('Xem kho suất sử dụng')}</Link>.
-          </p>
+          {fixedRole === 'VisuallyImpaired' ? (
+            <p>
+              {t(
+                'Mỗi người khiếm thị dùng một suất. Tổ chức cần gói dịch vụ đang hoạt động và còn suất; nếu không cấp được suất, tài khoản sẽ không được tạo.',
+              )}{' '}
+              <Link to="/center-admin/licenses">{t('Xem kho suất sử dụng')}</Link>.
+            </p>
+          ) : (
+            <p>{t('Nhân viên chăm sóc không tính vào số suất sử dụng của tổ chức.')}</p>
+          )}
         </div>
       )}
       {!account && !fixedRole && (
         <label className="field">
-          {t('Vai trò tài khoản')}
+          {t('Vai trò tài khoản')} *
           <select
+            required
             value={role}
             onChange={(e) => {
               setRole(e.target.value);
@@ -710,7 +721,9 @@ function AccountDetails({
                 )}
               </span>
               {actor.role === 'CenterAdmin' && (
-                <Link to="/center-admin/licenses">{t('Quản lý cấp và thu hồi')}</Link>
+                <Link className="btn small" to="/center-admin/licenses">
+                  {t('Quản lý cấp và thu hồi')}
+                </Link>
               )}
             </dd>
           </div>

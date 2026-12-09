@@ -408,11 +408,44 @@ it('tells the user to try login if registration succeeded but profile loading fa
       : Response.json({ detail: 'Unavailable' }, { status: 503 }),
   );
   const auth = createApiAuth('http://example.test', storage, transport);
-  await expect(auth.register('Name', user.email, 'Password@1')).rejects.toThrow(
+  vi.useFakeTimers();
+  const result = expect(auth.register('Name', user.email, 'Password@1')).rejects.toThrow(
     'hãy thử đăng nhập',
   );
-  expect(transport).toHaveBeenCalledTimes(2);
+  await vi.runAllTimersAsync();
+  await result;
+  vi.useRealTimers();
+  // The register write runs once; the profile read is tried three times on a 503.
+  expect(transport).toHaveBeenCalledTimes(4);
   expect(storage.getItem(authSessionKey)).toBeNull();
+});
+
+it('tries a read again after a gateway hiccup but never repeats a write', async () => {
+  const storage = memory();
+  storage.setItem(authSessionKey, JSON.stringify(pair()));
+  let reads = 0;
+  let writes = 0;
+  const transport = vi.fn<typeof fetch>(async (_url, init) => {
+    if (init?.method === 'PUT') {
+      writes++;
+      return Response.json({ detail: 'Bad gateway' }, { status: 502 });
+    }
+    reads++;
+    return reads < 3 ? Response.json({}, { status: 503 }) : ok({ items: [] });
+  });
+  const auth = createApiAuth('http://example.test', storage, transport);
+  vi.useFakeTimers();
+  const read = auth.get('/api/things');
+  await vi.runAllTimersAsync();
+  expect(await read).toEqual({ items: [] });
+  expect(reads).toBe(3);
+  const write = expect(
+    auth.write('/api/things/1', { method: 'PUT', body: '{}' }),
+  ).rejects.toMatchObject({ status: 502 });
+  await vi.runAllTimersAsync();
+  await write;
+  vi.useRealTimers();
+  expect(writes).toBe(1);
 });
 
 it('recovers without revealing account existence and resets with decoded mobile email link', async () => {

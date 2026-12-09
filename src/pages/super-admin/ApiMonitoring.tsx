@@ -23,8 +23,7 @@ import {
 } from '../../services/api/monitoring';
 import type { Person } from '../../models/domain';
 import { SearchPicker } from '../../components/SearchPicker';
-import { notificationTypes } from '../../services/api/notifications';
-import { deliveryStatusLabels, failureReasonText } from '../../services/api/inbox';
+import { deliveryStatusLabels, failureReasonText, inboxTypeLabels } from '../../services/api/inbox';
 import { searchAccounts } from '../../services/api/pickers';
 import { accountsApi } from '../../services/api/accounts';
 import { FilterPanel } from '../../components/FilterPanel';
@@ -35,7 +34,7 @@ const titles = labelMap({
   metrics: msg('Hiệu năng AI'),
   audit: msg('Nhật ký thao tác'),
   delivery: msg('Theo dõi thông báo'),
-  guidance: msg('Nhật ký chỉ dẫn di chuyển'),
+  guidance: msg('Nhật ký chỉ dẫn'),
 });
 const labels: Record<string, string> = labelMap({
   sessionId: msg('Mã phiên điều hướng'),
@@ -161,10 +160,12 @@ const sourceTypes: Record<string, string> = labelMap({
 });
 // BE safety check on an AI answer (RuleBasedDecisionEngine): the rules replaced the answer because…
 const overrideReasons: Record<string, string> = labelMap({
-  MODEL_NOT_STOP: msg('AI bảo đi tiếp khi vật cản đã quá gần, đổi thành Dừng lại'),
-  MODEL_PROCEED_WHILE_BLOCKED: msg('AI bảo đi thẳng khi phía trước bị chắn, đổi theo quy tắc'),
-  MODEL_TURN_INTO_BLOCKED: msg('AI bảo rẽ về phía đang bị chắn, đổi theo quy tắc'),
-  MODEL_STOP_WITHOUT_BLOCKER: msg('AI bảo dừng khi không có vật cản gần, đổi theo quy tắc'),
+  MODEL_NOT_STOP: msg('AI chỉ đi tiếp dù vật cản đã quá gần nên được đổi thành Dừng lại'),
+  MODEL_PROCEED_WHILE_BLOCKED: msg(
+    'AI chỉ đi thẳng dù phía trước bị chắn nên được đổi theo quy tắc',
+  ),
+  MODEL_TURN_INTO_BLOCKED: msg('AI chỉ rẽ về phía đang bị chắn nên được đổi theo quy tắc'),
+  MODEL_STOP_WITHOUT_BLOCKER: msg('AI chỉ dừng dù không có vật cản gần nên được đổi theo quy tắc'),
 });
 /** A record field as a person reads it; some fields depend on who made the decision. */
 function recordValue(row: MonitoringRecord, key: string) {
@@ -200,7 +201,8 @@ function valueText(key: string, value: string | number | boolean | null) {
   if (key === 'avgConfidence') return (Number(value) * 100).toFixed(1) + '%';
   if (key === 'channel') return channelLabels[String(value)] ?? t('Khác');
   if (key === 'notificationType')
-    return notificationTypes[String(value) as keyof typeof notificationTypes] ?? t('Khác');
+    // Every type the BE records (payment, renewal, escalation…), not only the routable ones.
+    return inboxTypeLabels[String(value)] ?? t('Khác');
   if (key === 'actionType')
     return auditActionLabels[String(value) as keyof typeof auditActionLabels] ?? t('Khác');
   // Pending / Sent / Delivered / Failed in words; the raw code was shown for all but Failed.
@@ -208,6 +210,22 @@ function valueText(key: string, value: string | number | boolean | null) {
   return String(value);
 }
 // Audit actions are a fixed list: match the typed text against the translated labels and codes.
+/** The recipient of a delivery row by name; the row itself only carries the account id. */
+function RecipientName({ actor, id }: { actor: Person; id: string }) {
+  const account = useQuery({
+    queryKey: ['delivery-recipient', actor.id, id],
+    queryFn: ({ signal }) => accountsApi.detail(actor, id, signal),
+    staleTime: 5 * 60000,
+    retry: false,
+  });
+  if (account.isPending) return <>{t('Đang tải…')}</>;
+  if (!account.data) return <>{t('Người dùng không còn trong hệ thống')}</>;
+  return (
+    <>
+      {account.data.fullName} · {account.data.email}
+    </>
+  );
+}
 export function ApiMonitoring({ kind }: { kind: MonitoringKind }) {
   const { data: actor } = useSession();
   if (actor?.role !== 'Admin')
@@ -406,7 +424,6 @@ function Monitoring({ actor, kind }: { actor: Person; kind: MonitoringKind }) {
                       ([key, value]) => value && key !== 'sessionId' && key !== 'targetRecordId',
                     ).length + (applied ? 1 : 0)
                   }
-                  submitLabel={t('Lọc bản ghi')}
                   onReset={() => {
                     setPerson('');
                     setPersonText('');
@@ -658,12 +675,12 @@ function Monitoring({ actor, kind }: { actor: Person; kind: MonitoringKind }) {
                           </tbody>
                         </table>
                         {!query.data.items.length && (
-                          <p className="empty">{t('Không có bản ghi phù hợp.')}</p>
+                          <p className="empty">{t('Không có bản ghi nào để hiển thị.')}</p>
                         )}
                       </div>
                       <div className="row pagination">
                         <span role="status">
-                          {t('{totalCount} bản ghi · Trang {page}/{p4}', {
+                          {t('{totalCount} kết quả · Trang {page}/{p4}', {
                             totalCount: query.data.totalCount,
                             page: query.data.page,
                             p4: Math.max(1, query.data.totalPages),
@@ -716,6 +733,14 @@ function Monitoring({ actor, kind }: { actor: Person; kind: MonitoringKind }) {
       {selected && (
         <Dialog title={t('Chi tiết bản ghi')} onClose={() => setSelected(null)}>
           <dl className="record-details">
+            {kind === 'delivery' && selected.recipientId && (
+              <div>
+                <dt>{t('Người nhận')}</dt>
+                <dd>
+                  <RecipientName actor={actor} id={String(selected.recipientId)} />
+                </dd>
+              </div>
+            )}
             {kind === 'guidance' && (
               <div>
                 <dt>{labels.userId}</dt>
@@ -776,9 +801,14 @@ function DeliveryStatus({ actor }: { actor: Person }) {
     <section className="glass card stack" aria-labelledby="delivery-overview-title">
       <div className="row between">
         <h2 id="delivery-overview-title">{t('Tổng quan gửi cảnh báo')}</h2>
-        <button className="btn" disabled={query.isFetching} onClick={() => void query.refetch()}>
+        <button
+          aria-label={t('Tải lại thống kê')}
+          className="btn"
+          disabled={query.isFetching}
+          onClick={() => void query.refetch()}
+        >
           <RefreshCw size={16} aria-hidden="true" />
-          {t('Tải lại thống kê')}
+          {t('Tải lại')}
         </button>
       </div>
       <div className="segmented" role="group" aria-label={t('Khoảng thời gian')}>

@@ -33,7 +33,7 @@ function Pools({ actor }: { actor: Person }) {
   return (
     <>
       <PageHead
-        title={t('Kho suất sử dụng các trung tâm')}
+        title={t('Kho suất các trung tâm')}
         description={t('Số suất sử dụng đã cấp, còn trống và hạn dùng của từng trung tâm.')}
       />
       <section className="glass card stack">
@@ -89,7 +89,7 @@ function Pools({ actor }: { actor: Person }) {
             <>
               <dl className="overview-stats">
                 <div>
-                  <dt>{t('Kho đang hoạt động')}</dt>
+                  <dt>{t('Kho còn hiệu lực')}</dt>
                   <dd>
                     {t('{active}/{total} kho', {
                       active: formatNumber(summary.activePools),
@@ -109,7 +109,7 @@ function Pools({ actor }: { actor: Person }) {
                 </div>
                 <div>
                   <dt>{t('Cần chú ý')}</dt>
-                  <dd>
+                  <dd className="overview-stats-text">
                     {t('{soon} sắp hết hạn · {suspended} tạm ngưng · {expired} hết hạn', {
                       soon: formatNumber(summary.expiringSoonPools),
                       suspended: formatNumber(summary.suspendedPools),
@@ -185,12 +185,12 @@ function Pools({ actor }: { actor: Person }) {
                   </tbody>
                 </table>
                 {!pools.items.length && (
-                  <p className="empty">{t('Không có kho suất sử dụng phù hợp.')}</p>
+                  <p className="empty">{t('Không có kho suất sử dụng nào để hiển thị.')}</p>
                 )}
               </div>
               <div className="row pagination">
                 <span>
-                  {t('{totalCount} kho · Trang {page}/{p4}', {
+                  {t('{totalCount} kết quả · Trang {page}/{p4}', {
                     totalCount: pools.totalCount,
                     page: pools.page,
                     p4: Math.max(1, pools.totalPages),

@@ -1,7 +1,8 @@
+import { Link } from 'react-router-dom';
 import { t, msg } from '../../i18n';
 import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
-import { Toast } from '../../components/UI';
+import { Toast, Badge } from '../../components/UI';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from '../../hooks/useService';
@@ -155,8 +156,10 @@ function Notifications({ actor }: { actor: Person }) {
         {personal && (
           <p className="muted">
             {t(
-              'Các tùy chọn ở đây chỉ chọn loại thông báo muốn nhận; chúng không tự bật thông báo trên trình duyệt này. Muốn nhận thông báo ngay trên máy, vào Hồ sơ và chọn Bật thông báo trình duyệt.',
-            )}
+              'Các tùy chọn ở đây chỉ chọn loại thông báo muốn nhận; chúng không tự bật thông báo trên trình duyệt này. Muốn nhận thông báo ngay trên máy, vào',
+            )}{' '}
+            <Link to="/profile">{t('Hồ sơ của tôi')}</Link>{' '}
+            {t('và chọn Bật thông báo trình duyệt.')}
           </p>
         )}
 
@@ -286,7 +289,8 @@ function Notifications({ actor }: { actor: Person }) {
                 <table>
                   <thead>
                     <tr>
-                      <th>{t('Loại / Kênh')}</th>
+                      <th>{t('Loại thông báo')}</th>
+                      <th>{t('Kênh')}</th>
                       <th>{t('Người nhận')}</th>
                       <th>{t('Phạm vi')}</th>
                       <th>{t('Trạng thái')}</th>
@@ -296,11 +300,8 @@ function Notifications({ actor }: { actor: Person }) {
                   <tbody>
                     {rules.data?.items.map((item) => (
                       <tr key={item.id}>
-                        <td>
-                          {notificationTypes[item.notificationType]}
-                          <br />
-                          {channels[item.channel]}
-                        </td>
+                        <td>{notificationTypes[item.notificationType]}</td>
+                        <td>{channels[item.channel]}</td>
                         <td>{targetRoles[item.targetRole]}</td>
                         <td>
                           {item.organizationId ? (
@@ -341,7 +342,8 @@ function Notifications({ actor }: { actor: Person }) {
                               </button>
                             </div>
                           ) : (
-                            t('Chỉ xem')
+                            // Read-only here (the Phạm vi column says why); shown as a status, not a dead button.
+                            <Badge tone="gray">{t('Chỉ xem')}</Badge>
                           )}
                         </td>
                       </tr>
@@ -349,7 +351,7 @@ function Notifications({ actor }: { actor: Person }) {
                   </tbody>
                 </table>
                 {!rules.data?.items.length && (
-                  <p className="empty">{t('Không có quy tắc phù hợp.')}</p>
+                  <p className="empty">{t('Không có quy tắc nào để hiển thị.')}</p>
                 )}
               </div>
               {rules.data && (
@@ -395,7 +397,15 @@ function Notifications({ actor }: { actor: Person }) {
       </section>
       {editor && !query.isError && (
         <Dialog
-          title={personal ? t('Lưu tùy chọn') : selected ? t('Sửa quy tắc') : t('Thêm quy tắc')}
+          title={
+            personal
+              ? editor?.notificationType
+                ? t('Sửa tùy chọn')
+                : t('Thêm tùy chọn')
+              : selected
+                ? t('Sửa quy tắc')
+                : t('Thêm quy tắc')
+          }
           onClose={close}
         >
           {selected && (
@@ -501,7 +511,7 @@ function Notifications({ actor }: { actor: Person }) {
                       ...pairFields,
                       {
                         key: 'isEnabled',
-                        label: t('Bật nhận khi không bắt buộc'),
+                        label: t('Nhận thông báo này'),
                         type: 'checkbox',
                       },
                     ]
@@ -533,7 +543,13 @@ function Notifications({ actor }: { actor: Person }) {
                       ...flagFields,
                     ]
               }
-              submit={personal ? t('Lưu thay đổi') : t('Tiếp tục')}
+              submit={
+                personal
+                  ? editor?.notificationType
+                    ? t('Lưu thay đổi')
+                    : t('Thêm tùy chọn')
+                  : t('Xem lại trước khi lưu')
+              }
               onSubmit={async (values) => {
                 if (!personal) {
                   setReview(values);

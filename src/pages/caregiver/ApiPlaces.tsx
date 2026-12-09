@@ -1,3 +1,4 @@
+import * as AnimatedTabs from '@animate-ui/react/primitives/radix-ui/tabs';
 import { RefreshCw } from 'lucide-react';
 import { PageJump } from '../../components/PageJump';
 import { t, tText } from '../../i18n';
@@ -31,46 +32,38 @@ function Places({ actor }: { actor: Person }) {
   });
   const person =
     users.data?.items.find((item) => item.id === selected) ??
-    // Only one care recipient in scope: select them instead of asking.
-    (!selected && users.data?.totalCount === 1 ? users.data.items[0] : undefined);
+    // Nothing chosen yet: open the first care recipient instead of an empty page.
+    (!selected ? users.data?.items[0] : undefined);
   return (
     <>
       <PageHead
-        title={t('Địa điểm và vùng an toàn')}
+        title={t('Địa điểm & vùng an toàn')}
         description={t(
           'Lưu những nơi người được chăm sóc hay đến và đặt vùng an toàn quanh các nơi đó.',
         )}
       />
       <section className="glass card stack viu-picker">
-        <FilterPanel
-          active={search ? 1 : 0}
-          onApply={(form) => {
-            setSearch(String(new FormData(form).get('search') || '').trim());
-            setPage(1);
-            setSelected('');
-          }}
-          onReset={() => {
-            setSearch('');
-            setPage(1);
-            setSelected('');
-          }}
-          tools={
-            <button
-              type="button"
-              className="btn"
-              disabled={users.isFetching}
-              onClick={() => void users.refetch()}
-            >
-              <RefreshCw size={16} aria-hidden="true" />
-              {t('Tải lại người dùng')}
-            </button>
-          }
-        >
-          <label className="field wide">
-            {t('Tìm người được chăm sóc')}
-            <input name="search" placeholder={t('Tên, email hoặc số điện thoại')} />
-          </label>
-        </FilterPanel>
+        {/* The search box only helps when the people do not fit on one page. */}
+        {(search || (users.data?.totalPages ?? 0) > 1) && (
+          <FilterPanel
+            active={search ? 1 : 0}
+            onApply={(form) => {
+              setSearch(String(new FormData(form).get('search') || '').trim());
+              setPage(1);
+              setSelected('');
+            }}
+            onReset={() => {
+              setSearch('');
+              setPage(1);
+              setSelected('');
+            }}
+          >
+            <label className="field wide">
+              {t('Tìm người được chăm sóc')}
+              <input name="search" placeholder={t('Tên, email hoặc số điện thoại')} />
+            </label>
+          </FilterPanel>
+        )}
         <State loading={users.isPending} error={users.error} retry={() => users.refetch()}>
           <label className="field">
             {t('Người được chăm sóc')}
@@ -93,7 +86,7 @@ function Places({ actor }: { actor: Person }) {
           {users.data && users.data.totalPages > 1 && (
             <div className="row pagination">
               <span>
-                {t('{totalCount} người · Trang {page}/{p4}', {
+                {t('{totalCount} kết quả · Trang {page}/{p4}', {
                   totalCount: users.data.totalCount,
                   page,
                   p4: Math.max(1, users.data.totalPages),
@@ -134,7 +127,7 @@ function Places({ actor }: { actor: Person }) {
               />
             </div>
           )}
-          {!users.data?.items.length && <p>{t('Chưa có người được chăm sóc phù hợp.')}</p>}
+          {!users.data?.items.length && <p>{t('Không có người được chăm sóc nào để hiển thị.')}</p>}
         </State>
       </section>
       {!users.error && person && (
@@ -151,26 +144,25 @@ function Places({ actor }: { actor: Person }) {
 function PlaceList({ actor, viuId, name }: { actor: Person; viuId: string; name: string }) {
   const [kind, setKind] = useState<PlaceKind>('saved-locations');
   return (
-    <section className="glass card stack">
-      <h2>{t('Địa điểm của {name}', { name })}</h2>
-      <div className="row" aria-label={t('Loại địa điểm')}>
-        <button
-          className={'btn ' + (kind === 'saved-locations' ? 'primary' : '')}
-          aria-pressed={kind === 'saved-locations'}
-          onClick={() => setKind('saved-locations')}
-        >
+    // Same segmented tabs as the alerts page.
+    <AnimatedTabs.Root
+      value={kind}
+      onValueChange={(value) => setKind(value as PlaceKind)}
+      className="glass card stack"
+    >
+      <h2>{t('Địa điểm & vùng an toàn của {name}', { name })}</h2>
+      <AnimatedTabs.List className="tabs-list" aria-label={t('Loại địa điểm')}>
+        <AnimatedTabs.Trigger value="saved-locations" className="tabs-trigger">
           {t('Địa điểm đã lưu')}
-        </button>
-        <button
-          className={'btn ' + (kind === 'geofences' ? 'primary' : '')}
-          aria-pressed={kind === 'geofences'}
-          onClick={() => setKind('geofences')}
-        >
+        </AnimatedTabs.Trigger>
+        <AnimatedTabs.Trigger value="geofences" className="tabs-trigger">
           {t('Vùng an toàn')}
-        </button>
-      </div>
-      <PlaceTable key={kind} actor={actor} viuId={viuId} kind={kind} />
-    </section>
+        </AnimatedTabs.Trigger>
+      </AnimatedTabs.List>
+      <AnimatedTabs.Content value={kind}>
+        <PlaceTable key={kind} actor={actor} viuId={viuId} kind={kind} />
+      </AnimatedTabs.Content>
+    </AnimatedTabs.Root>
   );
 }
 type Scope = { actor: Person; viuId: string; kind: PlaceKind };
@@ -211,9 +203,14 @@ function PlaceTable({ actor, viuId, kind }: Scope) {
             <option value="false">{t('Tạm ngưng')}</option>
           </select>
         </label>
-        <button className="btn" disabled={query.isFetching} onClick={() => void query.refetch()}>
+        <button
+          aria-label={zone ? t('Tải lại vùng an toàn') : t('Tải lại địa điểm')}
+          className="btn"
+          disabled={query.isFetching}
+          onClick={() => void query.refetch()}
+        >
           <RefreshCw size={16} aria-hidden="true" />
-          {t('Tải lại địa điểm')}
+          {t('Tải lại')}
         </button>
         <button
           className="btn primary"
@@ -293,7 +290,7 @@ function PlaceTable({ actor, viuId, kind }: Scope) {
                       <td>
                         <div className="row">
                           <button className="btn small" onClick={() => setEditing(item.id)}>
-                            {query.data.canManage ? t('Xem và sửa') : t('Chi tiết')}
+                            {query.data.canManage ? t('Chỉnh sửa') : t('Chi tiết')}
                           </button>
                           {query.data.canManage && (
                             <button className="btn small danger" onClick={() => setRemoving(item)}>
@@ -307,7 +304,11 @@ function PlaceTable({ actor, viuId, kind }: Scope) {
                 </tbody>
               </table>
               {!query.data.items.length && (
-                <p className="empty">{t('Chưa có địa điểm phù hợp.')}</p>
+                <p className="empty">
+                  {zone
+                    ? t('Không có vùng an toàn nào để hiển thị.')
+                    : t('Không có địa điểm nào để hiển thị.')}
+                </p>
               )}
             </div>
             <div className="row pagination">
@@ -318,20 +319,30 @@ function PlaceTable({ actor, viuId, kind }: Scope) {
                   p4: Math.max(1, query.data.totalPages),
                 })}
               </span>
-              <button
-                className="btn"
-                disabled={query.isFetching || !query.data.hasPreviousPage}
-                onClick={() => setPage(page - 1)}
-              >
-                {t('Trang địa điểm trước')}
-              </button>
-              <button
-                className="btn"
-                disabled={query.isFetching || !query.data.hasNextPage}
-                onClick={() => setPage(page + 1)}
-              >
-                {t('Trang địa điểm sau')}
-              </button>
+              {(query.data.hasPreviousPage || query.data.hasNextPage) && (
+                <>
+                  <button
+                    className="btn"
+                    disabled={query.isFetching || !query.data.hasPreviousPage}
+                    onClick={() => setPage(page - 1)}
+                  >
+                    {t('Trang trước')}
+                  </button>
+                  <button
+                    className="btn"
+                    disabled={query.isFetching || !query.data.hasNextPage}
+                    onClick={() => setPage(page + 1)}
+                  >
+                    {t('Trang sau')}
+                  </button>
+                  <PageJump
+                    page={query.data.page}
+                    pages={query.data.totalPages}
+                    busy={query.isFetching}
+                    onGo={setPage}
+                  />
+                </>
+              )}
             </div>
             {editing && (
               <PlaceEditor
@@ -449,7 +460,7 @@ function PlaceEditor({
   return (
     <Dialog
       title={
-        (creating ? t('Thêm ') : canManage ? t('Xem và sửa ') : t('Chi tiết ')) +
+        (creating ? t('Thêm ') : canManage ? t('Chỉnh sửa: ') : t('Chi tiết ')) +
         (zone ? t('vùng an toàn') : t('địa điểm'))
       }
       onClose={onClose}

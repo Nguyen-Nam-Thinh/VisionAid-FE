@@ -4,8 +4,11 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { runtime } from '../configs/runtime';
 import { mapLocale } from './mapLocale';
+import { getTheme } from '../stores/theme';
 
-const style = 'mapbox://styles/mapbox/streets-v12';
+// Dark workspace, dark base map; chosen when the picker opens (the radius layer lives on the style).
+const styleFor = (theme: string) =>
+  theme === 'dark' ? 'mapbox://styles/mapbox/dark-v11' : 'mapbox://styles/mapbox/streets-v12';
 const circleSource = 'picker-radius';
 
 /** A circle of `meters` around the point as a 64-sided polygon, for the radius preview. */
@@ -42,7 +45,11 @@ export default function LocationPickerMap({
   const marker = useRef<mapboxgl.Marker | null>(null);
   const pick = useRef(onPick);
   const [failure, setFailure] = useState(() =>
-    mapboxgl.supported() ? '' : t('Trình duyệt không hỗ trợ WebGL nên không hiển thị được bản đồ.'),
+    mapboxgl.supported()
+      ? ''
+      : t(
+          'Trình duyệt này không hiển thị được bản đồ. Hãy dùng Chrome, Edge hoặc Firefox bản mới, và bật tăng tốc phần cứng.',
+        ),
   );
   useEffect(() => {
     pick.current = onPick;
@@ -53,7 +60,7 @@ export default function LocationPickerMap({
     mapboxgl.accessToken = runtime.mapboxToken;
     const instance = new mapboxgl.Map({
       container: box.current,
-      style,
+      style: styleFor(getTheme()),
       center: [lng ?? 106.7, lat ?? 10.78],
       zoom: lat === null ? 11 : 16,
       language: locale,

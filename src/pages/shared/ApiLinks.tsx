@@ -145,7 +145,9 @@ function Links({ actor }: { actor: Person }) {
         description={
           actor.role === 'Caregiver'
             ? t('Những người cùng chăm sóc và quyền của từng người.')
-            : t('Gán người chăm sóc cho người khiếm thị và chỉnh quyền của từng liên kết.')
+            : actor.role === 'CenterAdmin'
+              ? t('Gán nhân viên chăm sóc cho người khiếm thị và chỉnh quyền của từng phân công.')
+              : t('Gán người chăm sóc cho người khiếm thị và chỉnh quyền của từng liên kết.')
         }
       />
       {notice && <Toast message={notice} onDismiss={() => setNotice('')} />}
@@ -157,7 +159,11 @@ function Links({ actor }: { actor: Person }) {
           saved={async (link) => {
             setCreate(false);
             setSelected(link.id);
-            setNotice(t('Đã tạo liên kết chăm sóc.'));
+            setNotice(
+              actor.role === 'CenterAdmin'
+                ? t('Đã phân công chăm sóc.')
+                : t('Đã tạo liên kết chăm sóc.'),
+            );
             await refresh();
           }}
         />
@@ -181,7 +187,6 @@ function Links({ actor }: { actor: Person }) {
                       filters.active !== 'true',
                     ].filter(Boolean).length
                   }
-                  submitLabel={t('Lọc liên kết')}
                   onApply={(form) => {
                     const data = new FormData(form);
                     filter({
@@ -224,7 +229,9 @@ function Links({ actor }: { actor: Person }) {
                     <button className="btn primary" onClick={() => setCreate(true)}>
                       {actor.role === 'Caregiver'
                         ? t('Thêm người chăm sóc phụ')
-                        : t('Tạo liên kết')}
+                        : actor.role === 'CenterAdmin'
+                          ? t('Phân công chăm sóc')
+                          : t('Tạo liên kết')}
                     </button>
                   }
                 >
@@ -301,6 +308,7 @@ function Links({ actor }: { actor: Person }) {
                               <th>{t('Người chăm sóc')}</th>
                               <th>{viuWord(actor.role)}</th>
                               <th>{t('Loại')}</th>
+                              <th>{t('Vai trò')}</th>
                               <th>{t('Trạng thái')}</th>
                               <th>{t('Thao tác')}</th>
                             </tr>
@@ -318,6 +326,9 @@ function Links({ actor }: { actor: Person }) {
                                 </td>
                                 <td>
                                   {link.linkType === 'Personal' ? t('Cá nhân') : t('Tổ chức')}
+                                </td>
+                                <td>
+                                  <LinkRole link={link} />
                                 </td>
                                 <td>
                                   <LinkStatus link={link} />
@@ -339,7 +350,11 @@ function Links({ actor }: { actor: Person }) {
                           </tbody>
                         </table>
                         {!list.data.items.length && (
-                          <p className="empty">{t('Không có liên kết phù hợp.')}</p>
+                          <p className="empty">
+                            {actor.role === 'CenterAdmin'
+                              ? t('Chưa có phân công nào.')
+                              : t('Không có liên kết nào để hiển thị.')}
+                          </p>
                         )}
                       </div>
                       <div className="row pagination">
@@ -394,7 +409,10 @@ function Links({ actor }: { actor: Person }) {
         ]}
       />
       {selected && (
-        <Dialog title={t('Thông tin liên kết')} onClose={() => setSelected('')}>
+        <Dialog
+          title={actor.role === 'CenterAdmin' ? t('Thông tin phân công') : t('Thông tin liên kết')}
+          onClose={() => setSelected('')}
+        >
           <State loading={detail.isPending} error={detail.error} retry={() => detail.refetch()}>
             {detail.data && (
               <LinkDetails
@@ -418,10 +436,19 @@ function Links({ actor }: { actor: Person }) {
     </>
   );
 }
+/** Whether the link is still in force. */
 function LinkStatus({ link }: { link: CareLink }) {
   return (
     <Badge tone={link.unlinkedAt ? 'amber' : 'green'}>
-      {link.unlinkedAt ? t('Đã gỡ') : link.isPrimary ? t('Chăm sóc chính') : t('Chăm sóc phụ')}
+      {link.unlinkedAt ? t('Đã gỡ') : t('Đang liên kết')}
+    </Badge>
+  );
+}
+/** Primary or secondary caregiver: a role, kept apart from the status. */
+function LinkRole({ link }: { link: CareLink }) {
+  return (
+    <Badge tone={link.isPrimary ? 'blue' : 'gray'}>
+      {link.isPrimary ? t('Chăm sóc chính') : t('Chăm sóc phụ')}
     </Badge>
   );
 }
@@ -559,10 +586,14 @@ function LinkEditor({
     <Dialog
       title={
         link
-          ? t('Sửa quyền liên kết')
+          ? actor.role === 'CenterAdmin'
+            ? t('Sửa quyền phân công')
+            : t('Sửa quyền liên kết')
           : actor.role === 'Caregiver'
             ? t('Thêm người chăm sóc phụ')
-            : t('Tạo liên kết')
+            : actor.role === 'CenterAdmin'
+              ? t('Phân công chăm sóc')
+              : t('Tạo liên kết')
       }
       onClose={() => {
         if (!busy) close();
@@ -599,10 +630,14 @@ function LinkEditor({
               }}
               submit={
                 link
-                  ? t('Lưu quyền liên kết')
+                  ? actor.role === 'CenterAdmin'
+                    ? t('Lưu quyền phân công')
+                    : t('Lưu quyền liên kết')
                   : actor.role === 'Caregiver'
                     ? t('Thêm người chăm sóc phụ')
-                    : t('Tạo liên kết')
+                    : actor.role === 'CenterAdmin'
+                      ? t('Phân công chăm sóc')
+                      : t('Tạo liên kết')
               }
               onSubmit={async (values) => {
                 setError('');
@@ -684,7 +719,9 @@ function LinkEditor({
                     ? t('Đang lưu…')
                     : link
                       ? t('Xác nhận lưu quyền')
-                      : t('Xác nhận tạo liên kết')}
+                      : actor.role === 'CenterAdmin'
+                        ? t('Xác nhận phân công')
+                        : t('Xác nhận tạo liên kết')}
                 </button>
               </div>
             </section>
@@ -721,9 +758,15 @@ function LinkDetails({
   const manage = access.edit || access.remove || access.promote;
   return (
     <section className="stack">
-      <h2>{t('Chi tiết liên kết')}</h2>
-      <LinkStatus link={link} />
+      <span className="row">
+        <LinkRole link={link} />
+        <LinkStatus link={link} />
+      </span>
       <dl className="record-details">
+        <div>
+          <dt>{t('Loại')}</dt>
+          <dd>{link.linkType === 'Personal' ? t('Cá nhân') : t('Tổ chức')}</dd>
+        </div>
         <div>
           <dt>{t('Người chăm sóc')}</dt>
           <dd>
@@ -763,7 +806,7 @@ function LinkDetails({
         <div className="row">
           {access.edit && (
             <button className="btn" onClick={() => setEdit(true)}>
-              {t('Sửa quyền liên kết')}
+              {actor.role === 'CenterAdmin' ? t('Sửa quyền phân công') : t('Sửa quyền liên kết')}
             </button>
           )}
           {access.promote && !link.isPrimary && (
@@ -775,7 +818,9 @@ function LinkDetails({
             <button className="btn danger" onClick={() => setAction('remove')}>
               {actor.role === 'Caregiver' && link.caregiverId === actor.id
                 ? t('Hủy liên kết của tôi')
-                : t('Gỡ liên kết')}
+                : actor.role === 'CenterAdmin'
+                  ? t('Gỡ phân công')
+                  : t('Gỡ liên kết')}
             </button>
           )}
         </div>
@@ -798,14 +843,24 @@ function LinkDetails({
           close={() => setEdit(false)}
           saved={async () => {
             setEdit(false);
-            setNotice(t('Đã lưu quyền liên kết.'));
+            setNotice(
+              actor.role === 'CenterAdmin'
+                ? t('Đã lưu quyền phân công.')
+                : t('Đã lưu quyền liên kết.'),
+            );
             await refresh();
           }}
         />
       )}
       {action && access[action] && (
         <Confirm
-          title={action === 'promote' ? t('Chuyển người chăm sóc chính') : t('Gỡ liên kết')}
+          title={
+            action === 'promote'
+              ? t('Chuyển người chăm sóc chính')
+              : actor.role === 'CenterAdmin'
+                ? t('Gỡ phân công')
+                : t('Gỡ liên kết')
+          }
           description={
             action === 'promote'
               ? t(

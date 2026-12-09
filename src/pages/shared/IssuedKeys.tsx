@@ -72,7 +72,7 @@ export function IssuedKeys({ actor }: { actor: Person }) {
           </span>
           <input
             className="search"
-            placeholder={t('Tìm theo mã kích hoạt, ghi chú hoặc người kích hoạt')}
+            placeholder={t('Tìm mã, ghi chú hoặc người kích hoạt')}
             value={typed}
             maxLength={100}
             onChange={(e) => setTyped(e.target.value)}
@@ -111,7 +111,6 @@ export function IssuedKeys({ actor }: { actor: Person }) {
                 <th scope="col">{t('Mã kích hoạt')}</th>
                 <th scope="col">{t('Trạng thái')}</th>
                 <th scope="col">{t('Ghi chú')}</th>
-                <th scope="col">{t('Ngày tạo')}</th>
                 <th scope="col">{t('Hạn dùng')}</th>
                 <th scope="col">{t('Người kích hoạt')}</th>
                 <th scope="col">{t('Thao tác')}</th>
@@ -121,13 +120,24 @@ export function IssuedKeys({ actor }: { actor: Person }) {
               {data?.items.map((item) => (
                 <tr key={item.id}>
                   <td>
-                    <code>{shown === item.id ? item.licenseKey : masked}</code>
+                    <code className="license-key">
+                      {shown === item.id ? item.licenseKey : masked}
+                    </code>
+                    <br />
+                    <small className="muted">
+                      {t('Tạo lúc {time}', { time: formatLocaleDateTime(item.createdAt) })}
+                    </small>
                   </td>
                   <td>
                     <Badge tone={tones[item.state]}>{keyStateLabels[item.state]}</Badge>
+                    {item.revokedAt && (
+                      <>
+                        <br />
+                        <small className="muted">{formatLocaleDateTime(item.revokedAt)}</small>
+                      </>
+                    )}
                   </td>
-                  <td>{item.note || t('Không có ghi chú')}</td>
-                  <td>{formatLocaleDateTime(item.createdAt)}</td>
+                  <td>{item.note || <span className="muted">{t('Chưa có')}</span>}</td>
                   <td>
                     {item.state === 'Activated' && item.periodEnd
                       ? formatLocaleDateTime(item.periodEnd)
@@ -142,10 +152,8 @@ export function IssuedKeys({ actor }: { actor: Person }) {
                         <br />
                         <small>{item.activatedBy.email}</small>
                       </>
-                    ) : item.revokedAt ? (
-                      t('Thu hồi lúc {time}', { time: formatLocaleDateTime(item.revokedAt) })
                     ) : (
-                      t('Chưa kích hoạt')
+                      <span className="muted">{t('Chưa kích hoạt')}</span>
                     )}
                   </td>
                   <td>
@@ -153,12 +161,16 @@ export function IssuedKeys({ actor }: { actor: Person }) {
                       <button
                         className="btn small"
                         aria-pressed={shown === item.id}
+                        aria-label={
+                          shown === item.id ? t('Ẩn mã kích hoạt') : t('Hiện mã kích hoạt')
+                        }
                         onClick={() => setShown(shown === item.id ? null : item.id)}
                       >
-                        {shown === item.id ? t('Ẩn mã kích hoạt') : t('Hiện mã kích hoạt')}
+                        {shown === item.id ? t('Ẩn') : t('Hiện')}
                       </button>
                       <button
                         className="btn small"
+                        aria-label={t('Sao chép mã kích hoạt')}
                         onClick={async () => {
                           try {
                             await navigator.clipboard.writeText(item.licenseKey);
@@ -172,7 +184,7 @@ export function IssuedKeys({ actor }: { actor: Person }) {
                           }
                         }}
                       >
-                        {t('Sao chép mã kích hoạt')}
+                        {t('Sao chép')}
                       </button>
                       {item.state === 'Unused' && (
                         <button className="btn small danger" onClick={() => setRevoking(item)}>
@@ -188,7 +200,7 @@ export function IssuedKeys({ actor }: { actor: Person }) {
           {!data?.items.length && (
             <p className="empty">
               {search || state
-                ? t('Không có mã kích hoạt phù hợp với bộ lọc.')
+                ? t('Không có mã kích hoạt nào để hiển thị.')
                 : t('Chưa phát mã kích hoạt nào từ kho này.')}
             </p>
           )}

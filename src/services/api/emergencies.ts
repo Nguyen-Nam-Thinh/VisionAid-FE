@@ -18,7 +18,7 @@ const status = z.enum([
 export const alertLabels: Record<z.infer<typeof status>, string> = labelMap({
   Detected: msg('Mới phát hiện'),
   Dismissed: msg('Đã hủy'),
-  Sent: msg('Đã gửi'),
+  Sent: msg('Chờ tiếp nhận'),
   Acknowledged: msg('Đã tiếp nhận'),
   Escalated: msg('Đã chuyển cấp'),
   Resolved: msg('Đã giải quyết'),

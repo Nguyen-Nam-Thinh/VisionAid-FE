@@ -45,14 +45,15 @@ export function OrganizationPool({
     >
       <div className="row page-head-actions">
         <button
+          aria-label={t('Tải lại kho suất sử dụng')}
           className="btn small"
           disabled={query.isFetching}
           onClick={() => void query.refetch()}
         >
           <RefreshCw size={16} aria-hidden="true" />
-          {t('Tải lại kho suất sử dụng')}
+          {t('Tải lại')}
         </button>
-        <Link className="btn small" to="/packages">
+        <Link className="btn small primary" to="/packages">
           {t('Chọn gói Business')}
         </Link>
         {!embedded && (
@@ -149,7 +150,7 @@ export function ApiLicensePool() {
   return (
     <>
       <PageHead
-        title={t('Kho suất sử dụng của tổ chức')}
+        title={t('Kho suất sử dụng')}
         description={t('Số suất sử dụng đã mua, đã cấp và thời hạn sử dụng của trung tâm.')}
       />
       <PageTabs

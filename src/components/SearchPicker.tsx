@@ -104,6 +104,7 @@ export function SearchPicker({
         <input
           id={inputId}
           role="combobox"
+          spellCheck={false}
           aria-expanded={open}
           aria-controls={listId}
           aria-autocomplete="list"

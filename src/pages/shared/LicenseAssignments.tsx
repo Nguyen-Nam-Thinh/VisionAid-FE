@@ -66,9 +66,14 @@ export function LicenseAssignments({ actor }: { actor: Person }) {
         <button className="btn primary" onClick={() => setAssigning(true)}>
           {t('Cấp suất sử dụng')}
         </button>
-        <button className="btn" disabled={query.isFetching} onClick={() => void refresh()}>
+        <button
+          aria-label={t('Tải lại danh sách')}
+          className="btn"
+          disabled={query.isFetching}
+          onClick={() => void refresh()}
+        >
           <RefreshCw size={16} aria-hidden="true" />
-          {t('Tải lại danh sách')}
+          {t('Tải lại')}
         </button>
         <Link className="btn" to="/packages">
           {t('Mua thêm suất sử dụng')}
@@ -116,7 +121,7 @@ export function LicenseAssignments({ actor }: { actor: Person }) {
                 </tbody>
               </table>
               {!query.data.items.length && (
-                <p className="empty">{t('Không có suất sử dụng phù hợp bộ lọc.')}</p>
+                <p className="empty">{t('Không có suất sử dụng nào để hiển thị.')}</p>
               )}
             </div>
             <p>
@@ -169,6 +174,13 @@ export function LicenseAssignments({ actor }: { actor: Person }) {
               'Chọn người được chăm sóc của tổ chức. Thao tác sử dụng một suất trong kho hiện tại; có thể cấp lại cho người đã bị thu hồi.',
             )}
           </p>
+          {/* Read before confirming, so it sits above the form and its button. */}
+          <p className="muted">
+            {t(
+              'Nếu báo lỗi hoặc mất kết nối, kiểm tra lại danh sách trước khi gửi lại. Hết suất hoặc hết hạn:',
+            )}{' '}
+            <Link to="/packages">{t('xem gói Business')}</Link>.
+          </p>
           {vius.isLoading ? (
             <p role="status">{t('Đang tải danh sách người được chăm sóc…')}</p>
           ) : (
@@ -196,12 +208,6 @@ export function LicenseAssignments({ actor }: { actor: Person }) {
               }}
             />
           )}
-          <p>
-            {t(
-              'Nếu báo lỗi hoặc mất kết nối, kiểm tra lại danh sách trước khi gửi lại. Hết suất hoặc hết hạn:',
-            )}{' '}
-            <Link to="/packages">{t('xem gói Business')}</Link>.
-          </p>
         </Dialog>
       )}
       {revoking && (

@@ -21,11 +21,11 @@ export const resultLabels: Record<string, string> = labelMap({
   Alerted: msg('Đã cảnh báo bằng giọng nói'),
   Detected: msg('Chỉ ghi nhận'),
   // AlertStatus
-  Sent: msg('Đã gửi'),
+  Sent: msg('Chờ tiếp nhận'),
   Acknowledged: msg('Đã tiếp nhận'),
   Escalated: msg('Đã chuyển cấp'),
-  Resolved: msg('Đã xử lý xong'),
-  Dismissed: msg('Đã bỏ qua'),
+  Resolved: msg('Đã giải quyết'),
+  Dismissed: msg('Đã hủy'),
   Called: msg('Đã gọi'),
   // Detection mode
   Full: msg('Đầy đủ'),
