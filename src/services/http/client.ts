@@ -64,8 +64,9 @@ export const errorCodeMessages: Record<string, string> = labelMap({
     'Không tìm thấy gương mặt trong ảnh. Chọn ảnh rõ mặt, đủ sáng và chỉ có một người.',
   ),
   FACE_REGISTRY_FULL: msg('Danh bạ gương mặt đã đủ 20 người.'),
+  // BE 193a04f: also sent when every FaceNet slot stays busy past the upload wait (15 s).
   FACE_SERVICE_UNAVAILABLE: msg(
-    'Dịch vụ nhận diện gương mặt tạm thời không hoạt động. Thử lại sau.',
+    'Dịch vụ nhận diện gương mặt đang bận hoặc tạm thời không hoạt động. Thử lại sau ít phút.',
   ),
   UNSUPPORTED_IMAGE_TYPE: msg('Chỉ nhận ảnh JPEG, PNG hoặc WebP.'),
   IMAGE_CONTENT_TYPE_MISMATCH: msg('Nội dung tệp không khớp định dạng ảnh đã chọn.'),

@@ -174,6 +174,82 @@ const copy: Record<string, ConfigCopy> = {
     hint: msg('Cuộc gọi không được trả lời sau khoảng thời gian này sẽ được ghi là gọi nhỡ.'),
     unit: msg('giây'),
   },
+  // Read once when the API starts: a new value needs the api container restarted.
+  'ai.vietocr.max_concurrency': {
+    name: msg('Số ảnh đọc chữ xử lý cùng lúc'),
+    hint: msg(
+      'Số ảnh máy chủ đọc chữ cùng một lúc; ảnh sau phải chờ. Chỉ có hiệu lực sau khi khởi động lại máy chủ API.',
+    ),
+    unit: msg('ảnh'),
+  },
+  'ai.vietocr.queue_wait_ms': {
+    name: msg('Thời gian chờ tối đa để đọc chữ khi máy chủ bận'),
+    hint: msg(
+      'Quá thời gian này, ảnh được trả về là "máy chủ bận" thay vì chờ tiếp. Chỉ có hiệu lực sau khi khởi động lại máy chủ API.',
+    ),
+    unit: msg('mili giây'),
+  },
+  'ai.vision_assist.ocr_busy_keep': {
+    name: msg('Chế độ đọc chữ chỉ rung khi máy chủ bận'),
+    hint: msg(
+      'Danh sách chế độ, cách nhau bằng dấu phẩy (ví dụ Read,Document:Menu). Chế độ có trong danh sách chỉ rung khi bận; chế độ khác đọc câu cảnh báo. Không thêm Document:Medicine, Document:ExpiryDate, Document:Total vì đọc sai thuốc, hạn dùng hay số tiền là nguy hiểm. Để trống thì mọi chế độ đều cảnh báo.',
+    ),
+  },
+  'ai.facenet.max_concurrency': {
+    name: msg('Số ảnh nhận diện gương mặt xử lý cùng lúc'),
+    hint: msg(
+      'Số ảnh máy chủ nhận diện gương mặt cùng một lúc; ảnh sau phải chờ. Chỉ có hiệu lực sau khi khởi động lại máy chủ API.',
+    ),
+    unit: msg('ảnh'),
+  },
+  'ai.facenet.identify_queue_wait_ms': {
+    name: msg('Thời gian chờ tối đa khi nhận diện gương mặt lúc máy chủ bận'),
+    hint: msg(
+      'Quá thời gian này, điện thoại được báo máy chủ đang bận. Chỉ có hiệu lực sau khi khởi động lại máy chủ API.',
+    ),
+    unit: msg('mili giây'),
+  },
+  'ai.facenet.upload_queue_wait_ms': {
+    name: msg('Thời gian chờ tối đa khi tải ảnh gương mặt lúc máy chủ bận'),
+    hint: msg(
+      'Áp dụng khi người chăm sóc thêm ảnh vào danh bạ gương mặt. Chỉ có hiệu lực sau khi khởi động lại máy chủ API.',
+    ),
+    unit: msg('mili giây'),
+  },
+  'face_registry.on_device_enabled': {
+    name: msg('Nhận diện gương mặt ngay trên điện thoại'),
+    hint: msg(
+      'Công tắc tắt khẩn cấp: khi tắt, mọi điện thoại quay về nhận diện trên máy chủ như trước.',
+    ),
+  },
+  'face_registry.on_device_model_version': {
+    name: msg('Phiên bản mô hình nhận diện trên điện thoại'),
+    hint: msg('Điện thoại dùng mô hình khác phiên bản này thì máy chủ tự nhận diện lại bằng ảnh.'),
+  },
+  'face_registry.on_device_similarity_band': {
+    name: msg('Khoảng sát ngưỡng mức giống khi nhận diện trên điện thoại'),
+    hint: msg(
+      'Kết quả trên điện thoại nằm trong khoảng này quanh ngưỡng mức giống thì máy chủ kiểm tra lại (từ 0 đến 1).',
+    ),
+  },
+  'face_registry.on_device_liveness_band': {
+    name: msg('Khoảng sát ngưỡng người thật khi nhận diện trên điện thoại'),
+    hint: msg(
+      'Kết quả kiểm tra người thật nằm trong khoảng này quanh ngưỡng thì máy chủ kiểm tra lại (từ 0 đến 1).',
+    ),
+  },
+  'face_registry.on_device_shadow': {
+    name: msg('Chạy thử nhận diện trên điện thoại song song'),
+    hint: msg(
+      'Khi bật, kết quả vẫn lấy từ máy chủ; điện thoại gửi kèm kết quả của mình để so sánh, người dùng không thấy khác biệt.',
+    ),
+  },
+  'navigation.local_planner_enabled': {
+    name: msg('Điện thoại tự chọn hướng né vật cản'),
+    hint: msg(
+      'Khi bật, điện thoại tự chọn hướng đi trống để né vật cản; khi tắt dùng cách chỉ dẫn như trước.',
+    ),
+  },
   payos_enabled: {
     name: msg('Thanh toán trực tuyến'),
     hint: msg(
