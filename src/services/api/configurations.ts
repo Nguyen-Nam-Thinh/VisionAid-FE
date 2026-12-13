@@ -43,6 +43,20 @@ const reviewedKeys = new Set([
   'retention.activity_log_days',
   'retention.notification_days',
   'license.auto_renew.reminder_days_before_expiry',
+  // Load and on-device recognition plan (12/2026): VietOCR and FaceNet limits, the OCR busy
+  // policy, the on-device face switches and the on-device obstacle planner switch.
+  'ai.vietocr.max_concurrency',
+  'ai.vietocr.queue_wait_ms',
+  'ai.vision_assist.ocr_busy_keep',
+  'ai.facenet.max_concurrency',
+  'ai.facenet.identify_queue_wait_ms',
+  'ai.facenet.upload_queue_wait_ms',
+  'face_registry.on_device_enabled',
+  'face_registry.on_device_model_version',
+  'face_registry.on_device_similarity_band',
+  'face_registry.on_device_liveness_band',
+  'face_registry.on_device_shadow',
+  'navigation.local_planner_enabled',
 ]);
 const uuid = z.string().uuid();
 const configSchema = z

@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { createConfigurationsApi, validateConfigValue, type SystemConfig } from './configurations';
+import { configHint, configName } from '../../constants/configLabels';
 const id = '01900000-0000-7000-8000-000000000001';
 const other = '01900000-0000-7000-8000-000000000002';
 const actor = { role: 'Admin' as const };
@@ -151,4 +152,36 @@ it('does not retry ambiguous writes or treat server errors as empty history', as
   expect(f.write).toHaveBeenCalledTimes(1);
   f.get.mockRejectedValue(new Error('server'));
   await expect(f.api.history(actor, config, 1)).rejects.toThrow('server');
+});
+it('load and on-device recognition keys (plan 12/2026) are reviewed and have plain names', async () => {
+  const keys = [
+    'ai.vietocr.max_concurrency',
+    'ai.vietocr.queue_wait_ms',
+    'ai.vision_assist.ocr_busy_keep',
+    'ai.facenet.max_concurrency',
+    'ai.facenet.identify_queue_wait_ms',
+    'ai.facenet.upload_queue_wait_ms',
+    'face_registry.on_device_enabled',
+    'face_registry.on_device_model_version',
+    'face_registry.on_device_similarity_band',
+    'face_registry.on_device_liveness_band',
+    'face_registry.on_device_shadow',
+    'navigation.local_planner_enabled',
+  ];
+  for (const key of keys) {
+    const f = fixture();
+    f.row.configKey = key;
+    f.history.configKey = key;
+    f.row.configValue = '2';
+    const item = (await f.api.list(actor, 1, '', '')).items[0];
+    // Reviewed keys keep their value and history; unknown keys are blanked out.
+    expect(item.reviewed).toBe(true);
+    expect(item.configValue).toBe('2');
+    await expect(f.api.history(actor, item, 1)).resolves.toBeTruthy();
+    expect(configName(key)).not.toBe(key);
+    expect(configHint(key)).toBeTruthy();
+  }
+  expect(configHint('ai.vision_assist.ocr_busy_keep')).toContain('Document:Medicine');
+  expect(configHint('ai.vietocr.max_concurrency')).toContain('khởi động lại');
+  expect(configHint('face_registry.on_device_enabled')).toContain('tắt khẩn cấp');
 });
