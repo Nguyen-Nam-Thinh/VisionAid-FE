@@ -70,6 +70,13 @@ const recognition = z.object({
   processingTimeMs: count.nullable(),
   recognizedAt: time,
   errorMessage: z.string().nullable(),
+  // BE-6 (plan 12/2026) adds where the face was matched: Server or Device. Rows written before
+  // the column existed, and deploys without it, were all matched on the server.
+  processingSource: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((value) => value ?? 'Server'),
 });
 const voice = z.object({
   ...owner,

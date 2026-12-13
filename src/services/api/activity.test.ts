@@ -261,3 +261,14 @@ it('UC-74 export columns leave out internal ids', () => {
   expect(exportColumns('recognition')).not.toContain('matchedPersonId');
   expect(exportColumns('recognition')).toContain('matchedPersonName');
 });
+it('face recognition shows where it was matched; rows without the BE-6 column count as server', async () => {
+  const f = fixture('recognition');
+  const range = activityDateRange('2026-10-11', '2026-10-11');
+  expect((await f.api.list(actor, viuId, 'recognition', 1, range)).items[0].processingSource).toBe(
+    'Server',
+  );
+  f.row.processingSource = null;
+  expect((await f.api.detail(actor, viuId, 'recognition', id)).processingSource).toBe('Server');
+  f.row.processingSource = 'Device';
+  expect((await f.api.detail(actor, viuId, 'recognition', id)).processingSource).toBe('Device');
+});

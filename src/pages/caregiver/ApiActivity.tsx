@@ -64,6 +64,7 @@ const labels: Record<string, string> = labelMap({
   recognitionResult: msg('Kết quả nhận diện'),
   estimatedDistance: msg('Khoảng cách ước tính'),
   recognizedAt: msg('Thời gian nhận diện'),
+  processingSource: msg('Nơi nhận diện'),
   rawTranscript: msg('Lời nói được ghi nhận'),
   matchedCommand: msg('Lệnh nhận dạng'),
   recognitionEngine: msg('Bộ nhận dạng'),
@@ -88,6 +89,9 @@ const values: Record<string, string> = labelMap({
   // Languages the phone reports
   vi: msg('Tiếng Việt'),
   en: msg('Tiếng Anh'),
+  // Face recognition processingSource (BE-6)
+  Server: msg('Máy chủ'),
+  Device: msg('Trên điện thoại'),
 });
 // Vietnamese reads "Chi tiết di chuyển"; English keeps the capital ("Movement details").
 const lowerFirst = (text: string) =>
@@ -114,6 +118,9 @@ function display(key: string, value: ActivityRecord[string]) {
                 : t('khác'),
     });
   }
+  // Face recognition logs keep technical reasons (BE FaceMatcher); say them in plain words.
+  if (key === 'errorMessage' && String(value) === 'FaceServiceBusy')
+    return t('Máy chủ nhận diện đang bận nên chưa nhận diện được.');
   if (key === 'qrContent' || key === 'spokenText') return qrContentText(String(value));
   if (key.endsWith('Ms')) return `${value} ${t('mili giây')}`;
   return [
@@ -125,6 +132,7 @@ function display(key: string, value: ActivityRecord[string]) {
     'requestType',
     'triggerMethod',
     'languageDetected',
+    'processingSource',
   ].includes(key)
     ? values[String(value)] || resultLabels[String(value)] || t('Khác')
     : String(value);
@@ -260,7 +268,13 @@ function Detail({
           <div className="stack">
             <dl className="record-details">
               {Object.entries(query.data)
-                .filter(([key]) => labels[key])
+                // A spoof row already says "ảnh chụp hoặc màn hình" in its result; its technical
+                // reason (SpoofDetected: liveness_score=…) would only repeat it.
+                .filter(
+                  ([key, value]) =>
+                    labels[key] &&
+                    !(key === 'errorMessage' && String(value).startsWith('SpoofDetected')),
+                )
                 .map(([key, value]) => (
                   <div key={key}>
                     <dt>{labels[key]}</dt>

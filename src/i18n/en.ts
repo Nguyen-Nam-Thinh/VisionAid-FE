@@ -1827,8 +1827,6 @@ export const en = {
   'Đã đủ 20 địa điểm. Xóa bớt trước khi thêm.':
     'There are already 20 places. Delete one before adding.',
   'Danh bạ gương mặt đã đủ 20 người.': 'The face registry already has 20 people.',
-  'Dịch vụ nhận diện gương mặt tạm thời không hoạt động. Thử lại sau.':
-    'The face recognition service is temporarily unavailable. Try again later.',
   'Chỉ nhận ảnh JPEG, PNG hoặc WebP.': 'Only JPEG, PNG or WebP images are accepted.',
   'Nội dung tệp không khớp định dạng ảnh đã chọn.':
     'The file content does not match the selected image format.',
@@ -3590,6 +3588,54 @@ export const en = {
     'Choose a visually impaired user, then press "Xem sự kiện vùng" to see zone entries and exits.',
   '{count} thông báo giống nhau': '{count} identical notices',
   'Tải lại thông tin gói dịch vụ': 'Reload plan information',
+  'Số ảnh đọc chữ xử lý cùng lúc': 'Text-reading images processed at once',
+  'Số ảnh máy chủ đọc chữ cùng một lúc; ảnh sau phải chờ. Chỉ có hiệu lực sau khi khởi động lại máy chủ API.':
+    'How many images the server reads text from at the same time; later images wait. Takes effect only after the API server restarts.',
+  'Thời gian chờ tối đa để đọc chữ khi máy chủ bận':
+    'Longest wait for text reading when the server is busy',
+  'Quá thời gian này, ảnh được trả về là "máy chủ bận" thay vì chờ tiếp. Chỉ có hiệu lực sau khi khởi động lại máy chủ API.':
+    'After this time the image is answered as "server busy" instead of waiting longer. Takes effect only after the API server restarts.',
+  'Chế độ đọc chữ chỉ rung khi máy chủ bận':
+    'Text-reading modes that only vibrate when the server is busy',
+  'Danh sách chế độ, cách nhau bằng dấu phẩy (ví dụ Read,Document:Menu). Chế độ có trong danh sách chỉ rung khi bận; chế độ khác đọc câu cảnh báo. Không thêm Document:Medicine, Document:ExpiryDate, Document:Total vì đọc sai thuốc, hạn dùng hay số tiền là nguy hiểm. Để trống thì mọi chế độ đều cảnh báo.':
+    'Comma-separated modes (for example Read,Document:Menu). Listed modes only vibrate when busy; other modes speak a warning. Do not add Document:Medicine, Document:ExpiryDate or Document:Total: misreading medicine, expiry dates or amounts is dangerous. Leave empty to warn in every mode.',
+  'Số ảnh nhận diện gương mặt xử lý cùng lúc': 'Face-recognition images processed at once',
+  'Số ảnh máy chủ nhận diện gương mặt cùng một lúc; ảnh sau phải chờ. Chỉ có hiệu lực sau khi khởi động lại máy chủ API.':
+    'How many images the server recognises faces in at the same time; later images wait. Takes effect only after the API server restarts.',
+  'Thời gian chờ tối đa khi nhận diện gương mặt lúc máy chủ bận':
+    'Longest wait for face recognition when the server is busy',
+  'Quá thời gian này, điện thoại được báo máy chủ đang bận. Chỉ có hiệu lực sau khi khởi động lại máy chủ API.':
+    'After this time the phone is told the server is busy. Takes effect only after the API server restarts.',
+  'Thời gian chờ tối đa khi tải ảnh gương mặt lúc máy chủ bận':
+    'Longest wait for face photo uploads when the server is busy',
+  'Áp dụng khi người chăm sóc thêm ảnh vào danh bạ gương mặt. Chỉ có hiệu lực sau khi khởi động lại máy chủ API.':
+    'Applies when a caregiver adds photos to the face registry. Takes effect only after the API server restarts.',
+  'Nhận diện gương mặt ngay trên điện thoại': 'Recognise faces on the phone',
+  'Công tắc tắt khẩn cấp: khi tắt, mọi điện thoại quay về nhận diện trên máy chủ như trước.':
+    'Emergency switch: when off, every phone goes back to recognising faces on the server as before.',
+  'Phiên bản mô hình nhận diện trên điện thoại': 'On-phone recognition model version',
+  'Điện thoại dùng mô hình khác phiên bản này thì máy chủ tự nhận diện lại bằng ảnh.':
+    'When a phone uses a different model version, the server recognises the photo itself instead.',
+  'Khoảng sát ngưỡng mức giống khi nhận diện trên điện thoại':
+    'Similarity margin for on-phone recognition',
+  'Kết quả trên điện thoại nằm trong khoảng này quanh ngưỡng mức giống thì máy chủ kiểm tra lại (từ 0 đến 1).':
+    'On-phone results within this margin of the similarity threshold are checked again by the server (0 to 1).',
+  'Khoảng sát ngưỡng người thật khi nhận diện trên điện thoại':
+    'Liveness margin for on-phone recognition',
+  'Kết quả kiểm tra người thật nằm trong khoảng này quanh ngưỡng thì máy chủ kiểm tra lại (từ 0 đến 1).':
+    'Liveness results within this margin of the threshold are checked again by the server (0 to 1).',
+  'Chạy thử nhận diện trên điện thoại song song':
+    'Trial-run on-phone recognition alongside the server',
+  'Khi bật, kết quả vẫn lấy từ máy chủ; điện thoại gửi kèm kết quả của mình để so sánh, người dùng không thấy khác biệt.':
+    'When on, answers still come from the server; the phone also sends its own result for comparison, and users notice no difference.',
+  'Điện thoại tự chọn hướng né vật cản': 'Phone chooses the way around obstacles',
+  'Khi bật, điện thoại tự chọn hướng đi trống để né vật cản; khi tắt dùng cách chỉ dẫn như trước.':
+    'When on, the phone picks a clear direction around obstacles itself; when off, guidance works as before.',
+  'Nơi nhận diện': 'Where it was recognised',
+  'Dịch vụ nhận diện gương mặt đang bận hoặc tạm thời không hoạt động. Thử lại sau ít phút.':
+    'The face recognition service is busy or temporarily unavailable. Try again in a few minutes.',
+  'Máy chủ nhận diện đang bận nên chưa nhận diện được.':
+    'The recognition server was busy, so no face was recognised.',
   'Phía trước có bậc thềm,': 'Step ahead,',
   'cách khoảng 2 mét.': 'about 2 meters away.',
   'Người chăm sóc làm gì trên Web.': 'What caregivers do on the web.',
