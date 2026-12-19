@@ -141,7 +141,7 @@ export function PeopleManager({ role, title }: { role?: Role; title: string }) {
               label: t('Trạng thái'),
               render: (p) => (
                 <Badge tone={p.active ? 'green' : 'amber'}>
-                  {p.active ? t('Hoạt động') : t('Đã vô hiệu hóa')}
+                  {p.active ? t('Đang hoạt động') : t('Đã vô hiệu hóa')}
                 </Badge>
               ),
             },

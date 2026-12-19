@@ -55,6 +55,35 @@ export function notificationCopy(item: {
   title: string | null;
   body: string | null;
 }): Copy {
+  // Templates BE stores in Vietnamese are rebuilt here so English readers get English.
+  const who0 = item.visuallyImpairedUserName?.trim();
+  // i18n-ignore — server template text, matched not shown.
+  const arrivalTitle = 'VisionAid — Đã đến nơi';
+  // i18n-ignore — server template text, matched not shown.
+  const arrivalBody = ' đã đến địa điểm đã lưu.';
+  // i18n-ignore — server template text, matched not shown.
+  const escalationTitle = 'VisionAid — Cảnh báo chưa được xác nhận';
+  if (item.notificationType === 'ArrivalNotification' && item.title === arrivalTitle) {
+    const standard = !item.body || (who0 && item.body === who0 + arrivalBody);
+    return {
+      title: t('Đã đến nơi'),
+      body: standard
+        ? t('{who} đã đến địa điểm đã lưu.', { who: who0 || t('Người được chăm sóc') })
+        : plainServerText(item.body ?? ''),
+    };
+  }
+  if (item.notificationType === 'EscalationSuggestion' && item.title === escalationTitle) {
+    const minutes = /sau (\d+) phút/.exec(item.body ?? '')?.[1] ?? '5';
+    return {
+      title: t('Cảnh báo chưa được xác nhận'),
+      body: t(
+        'Cảnh báo khẩn cấp của {who} chưa có ai xác nhận sau {minutes} phút. Hãy liên hệ ngay hoặc gọi 115.',
+        { who: who0 || t('Người được chăm sóc'), minutes },
+      ),
+    };
+  }
+  const vietnamese = vietnameseTemplate(item);
+  if (vietnamese) return vietnamese;
   // Titles copy the email subject ("VisionAid — Đã đến nơi"); the web shows the subject alone.
   if (!item.title || !englishTitles.has(item.title))
     return {
@@ -106,6 +135,58 @@ export function notificationCopy(item: {
         title: t('Thông báo mới'),
         body: t('Bạn có thông báo mới. Mở ứng dụng VisionAid để xem chi tiết.'),
       };
+  }
+}
+const expiryBody =
+  // i18n-ignore — server template text, matched not shown.
+  'License VisionAid của bạn sắp hết hạn hoặc đang trong thời gian ân hạn sau khi hết hạn. Vui lòng gia hạn để tiếp tục sử dụng đầy đủ tính năng.';
+const noRecipientBody =
+  // i18n-ignore — server template text, matched not shown.
+  'Không có người chăm sóc nào nhận được cảnh báo. Ứng dụng sẽ gọi liên hệ khẩn cấp.';
+// i18n-ignore — server template text, matched not shown.
+const noAckBody =
+  /^Chưa có ai xác nhận cảnh báo sau (\d+) phút\. Ứng dụng sẽ gọi liên hệ khẩn cấp\.$/;
+// i18n-ignore — server template text, matched not shown.
+const paidBody = 'Thanh toán của bạn đã được xác nhận. License đã được kích hoạt.';
+/** The other fixed Vietnamese templates of BE NotificationContent; null for any other text. */
+function vietnameseTemplate(item: { notificationType: string; body: string | null }): Copy | null {
+  const body = item.body?.trim() ?? '';
+  switch (item.notificationType) {
+    case 'LicenseExpiryWarning':
+      return body === expiryBody
+        ? {
+            title: t('Nhắc gia hạn gói dịch vụ'),
+            body: t(
+              'Gói dịch vụ VisionAid của bạn sắp hết hạn hoặc đang trong thời gian ân hạn. Hãy gia hạn để tiếp tục dùng đầy đủ tính năng.',
+            ),
+          }
+        : null;
+    case 'EmergencyUnreachable': {
+      if (body === noRecipientBody)
+        return {
+          title: t('Chưa liên lạc được người chăm sóc'),
+          body: t('Không người chăm sóc nào nhận được cảnh báo. Ứng dụng sẽ gọi liên hệ khẩn cấp.'),
+        };
+      const minutes = noAckBody.exec(body)?.[1];
+      return minutes
+        ? {
+            title: t('Chưa liên lạc được người chăm sóc'),
+            body: t(
+              'Chưa ai xác nhận cảnh báo sau {minutes} phút. Ứng dụng sẽ gọi liên hệ khẩn cấp.',
+              { minutes },
+            ),
+          }
+        : null;
+    }
+    case 'PaymentSuccess':
+      return body === paidBody
+        ? {
+            title: t('Thanh toán thành công'),
+            body: t('Thanh toán của bạn đã được xác nhận. Gói dịch vụ đã được kích hoạt.'),
+          }
+        : null;
+    default:
+      return null;
   }
 }
 export const deliveryStatusLabels: Record<string, string> = labelMap({

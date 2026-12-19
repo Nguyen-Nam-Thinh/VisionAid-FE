@@ -69,7 +69,7 @@ const labels: Record<string, string> = labelMap({
   sourceType: msg('Nguồn thông báo'),
   emergencyEventId: msg('Mã cảnh báo khẩn cấp'),
   locationBoundaryEventId: msg('Mã sự kiện vùng an toàn'),
-  recipientId: msg('Mã người nhận'),
+  recipientId: msg('Người nhận'),
   notificationType: msg('Loại thông báo'),
   channel: msg('Kênh gửi'),
   status: msg('Trạng thái'),
@@ -93,7 +93,7 @@ const columns = {
     'avgLatencyMs',
   ],
   audit: ['performedAt', 'actorName', 'actionType', 'targetTable'],
-  delivery: ['createdAt', 'channel', 'notificationType', 'status'],
+  delivery: ['createdAt', 'recipientId', 'channel', 'notificationType', 'status'],
 };
 // UC-117: BE logs delivery for FCM and Email only; SignalR has no delivery rows to filter or count.
 const channelLabels: Record<string, string> = labelMap({
@@ -104,7 +104,7 @@ const decisions = new Map([
   ['STOP', msg('Dừng lại')],
   ['TURN_LEFT', msg('Rẽ trái')],
   ['TURN_RIGHT', msg('Rẽ phải')],
-  ['PROCEED', msg('Tiếp tục')],
+  ['PROCEED', msg('Đi tiếp')],
 ]);
 // Record ids and aggregation internals stay out of the details dialog; ids are only used to
 // filter (e.g. "same navigation session"), never shown.
@@ -184,9 +184,7 @@ function valueText(key: string, value: string | number | boolean | null) {
       ? (overrideReasons[String(value)] ?? t('Câu trả lời của AI đã được thay theo quy tắc'))
       : t('Giữ nguyên câu trả lời của AI');
   if (value === null || value === undefined)
-    return key === 'actorId' || key === 'actorName'
-      ? t('Hệ thống hoặc chưa ghi nhận')
-      : t('Chưa có dữ liệu');
+    return key === 'actorId' || key === 'actorName' ? t('Hệ thống') : t('Chưa có dữ liệu');
   if (typeof value === 'boolean') return value ? t('Có') : t('Không');
   if (key === 'failureReason') return failureReasonText(String(value));
   if (key === 'sourceTable' || key === 'targetTable') return entityText(String(value));
@@ -211,7 +209,7 @@ function valueText(key: string, value: string | number | boolean | null) {
 }
 // Audit actions are a fixed list: match the typed text against the translated labels and codes.
 /** The recipient of a delivery row by name; the row itself only carries the account id. */
-function RecipientName({ actor, id }: { actor: Person; id: string }) {
+function RecipientName({ actor, id, compact }: { actor: Person; id: string; compact?: boolean }) {
   const account = useQuery({
     queryKey: ['delivery-recipient', actor.id, id],
     queryFn: ({ signal }) => accountsApi.detail(actor, id, signal),
@@ -220,6 +218,7 @@ function RecipientName({ actor, id }: { actor: Person; id: string }) {
   });
   if (account.isPending) return <>{t('Đang tải…')}</>;
   if (!account.data) return <>{t('Người dùng không còn trong hệ thống')}</>;
+  if (compact) return <>{account.data.fullName}</>;
   return (
     <>
       {account.data.fullName} · {account.data.email}
@@ -282,7 +281,7 @@ function RetryButton({
         {pending ? t('Đang gửi lại…') : t('Gửi lại')}
       </button>
       {blocked && (
-        <small id={'retry-' + row.id} className="muted">
+        <small id={'retry-' + row.id} className="muted retry-reason">
           {blocked}
         </small>
       )}
@@ -345,7 +344,7 @@ function Monitoring({ actor, kind }: { actor: Person; kind: MonitoringKind }) {
           rows.filter((row) =>
             containsText(
               text,
-              row.actorName ? String(row.actorName) : t('Hệ thống hoặc chưa ghi nhận'),
+              row.actorName ? String(row.actorName) : t('Hệ thống'),
               row.actorEmail ? String(row.actorEmail) : '',
             ),
           ),
@@ -650,7 +649,21 @@ function Monitoring({ actor, kind }: { actor: Person; kind: MonitoringKind }) {
                               <tr key={row.id}>
                                 {columns[kind].map((key) => (
                                   <td key={key}>
-                                    {key === 'userId' ? personName(row.userId) : cell(row, key)}
+                                    {key === 'userId' ? (
+                                      personName(row.userId)
+                                    ) : key === 'recipientId' ? (
+                                      row.recipientId ? (
+                                        <RecipientName
+                                          actor={actor}
+                                          id={String(row.recipientId)}
+                                          compact
+                                        />
+                                      ) : (
+                                        t('Chưa có')
+                                      )
+                                    ) : (
+                                      cell(row, key)
+                                    )}
                                   </td>
                                 ))}
                                 <td>

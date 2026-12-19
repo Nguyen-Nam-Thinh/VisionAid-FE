@@ -25,17 +25,54 @@ const metric = z.object({
   recordedAt: time,
 });
 // Raw audit payloads may contain credentials or personal data; do not retain them in query cache.
-const audit = z.object({
-  id: uuid,
-  actorId: uuid.nullable(),
-  // Added by BE f6df5b3; optional so older deploys still parse.
-  actorName: z.string().nullable().optional(),
-  actorEmail: z.string().nullable().optional(),
-  actionType: z.string(),
-  targetTable: z.string(),
-  targetRecordId: uuid.nullable(),
-  performedAt: time,
-});
+const audit = z
+  .object({
+    id: uuid,
+    actorId: uuid.nullable(),
+    // Added by BE f6df5b3; optional so older deploys still parse.
+    actorName: z.string().nullable().optional(),
+    actorEmail: z.string().nullable().optional(),
+    actionType: z.string(),
+    targetTable: z.string(),
+    targetRecordId: uuid.nullable(),
+    // Readable target (contact, face, pool's organization, deleted package); optional for older BE.
+    targetName: z.string().nullable().optional(),
+    performedAt: time,
+    notes: z.string().nullable().optional(),
+    oldData: z.string().nullable().optional(),
+    newData: z.string().nullable().optional(),
+  })
+  // Keep only the record's name from the payloads, never the payloads themselves.
+  .transform(({ notes, oldData, newData, ...row }) => ({
+    ...row,
+    targetName: row.targetName || auditRecordName(notes, oldData, newData),
+  }));
+/**
+ * The name BE already writes into an audit row: a quoted name in the notes ("Emergency contact
+ * 'Lan' deleted…", "Person 'Minh' and 2 photo(s)…") or a name field of the JSON payload (a
+ * created contact, a deleted package). Null when the row carries none.
+ */
+export function auditRecordName(
+  notes?: string | null,
+  ...payloads: (string | null | undefined)[]
+): string | null {
+  const quoted = notes && /^(?:Emergency contact|Person) '(.+?)'/.exec(notes)?.[1];
+  if (quoted) return quoted;
+  for (const payload of payloads) {
+    if (!payload) continue;
+    try {
+      const data: unknown = JSON.parse(payload);
+      if (data && typeof data === 'object')
+        for (const key of ['name', 'Name', 'contactName', 'displayName', 'fullName']) {
+          const value = (data as Record<string, unknown>)[key];
+          if (typeof value === 'string' && value.trim()) return value.trim();
+        }
+    } catch {
+      // Not JSON: nothing to read.
+    }
+  }
+  return null;
+}
 const failed = z.object({
   id: uuid,
   sourceType: z.string(),

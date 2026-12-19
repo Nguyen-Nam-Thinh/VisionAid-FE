@@ -300,7 +300,7 @@ function Reports({ actor }: { actor: Person }) {
                     {t('Trạng thái')}
                     <select name="active">
                       <option value="">{t('Tất cả trạng thái')}</option>
-                      <option value="true">{t('Hoạt động')}</option>
+                      <option value="true">{t('Đang hoạt động')}</option>
                       <option value="false">{t('Vô hiệu hóa')}</option>
                     </select>
                   </label>
@@ -337,7 +337,7 @@ function Reports({ actor }: { actor: Person }) {
                             </td>
                             <td>
                               <Badge tone={member.isActive ? 'green' : 'gray'}>
-                                {member.isActive ? t('Hoạt động') : t('Vô hiệu hóa')}
+                                {member.isActive ? t('Đang hoạt động') : t('Vô hiệu hóa')}
                               </Badge>
                             </td>
                           </tr>

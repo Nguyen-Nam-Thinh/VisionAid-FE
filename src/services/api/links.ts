@@ -162,17 +162,14 @@ export function createLinksApi(get = apiGet, write = apiWrite) {
   const detail = async (actor: Actor, id: string, signal?: AbortSignal) => {
     authorize(actor);
     let raw: unknown;
-    try {
-      raw = await get('/api/caregiver-links/' + uuid(id), signal);
-    } catch (error) {
-      // BE lets a caregiver open only their own link by id, yet lists the secondaries' links of
-      // the people they are primary for (so they can manage them). Read those from the list.
-      if (!(actor.role === 'Caregiver' && error instanceof ServiceError && error.status === 403))
-        throw error;
+    // BE lets a caregiver open only their own link by id (403 otherwise), yet lists the
+    // secondaries' links of the people they are primary for so they can manage them. A caregiver
+    // reads the link from that list; the by-id call is only a last resort.
+    if (actor.role === 'Caregiver') {
       const page = parse(pageSchema, await get('/api/caregiver-links?page=1&pageSize=100', signal));
       raw = page.items.find((item) => item.id === uuid(id));
-      if (!raw) throw error;
     }
+    raw ??= await get('/api/caregiver-links/' + uuid(id), signal);
     const link = checked(actor, raw, id, await primaryVius(actor, signal));
     if (actor.role === 'CenterAdmin')
       await checkPeople(

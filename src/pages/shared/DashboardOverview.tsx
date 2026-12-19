@@ -366,7 +366,10 @@ function CareRoster({ actor, alertViuIds }: { actor: Person; alertViuIds: Set<st
                         ? t('Đang tìm vị trí…')
                         : place?.data
                           ? place.data.formattedAddress || t('Chưa có địa chỉ')
-                          : t('Điện thoại chưa gửi vị trí nào')}
+                          : place?.error &&
+                              !(place.error instanceof ServiceError && place.error.status === 404)
+                            ? t('Không tải được vị trí')
+                            : t('Điện thoại chưa gửi vị trí nào')}
                     </small>
                   </span>
                   <span className="roster-state">
@@ -793,7 +796,11 @@ function AdminOverview({ actor }: { actor: Person }) {
         }
         detail={
           day
-            ? t('Đã gửi {sent} thông báo trong 24 giờ qua.', { sent: formatNumber(day.totalSent) })
+            ? t('Trong 24 giờ qua: {sent} gửi thành công, {failed} gửi lỗi, {pending} đang chờ.', {
+                sent: formatNumber(day.totalSent),
+                failed: formatNumber(day.totalFailed),
+                pending: formatNumber(day.totalPending),
+              })
             : t('Mở trang theo dõi thông báo để kiểm tra trực tiếp.')
         }
         action={
@@ -937,7 +944,7 @@ function DeliveryWeek({
       <ul className="legend">
         <li>
           <span className="ok" aria-hidden="true" />
-          {t('Đã gửi')} <strong>{formatNumber(sent)}</strong>
+          {t('Gửi thành công')} <strong>{formatNumber(sent)}</strong>
         </li>
         <li>
           <span className="wait" aria-hidden="true" />

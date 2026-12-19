@@ -278,6 +278,18 @@ export const configCategory = (category: string) =>
   categories[category] ? t(categories[category]) : category;
 export const configCategoryValues = Object.keys(categories);
 
+// "Nhìn giúp tôi" modes as the phone names them, for ai.vision_assist.ocr_busy_keep.
+const visionModes: Record<string, MessageId> = {
+  Read: msg('Đọc chữ'),
+  Ask: msg('Hỏi về hình ảnh'),
+  'Document:Auto': msg('Tài liệu (tự nhận loại)'),
+  'Document:Package': msg('Tài liệu: bao bì'),
+  'Document:Menu': msg('Tài liệu: thực đơn'),
+  'Document:Letter': msg('Tài liệu: thư'),
+  'Document:Medicine': msg('Tài liệu: thuốc'),
+  'Document:ExpiryDate': msg('Tài liệu: hạn sử dụng'),
+  'Document:Total': msg('Tài liệu: tổng tiền'),
+};
 /** Value as a person reads it: "Bật", "300 mét", "0,75". */
 export function configValue(config: { configKey: string; configValue: string; valueType: string }) {
   const { configKey, configValue: raw, valueType } = config;
@@ -290,6 +302,15 @@ export function configValue(config: { configKey: string; configValue: string; va
         : raw === 'JEV'
           ? t('AI chính (JEV)')
           : raw;
+  if (configKey === 'ai.vision_assist.ocr_busy_keep')
+    return raw.trim()
+      ? raw
+          .split(',')
+          .map((mode) => mode.trim())
+          .filter(Boolean)
+          .map((mode) => (visionModes[mode] ? t(visionModes[mode]) : mode))
+          .join(', ')
+      : t('Không có (mọi chế độ đều đọc cảnh báo)');
   if (valueType === 'Integer' || valueType === 'Decimal') {
     const value = Number(raw);
     if (raw.trim() === '' || !Number.isFinite(value)) return raw;

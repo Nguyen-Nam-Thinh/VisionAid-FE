@@ -21,6 +21,7 @@ import { caregivingApi } from '../../services/api/caregiving';
 import { detectionMethodLabels, elapsedText } from '../../constants/serverValues';
 import { formatLocaleDateTime } from '../../i18n';
 import { useNow } from '../../hooks/useNow';
+import { ServiceError } from '../../services/contracts';
 
 /** The emergency number the Web offers to dial (115 unless the deployment sets another). */
 export const emergencyNumber = runtime.emergencyDialHref.replace(/^tel:/, '');
@@ -224,7 +225,9 @@ function IncidentSummary({
                     address: latest,
                     time: live.data?.cachedAt ? formatLocaleDateTime(live.data.cachedAt) : '',
                   })
-                : t('Điện thoại chưa gửi vị trí nào')}
+                : live.error && !(live.error instanceof ServiceError && live.error.status === 404)
+                  ? t('Không tải được vị trí')
+                  : t('Điện thoại chưa gửi vị trí nào')}
           </dd>
         </div>
         {event.notes && (

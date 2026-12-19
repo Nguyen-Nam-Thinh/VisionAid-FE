@@ -150,6 +150,9 @@ function Fleet({ actor }: { actor: Person }) {
                   <tbody>
                     {shown.map((item) => {
                       const located = item.latitude !== null && item.longitude !== null;
+                      // An old position says nothing about now: only a recent one reads "An toàn".
+                      const fresh =
+                        located && !!item.cachedAt && now - Date.parse(item.cachedAt) <= 120000;
                       return (
                         <tr key={item.viuId}>
                           <td>
@@ -162,11 +165,11 @@ function Fleet({ actor }: { actor: Person }) {
                             )}
                           </td>
                           <td>
-                            {/* "An toàn" only with a known position; without one there is just no alert. */}
-                            <Badge tone={item.hasOpenAlert ? 'red' : located ? 'green' : 'gray'}>
+                            {/* "An toàn" only with a recent position; otherwise there is just no alert. */}
+                            <Badge tone={item.hasOpenAlert ? 'red' : fresh ? 'green' : 'gray'}>
                               {item.hasOpenAlert
                                 ? t('Đang có cảnh báo')
-                                : located
+                                : fresh
                                   ? t('An toàn')
                                   : t('Không có cảnh báo')}
                             </Badge>
