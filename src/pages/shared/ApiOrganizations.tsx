@@ -608,7 +608,7 @@ function OrganizationDetails({
                 }}
               >
                 <option value="">{t('Tất cả')}</option>
-                <option value="true">{t('Hoạt động')}</option>
+                <option value="true">{t('Đang hoạt động')}</option>
                 <option value="false">{t('Vô hiệu hóa')}</option>
               </select>
             </label>
@@ -639,7 +639,7 @@ function OrganizationDetails({
                           </td>
                           <td>
                             <Badge tone={m.isActive ? 'green' : 'gray'}>
-                              {m.isActive ? t('Hoạt động') : t('Vô hiệu hóa')}
+                              {m.isActive ? t('Đang hoạt động') : t('Vô hiệu hóa')}
                             </Badge>
                           </td>
                         </tr>

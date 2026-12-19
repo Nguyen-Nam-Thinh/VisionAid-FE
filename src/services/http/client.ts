@@ -15,7 +15,9 @@ const codeMessage = (code: string): string | undefined =>
 export const errorCodeMessages: Record<string, string> = labelMap({
   // Tài khoản và đăng nhập
   WRONG_CURRENT_PASSWORD: msg('Mật khẩu hiện tại không đúng.'),
-  EMAIL_ALREADY_REGISTERED: msg('Email này đã được đăng ký. Dùng email khác hoặc đăng nhập.'),
+  EMAIL_ALREADY_REGISTERED: msg(
+    'Email này đã được dùng cho một tài khoản khác. Hãy dùng email khác.',
+  ),
   EMAIL_CODE_COOLDOWN: msg('Vui lòng đợi 60 giây rồi gửi lại.'),
   EMAIL_SEND_FAILED: msg(
     'Không gửi được email tới địa chỉ này. Kiểm tra lại địa chỉ hoặc thử lại sau.',
@@ -232,5 +234,18 @@ export async function request<T>(
       code,
     );
   }
-  return body as T;
+  return maskDeletedEmails(body) as T;
+}
+// The BE rewrites a deleted account's email to `deleted-<id>@deleted.invalid`; the id is internal
+// and the address is not real, so screens show a plain label instead.
+const deletedEmail = /^deleted-[0-9a-f-]{36}@deleted\.invalid$/i;
+export function maskDeletedEmails(value: unknown): unknown {
+  if (typeof value === 'string') return deletedEmail.test(value) ? t('(tài khoản đã xóa)') : value;
+  if (Array.isArray(value)) return value.map(maskDeletedEmails);
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) out[key] = maskDeletedEmails(item);
+    return out;
+  }
+  return value;
 }

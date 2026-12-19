@@ -2573,3 +2573,41 @@ tbody tr:hover {
     right: auto;
   }
 }
+
+/* Why a failed notification cannot be resent: its own line under the buttons, wide enough to
+   read instead of squeezing the actions column to one word per line. */
+.retry-reason {
+  flex-basis: 100%;
+  min-width: 24ch;
+  max-width: 36ch;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+/* Keep the term and size columns readable on 1024–1280px screens instead of one word per line. */
+.package-table th:nth-child(3),
+.package-table td:nth-child(3) {
+  min-width: 12ch;
+}
+.package-table th:nth-child(4),
+.package-table td:nth-child(4) {
+  min-width: 20ch;
+}
+.package-table .package-meta {
+  overflow-wrap: anywhere;
+}
+/* Notes like "TC-FE26-01 r3b" stay on one line; the code column keeps the masked key whole. */
+.issued-keys-table td:nth-child(3) {
+  min-width: 14ch;
+}
+.issued-keys-table td:first-child {
+  white-space: nowrap;
+}
+/* Three actions (show, copy, revoke): two per line, so the table fits beside the open sidebar.
+   The doubled class outranks the shared no-wrap action-column rule in wayfinding.css. */
+.issued-keys-table.issued-keys-table tr > td:last-child {
+  min-width: 12.25rem;
+  white-space: normal;
+}
+.issued-keys-table.issued-keys-table tr > td:last-child > .row {
+  flex-wrap: wrap;
+}

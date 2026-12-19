@@ -46,7 +46,7 @@ import {
   deliveryStatusLabels,
   failureReasonText,
 } from '../../services/api/inbox';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { ContactCallList, EmergencyNumberCall, EscalateAndCallDialog } from './EscalateAndCall';
 const time = (value: string) => formatLocaleDateTime(value);
 const methods = detectionMethodLabels;
@@ -67,10 +67,20 @@ function Alerts({ actor }: { actor: Person }) {
   const cache = useQueryClient();
   // The inbox links here with ?event=<id> (open that alert) or ?tab=boundary.
   const [search, setSearch] = useSearchParams();
-  const [selected, setSelected] = useState(() => {
+  const linkedEvent = (() => {
     const id = search.get('event') ?? '';
     return /^[0-9a-f-]{36}$/i.test(id) ? id : '';
-  });
+  })();
+  const [selected, setSelected] = useState(linkedEvent);
+  // A link followed while this page is already open (the call panel's "Xem cảnh báo khẩn cấp")
+  // only changes the address: open that alert too. Each click is a new location, so the same
+  // link reopens a closed alert; switching tabs drops ?event= so it does not reopen one.
+  const { key: locationKey } = useLocation();
+  const [seenLocation, setSeenLocation] = useState(locationKey);
+  if (seenLocation !== locationKey) {
+    setSeenLocation(locationKey);
+    if (linkedEvent) setSelected(linkedEvent);
+  }
   const [error, setError] = useState('');
   const [viu, setViu] = useState('');
   const [draftText, setDraftText] = useState('');
@@ -124,6 +134,7 @@ function Alerts({ actor }: { actor: Person }) {
           setSearch(
             (params) => {
               const next = new URLSearchParams(params);
+              next.delete('event');
               if (tab === 'boundary') next.set('tab', 'boundary');
               else next.delete('tab');
               return next;
@@ -567,6 +578,8 @@ function useViuNames(actor: Person, enabled = true) {
     retry: false,
   });
 }
+/** An alert still unanswered after this long is left over, not a live emergency. */
+const staleAlertMinutes = 24 * 60;
 function EscalationBanner({ actor, open }: { actor: Person; open: (id: string) => void }) {
   const now = useNow();
   const sent = useQuery({
@@ -591,7 +604,11 @@ function EscalationBanner({ actor, open }: { actor: Person; open: (id: string) =
       className="glass card stack escalation-banner"
       aria-labelledby="escalation-banner-title"
     >
-      <h2 id="escalation-banner-title">{t('Gợi ý chuyển cấp lên 115')}</h2>
+      <h2 id="escalation-banner-title">
+        {overdue.length && overdue.every(({ minutes }) => minutes >= staleAlertMinutes)
+          ? t('Cảnh báo chưa được xử lý')
+          : t('Gợi ý chuyển cấp lên 115')}
+      </h2>
       {/* Only the count is announced, so the minute counter does not re-read every tick. */}
       <p role="status">
         {t('{count} cảnh báo chưa có ai tiếp nhận sau hơn 5 phút.', { count: overdue.length })}
@@ -603,9 +620,16 @@ function EscalationBanner({ actor, open }: { actor: Person; open: (id: string) =
           <li key={event.id} className="row between">
             <span>
               <strong>
-                {t('Chưa có ai tiếp nhận sau {elapsed}. Cân nhắc gọi 115.', {
-                  elapsed: elapsedText(minutes),
-                })}
+                {/* After a day, calling 115 for that alert no longer helps: ask to check on
+                    the person and close the alert instead. */}
+                {minutes >= staleAlertMinutes
+                  ? t(
+                      'Cảnh báo đã chờ {elapsed} mà chưa ai tiếp nhận. Hãy kiểm tra tình trạng người được chăm sóc rồi cập nhật cảnh báo.',
+                      { elapsed: elapsedText(minutes) },
+                    )
+                  : t('Chưa có ai tiếp nhận sau {elapsed}. Cân nhắc gọi 115.', {
+                      elapsed: elapsedText(minutes),
+                    })}
               </strong>{' '}
               {t('{viu} · gửi lúc {time}', {
                 viu: names.data?.[event.visuallyImpairedUserId] ?? t('Một người được chăm sóc'),

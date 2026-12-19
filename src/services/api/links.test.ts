@@ -38,7 +38,7 @@ it('UC-32–34: primary edits/removes a secondary, secondary only cancels own li
   let target: CareLink = secondary;
   let mine = { ...link, id: other, isPrimary: true };
   const get = vi.fn<NonNullable<Parameters<typeof createLinksApi>[0]>>(async (path) =>
-    path.startsWith('/api/caregiver-links?') ? linkPage([mine, secondary]) : target,
+    path.startsWith('/api/caregiver-links?') ? linkPage([mine, target]) : target,
   );
   const write = vi.fn(async () => secondary);
   const api = createLinksApi(get, write);

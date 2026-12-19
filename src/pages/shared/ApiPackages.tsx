@@ -276,7 +276,8 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
                         {admin ? (
                           <>
                             <p className="package-meta">
-                              {p.code} · {serverValue(p.packageType, packageTypeLabels)}
+                              {t('Mã gói: {code}', { code: p.code })} ·{' '}
+                              {serverValue(p.packageType, packageTypeLabels)}
                             </p>
                             <p className="package-meta">
                               {p.isActive ? t('Đang bán') : t('Ngừng bán')}

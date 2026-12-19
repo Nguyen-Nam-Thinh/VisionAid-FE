@@ -189,7 +189,7 @@ function RegistryList({ actor, viuId, name }: Scope & { name: string }) {
           {t('Trạng thái')}
           <select value={active} onChange={(e) => setActive(e.target.value)}>
             <option value="">{t('Tất cả')}</option>
-            <option value="true">{t('Hoạt động')}</option>
+            <option value="true">{t('Đang hoạt động')}</option>
             <option value="false">{t('Chưa hoạt động')}</option>
           </select>
         </label>
@@ -247,7 +247,7 @@ function RegistryList({ actor, viuId, name }: Scope & { name: string }) {
                       <td>{item.relationship || t('Chưa ghi')}</td>
                       <td>
                         <Badge tone={item.isActive ? 'green' : 'amber'}>
-                          {item.isActive ? t('Hoạt động') : t('Chưa hoạt động')}
+                          {item.isActive ? t('Đang hoạt động') : t('Chưa hoạt động')}
                         </Badge>
                       </td>
                       <td>
