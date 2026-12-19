@@ -266,7 +266,7 @@ function ContactList({ actor, viuId, name }: { actor: Person; viuId: string; nam
                   <td>{item.priorityOrder}</td>
                   <td>
                     <Badge tone={item.isActive ? 'green' : 'amber'}>
-                      {item.isActive ? t('Hoạt động') : t('Tạm ngưng')}
+                      {item.isActive ? t('Đang hoạt động') : t('Tạm ngưng')}
                     </Badge>
                   </td>
                   <td>

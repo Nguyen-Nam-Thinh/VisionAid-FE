@@ -258,7 +258,12 @@ export function Form({
           await onSubmit(values);
         } catch (error) {
           const err = error as { message?: string; fields?: Record<string, string> };
-          setFailure(errorText(error, t('Không thể lưu thay đổi.')));
+          const message = errorText(error, t('Không thể lưu thay đổi.'));
+          // The same sentence already sits under its field: do not repeat it in the banner.
+          const shownUnderField = Object.entries(err.fields ?? {}).some(
+            ([key, text]) => text === message && fields.some((field) => field.key === key),
+          );
+          setFailure(shownUnderField ? '' : message);
           Object.entries(err.fields ?? {}).forEach(([key, message], index) =>
             setError(key, { message }, { shouldFocus: index === 0 }),
           );

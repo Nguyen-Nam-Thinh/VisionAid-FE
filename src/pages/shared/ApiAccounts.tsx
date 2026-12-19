@@ -36,7 +36,7 @@ const profileFields: FieldSpec[] = [
   {
     key: 'phoneNumber',
     label: msg('Điện thoại'),
-    hint: msg('Để trống hoặc nhập số Việt Nam có 10 chữ số.'),
+    hint: msg('Để trống hoặc nhập số di động 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09.'),
   },
 ];
 const passwordFields: FieldSpec[] = [
@@ -275,7 +275,7 @@ function Accounts({
             {t('Trạng thái')}
             <select name="active" defaultValue={filters.active}>
               <option value="">{t('Tất cả trạng thái')}</option>
-              <option value="true">{t('Hoạt động')}</option>
+              <option value="true">{t('Đang hoạt động')}</option>
               <option value="false">{t('Vô hiệu hóa')}</option>
             </select>
           </label>
@@ -407,7 +407,11 @@ function AccountStatus({ account }: { account: Account }) {
   return (
     <>
       <Badge tone={account.isActive ? 'green' : 'amber'}>
-        {account.deletedAt ? t('Đã xóa') : account.isActive ? t('Hoạt động') : t('Vô hiệu hóa')}
+        {account.deletedAt
+          ? t('Đã xóa')
+          : account.isActive
+            ? t('Đang hoạt động')
+            : t('Vô hiệu hóa')}
       </Badge>
       {/* BR-70: the owner has not opened the invitation or verification email yet. */}
       {awaitingActivation(account) && (

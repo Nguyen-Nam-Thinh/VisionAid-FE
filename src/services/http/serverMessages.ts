@@ -65,7 +65,7 @@ const sentences: [RegExp, MessageId][] = [
   [/account is deactivated/i, msg('Tài khoản đã bị khóa. Hãy liên hệ quản trị viên.')],
   [/current password is incorrect/i, msg('Mật khẩu hiện tại không đúng.')],
   [/new password must be different/i, msg('Mật khẩu mới phải khác mật khẩu hiện tại.')],
-  [/already registered/i, msg('Email này đã được đăng ký. Dùng email khác hoặc đăng nhập.')],
+  [/already registered/i, msg('Email này đã được dùng cho một tài khoản khác. Hãy dùng email khác.')],
   [
     /invalid or expired reset token/i,
     msg('Mã khôi phục không đúng hoặc đã hết hạn. Hãy yêu cầu email mới.'),

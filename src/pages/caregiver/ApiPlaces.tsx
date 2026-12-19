@@ -199,7 +199,7 @@ function PlaceTable({ actor, viuId, kind }: Scope) {
             }}
           >
             <option value="">{t('Tất cả trạng thái')}</option>
-            <option value="true">{t('Hoạt động')}</option>
+            <option value="true">{t('Đang hoạt động')}</option>
             <option value="false">{t('Tạm ngưng')}</option>
           </select>
         </label>
@@ -284,7 +284,7 @@ function PlaceTable({ actor, viuId, kind }: Scope) {
                       </td>
                       <td>
                         <Badge tone={item.isActive ? 'green' : 'amber'}>
-                          {item.isActive ? t('Hoạt động') : t('Tạm ngưng')}
+                          {item.isActive ? t('Đang hoạt động') : t('Tạm ngưng')}
                         </Badge>
                       </td>
                       <td>

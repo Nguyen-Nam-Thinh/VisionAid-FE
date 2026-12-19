@@ -132,7 +132,7 @@ export function ResourcePage({
                   label: t('Trạng thái'),
                   render: (e) => (
                     <Badge tone={e.active ? 'green' : 'amber'}>
-                      {e.active ? t('Hoạt động') : t('Chưa hoạt động')}
+                      {e.active ? t('Đang hoạt động') : t('Chưa hoạt động')}
                     </Badge>
                   ),
                 },

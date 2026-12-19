@@ -125,7 +125,7 @@ function Servers({ actor }: { actor: Person }) {
                             </small>
                           )}
                         </td>
-                        <td>{t('Thứ {priority}', { priority: server.priority })}</td>
+                        <td>{t('Ưu tiên {priority}', { priority: server.priority })}</td>
                         <td>
                           <Badge tone={server.isActive ? 'green' : 'amber'}>
                             {server.isActive ? t('Đang bật') : t('Đang tắt')}

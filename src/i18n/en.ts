@@ -805,8 +805,8 @@ export const en = {
   'Bản trải nghiệm sử dụng dữ liệu mô phỏng.': 'Experience build using simulated data.',
   'Bản thử nghiệm · Các tính năng liên thông đang được kiểm thử.':
     'Trial build · Integrated features are being tested.',
-  'Để trống hoặc nhập số Việt Nam có 10 chữ số.':
-    'Leave empty or enter a 10-digit Vietnamese number.',
+  'Để trống hoặc nhập số di động 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09.':
+    'Leave empty or enter a 10-digit mobile number starting with 03, 05, 07, 08 or 09.',
   'Ít nhất 8 ký tự, có chữ hoa/thường, số và ký tự đặc biệt.':
     'At least 8 characters with upper/lowercase letters, a number and a special character.',
   'Tìm tài khoản': 'Find account',
@@ -953,6 +953,34 @@ export const en = {
   Kênh: 'Channel',
   'Tùy chọn đã lưu': 'Saved preference',
   'Người nhận': 'Recipient',
+  'Gói dịch vụ VisionAid của bạn sắp hết hạn hoặc đang trong thời gian ân hạn. Hãy gia hạn để tiếp tục dùng đầy đủ tính năng.':
+    'Your VisionAid plan is about to expire or is in its grace period. Renew it to keep every feature.',
+  'Chưa liên lạc được người chăm sóc': 'Caregivers not reached',
+  'Không người chăm sóc nào nhận được cảnh báo. Ứng dụng sẽ gọi liên hệ khẩn cấp.':
+    'No caregiver received the alert. The app will call the emergency contacts.',
+  'Chưa ai xác nhận cảnh báo sau {minutes} phút. Ứng dụng sẽ gọi liên hệ khẩn cấp.':
+    'No one acknowledged the alert after {minutes} minutes. The app will call the emergency contacts.',
+  'Thanh toán của bạn đã được xác nhận. Gói dịch vụ đã được kích hoạt.':
+    'Your payment is confirmed. The plan is now active.',
+  'Không tải được vị trí': 'Could not load the location',
+  'Đã đến nơi': 'Arrived',
+  '{who} đã đến địa điểm đã lưu.': '{who} has arrived at a saved place.',
+  'Cảnh báo chưa được xác nhận': 'Alert not acknowledged',
+  'Cảnh báo khẩn cấp của {who} chưa có ai xác nhận sau {minutes} phút. Hãy liên hệ ngay hoặc gọi 115.':
+    'No one has acknowledged the emergency alert from {who} after {minutes} minutes. Reach them now or call 115.',
+  'Cảnh báo chưa được xử lý': 'Unhandled alert',
+  'Cảnh báo đã chờ {elapsed} mà chưa ai tiếp nhận. Hãy kiểm tra tình trạng người được chăm sóc rồi cập nhật cảnh báo.':
+    'This alert has waited {elapsed} without anyone acknowledging it. Check on the person you care for, then update the alert.',
+  'Gửi thành công': 'Delivered',
+  'Mã gói: {code}': 'Plan code: {code}',
+  'Tài liệu (tự nhận loại)': 'Document (auto-detect type)',
+  'Tài liệu: bao bì': 'Document: package',
+  'Tài liệu: thực đơn': 'Document: menu',
+  'Tài liệu: thư': 'Document: letter',
+  'Tài liệu: thuốc': 'Document: medicine',
+  'Tài liệu: hạn sử dụng': 'Document: expiry date',
+  'Tài liệu: tổng tiền': 'Document: total amount',
+  'Không có (mọi chế độ đều đọc cảnh báo)': 'None (every mode speaks the warning)',
   'Riêng trung tâm': 'Center-specific',
   'Theo tùy chọn': 'By preference',
   'Sửa quy tắc': 'Edit rule',
@@ -1358,15 +1386,12 @@ export const en = {
   'Nguồn thông báo': 'Notification source',
   'Mã cảnh báo khẩn cấp': 'Emergency alert ID',
   'Mã sự kiện vùng an toàn': 'Safe zone event ID',
-  'Mã người nhận': 'Recipient ID',
   'Kênh gửi': 'Delivery channel',
   'Lý do thất bại': 'Failure reason',
   'Thời gian tạo': 'Created at',
   'Dừng lại': 'Stop',
   'Rẽ trái': 'Turn left',
   'Rẽ phải': 'Turn right',
-  'Tiếp tục': 'Continue',
-  'Hệ thống hoặc chưa ghi nhận': 'System or not recorded',
   'Chỉ quản trị viên hệ thống được xem dữ liệu này.':
     'Only system administrators can view this data.',
   'Số cảnh báo đã gửi được hoặc bị lỗi, và danh sách thông báo gửi không thành công.':
@@ -1789,12 +1814,13 @@ export const en = {
     'Could not verify an active care recipient.',
   'Kiểm tra giọng đọc, tốc độ, âm lượng và ngôn ngữ.':
     'Check the voice, speed, volume and language.',
-  'Email này đã được đăng ký. Dùng email khác hoặc đăng nhập.':
-    'This email is already registered. Use another email or sign in.',
+  'Email này đã được dùng cho một tài khoản khác. Hãy dùng email khác.':
+    'This email is already used by another account. Use a different email.',
   'Cần chọn tổ chức cho tài khoản không phải quản trị hệ thống.':
     'An organization is required for accounts that are not system administrators.',
   'Tài khoản đang bị vô hiệu hóa.': 'The account is deactivated.',
   'Tài khoản đã bị xóa.': 'The account has been deleted.',
+  '(tài khoản đã xóa)': '(deleted account)',
   'Tài khoản đã ở trạng thái này.': 'The account is already in this status.',
   'Vai trò tài khoản không phù hợp với thao tác này.':
     'The account role does not suit this action.',
@@ -2852,7 +2878,8 @@ export const en = {
   'Đi nhanh tới': 'Go to',
   'Đã có người tiếp nhận. Theo dõi đến khi cảnh báo được xử lý xong.':
     'Someone has acknowledged it. Follow it until the alert is resolved.',
-  'Đã gửi {sent} thông báo trong 24 giờ qua.': '{sent} notifications sent in the last 24 hours.',
+  'Trong 24 giờ qua: {sent} gửi thành công, {failed} gửi lỗi, {pending} đang chờ.':
+    'Last 24 hours: {sent} delivered, {failed} failed, {pending} pending.',
   'Không có giao dịch đang chờ trong 10 giao dịch gần nhất.':
     'No pending payments among the 10 latest payments.',
   'Xem kho suất sử dụng': 'View seat pool',
@@ -2995,7 +3022,7 @@ export const en = {
   'Số nhỏ được thử trước.': 'Lower numbers are tried first.',
   'Thông báo cảnh báo': 'Alert notification',
   'Thứ tự dùng': 'Order of use',
-  'Thứ {priority}': 'No. {priority}',
+  'Ưu tiên {priority}': 'Priority {priority}',
   'Tên đăng nhập (chỉ cho máy chủ chuyển tiếp)': 'Username (relay servers only)',
   'Tìm đường kết nối (STUN)': 'Route finding (STUN)',
   'Tìm đường kết nối': 'Route finding',
@@ -3563,7 +3590,7 @@ export const en = {
     'The tax code cannot be changed after the organization is created.',
   'Các tùy chọn ở đây chỉ chọn loại thông báo muốn nhận; chúng không tự bật thông báo trên trình duyệt này. Muốn nhận thông báo ngay trên máy, vào':
     'These options only choose which notifications you want; they do not turn on notifications in this browser. To get notifications on this device, open',
-  'và chọn Bật thông báo trình duyệt.': 'and choose Bật thông báo trình duyệt.',
+  'và chọn Bật thông báo trình duyệt.': 'and choose Turn on browser notifications.',
   'Tìm mã, ghi chú hoặc người kích hoạt': 'Search code, note or activator',
   'Tạo lúc {time}': 'Created {time}',
   Ẩn: 'Hide',

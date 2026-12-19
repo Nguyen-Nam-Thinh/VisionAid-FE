@@ -100,6 +100,25 @@ export function createLicensePoolsApi(get = apiGet) {
         throw new ServiceError(t('Dữ liệu kho suất sử dụng từ máy chủ không hợp lệ.'), 502);
       return parsed.data;
     },
+    /** Organization name of every pool, for naming pools in the audit log (Admin only). */
+    async organizationNames(actor: Pick<Person, 'role'>, signal?: AbortSignal) {
+      if (actor.role !== 'Admin')
+        throw new ServiceError(
+          t('Chỉ quản trị hệ thống được xem kho suất sử dụng các trung tâm.'),
+          403,
+        );
+      const names = new Map<string, string>();
+      for (let page = 1; page <= 20; page++) {
+        const parsed = overviewSchema.safeParse(
+          await get('/api/licenses/pools?page=' + page + '&pageSize=100', signal),
+        );
+        if (!parsed.success)
+          throw new ServiceError(t('Dữ liệu kho suất sử dụng từ máy chủ không hợp lệ.'), 502);
+        for (const pool of parsed.data.pools.items) names.set(pool.poolId, pool.organizationName);
+        if (!parsed.data.pools.hasNextPage) break;
+      }
+      return names;
+    },
   };
 }
 export const licensePoolsApi = createLicensePoolsApi();

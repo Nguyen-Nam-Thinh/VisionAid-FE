@@ -262,7 +262,11 @@ function Shell() {
   const { data: user } = useSession();
   const auth = useAuth();
   const [open, setOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  // Below 1200px the full sidebar leaves data tables too little room (columns wrap word by word
+  // or need sideways scrolling), so it starts as icons only; the person can still expand it.
+  const [collapsed, setCollapsed] = useState(
+    () => globalThis.matchMedia?.('(max-width: 1199px)').matches ?? false,
+  );
   const [reset, setReset] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const { notice } = useUI();

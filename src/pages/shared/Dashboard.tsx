@@ -160,7 +160,7 @@ export function Dashboard() {
                         </div>
                       </div>
                       <Badge tone={o.active ? 'green' : 'amber'}>
-                        {o.active ? t('Hoạt động') : t('Ngừng hoạt động')}
+                        {o.active ? t('Đang hoạt động') : t('Ngừng hoạt động')}
                       </Badge>
                     </div>
                   ))}

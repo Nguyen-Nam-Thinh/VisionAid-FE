@@ -104,7 +104,7 @@ export function IssuedKeys({ actor }: { actor: Person }) {
       {copied && <p role="status">{copied}</p>}
       <State loading={query.isPending} error={query.error} retry={() => query.refetch()}>
         <div className="table-scroll">
-          <table>
+          <table className="issued-keys-table">
             <caption className="sr-only">{t('Mã kích hoạt đã phát')}</caption>
             <thead>
               <tr>
