@@ -52,6 +52,48 @@ export const engineLabels: Record<string, string> = labelMap({
   OnDeviceRules: msg('Điện thoại tự quyết định'),
 });
 
+// What read the text, QR code or voice command (app values of ocrEngine / recognitionEngine).
+export const recognizerLabels: Record<string, string> = labelMap({
+  MLKit: msg('Trên điện thoại'),
+  GoogleOnDevice: msg('Trên điện thoại'),
+  GoogleSpeech: msg('Google, qua mạng'),
+});
+
+// QrKind of the mobile app (qrContent.ts)
+export const qrTypeLabels: Record<string, string> = labelMap({
+  Url: msg('Đường dẫn web'),
+  Phone: msg('Số điện thoại'),
+  Payment: msg('Chuyển khoản'),
+  Email: msg('Email'),
+  Wifi: msg('Mạng Wi-Fi'),
+  Contact: msg('Danh thiếp'),
+  Sms: msg('Tin nhắn SMS'),
+  Geo: msg('Vị trí'),
+  Text: msg('Văn bản'),
+  IdCard: msg('Căn cước công dân'),
+});
+
+// BE writes "Vision assist: {reason}" when "Nhìn giúp tôi" could not give a fully checked answer.
+const visionAssistReasons: Record<string, string> = labelMap({
+  Disabled: msg('Tính năng Nhìn giúp tôi đang tắt.'),
+  DailyLimit: msg('Đã hết lượt mô tả hình ảnh bằng AI trong ngày.'),
+  NoText: msg('Không đọc được chữ nào trong ảnh.'),
+  OcrBusy: msg('Máy chủ đọc chữ đang bận nên chưa kiểm tra lại được các con số.'),
+  NumbersUnchecked: msg('Các con số trong câu trả lời chưa được kiểm tra lại.'),
+  NumbersUnverified: msg('Các con số trong câu trả lời có thể chưa chính xác.'),
+  SafetyQuestion: msg('Câu hỏi liên quan đến an toàn nên AI không trả lời.'),
+});
+/** Reasons kept in the activity logs are technical codes; say them in plain words. */
+export function activityErrorText(value: string) {
+  if (value === 'FaceServiceBusy') return t('Máy chủ nhận diện đang bận nên chưa nhận diện được.');
+  const prefix = 'Vision assist: ';
+  if (value.startsWith(prefix))
+    return (
+      visionAssistReasons[value.slice(prefix.length)] ?? t('AI chưa trả lời được yêu cầu này.')
+    );
+  return value;
+}
+
 export const detectionMethodLabels: Record<string, string> = labelMap({
   AccelerometerCamera: msg('Tự phát hiện té ngã'),
   Manual: msg('Bấm nút khẩn cấp'),

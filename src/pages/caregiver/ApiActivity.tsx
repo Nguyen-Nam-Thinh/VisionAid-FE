@@ -2,7 +2,7 @@ import { Download, LayoutList, ListOrdered, RefreshCw } from 'lucide-react';
 import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
 import { PageTabs } from '../../components/PageTabs';
-import { t, msg, labelMap, tText, getLocale } from '../../i18n';
+import { t, msg, labelMap, tText, getLocale, formatNumber, formatPercent } from '../../i18n';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSession } from '../../hooks/useService';
@@ -24,8 +24,11 @@ import { formatTime } from '../../constants/labels';
 import type { Person } from '../../models/domain';
 import { uiStore, useUI } from '../../stores/ui';
 import {
+  activityErrorText,
   objectLabel,
   qrContentText,
+  qrTypeLabels,
+  recognizerLabels,
   resultLabels,
   voiceCommandLabels,
 } from '../../constants/serverValues';
@@ -100,7 +103,7 @@ function display(key: string, value: ActivityRecord[string]) {
   if (value === null || value === undefined || value === '') return t('Chưa có');
   if (typeof value === 'boolean') return value ? t('Có') : t('Không');
   if (key.endsWith('At')) return formatTime(String(value));
-  if (key.endsWith('Score')) return `${(Number(value) * 100).toFixed(1)}%`;
+  if (key.endsWith('Score')) return formatPercent(Number(value));
   if (key === 'matchedCommand') return voiceCommandLabels[String(value)] ?? t('Lệnh khác');
   // BE 86a0424: "Nhìn giúp tôi" rows carry ocrEngine = VisionAssist/Gemini|Groq|VietOCR|None.
   if (key === 'ocrEngine' && String(value).startsWith('VisionAssist/')) {
@@ -118,11 +121,12 @@ function display(key: string, value: ActivityRecord[string]) {
                 : t('khác'),
     });
   }
-  // Face recognition logs keep technical reasons (BE FaceMatcher); say them in plain words.
-  if (key === 'errorMessage' && String(value) === 'FaceServiceBusy')
-    return t('Máy chủ nhận diện đang bận nên chưa nhận diện được.');
+  if (key === 'errorMessage') return activityErrorText(String(value));
+  if (key === 'qrType') return qrTypeLabels[String(value)] ?? t('Khác');
+  if (key === 'ocrEngine' || key === 'recognitionEngine')
+    return recognizerLabels[String(value)] ?? t('Khác');
   if (key === 'qrContent' || key === 'spokenText') return qrContentText(String(value));
-  if (key.endsWith('Ms')) return `${value} ${t('mili giây')}`;
+  if (key.endsWith('Ms')) return `${formatNumber(Number(value))} ${t('mili giây')}`;
   return [
     'detectionMode',
     'resultStatus',

@@ -2,7 +2,7 @@ import { PageJump } from '../../components/PageJump';
 import { RefreshCw } from 'lucide-react';
 import { MapLink } from '../../components/MapLink';
 import { errorText } from '../../services/http/serverMessages';
-import { t, msg, tText, formatLocaleDateTime } from '../../i18n';
+import { t, msg, tText, formatLocaleDateTime, formatNumber } from '../../i18n';
 import { useMemo, useState } from 'react';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from '../../hooks/useService';
@@ -23,7 +23,9 @@ import type { Person } from '../../models/domain';
 
 const time = (value: string) => formatLocaleDateTime(value);
 const optional = (value: number | null, unit: string) =>
-  value === null ? t('Không có dữ liệu') : `${value} ${unit}`;
+  value === null
+    ? t('Không có dữ liệu')
+    : `${formatNumber(value, { maximumFractionDigits: 1 })} ${unit}`;
 type Viu = { id: string; fullName: string; email: string; isActive: boolean };
 /**
  * The location panel opens below the list: scroll it into view when a person is picked. A module
@@ -41,7 +43,8 @@ export function ApiTracking() {
 }
 const fleetFilters: { value: FleetFilter; label: string }[] = [
   { value: 'all', label: msg('Tất cả') },
-  { value: 'safe', label: msg('An toàn') },
+  // The rows here include old or missing positions, so the filter must not promise "An toàn".
+  { value: 'safe', label: msg('Không có cảnh báo') },
   { value: 'alert', label: msg('Cảnh báo') },
 ];
 /** F-25 / TC-FE53-01..04: every active VIU of the organization from one request. */

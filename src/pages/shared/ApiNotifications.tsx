@@ -44,10 +44,17 @@ const flagFields: FieldSpec[] = [
   { key: 'isMandatory', label: msg('Bắt buộc nhận'), type: 'checkbox' },
   { key: 'isActive', label: msg('Đang áp dụng'), type: 'checkbox' },
 ];
+// Getters: `roles` is read on each render, so the labels follow the chosen language.
 const targetRoles = {
-  Admin: roles.Admin,
-  CenterAdmin: roles.CenterAdmin,
-  Caregiver: roles.Caregiver,
+  get Admin() {
+    return roles.Admin;
+  },
+  get CenterAdmin() {
+    return roles.CenterAdmin;
+  },
+  get Caregiver() {
+    return roles.Caregiver;
+  },
 };
 export function ApiNotifications() {
   const { data: actor } = useSession();
