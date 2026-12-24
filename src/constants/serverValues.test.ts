@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { activityErrorText, qrContentText } from './serverValues';
+import { activityErrorText, packageName, packageTitle, qrContentText } from './serverValues';
 
 it('reads a VietQR bank transfer code as bank and account', () => {
   const vietQr =
@@ -19,4 +19,10 @@ it('says activity log reasons in plain words, never as a code', () => {
   expect(activityErrorText('Vision assist: SomethingNew')).toBe(
     'AI chưa trả lời được yêu cầu này.',
   );
+});
+
+it('shows the built-in plans in Vietnamese and keeps names an admin typed', () => {
+  expect(packageTitle('Personal')).toBe('Gói Gia đình');
+  expect(packageName('Business')).toBe('Trung tâm');
+  expect(packageTitle('Cá nhân năm')).toBe('Cá nhân năm');
 });

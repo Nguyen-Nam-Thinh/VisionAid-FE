@@ -1,3 +1,4 @@
+import { packageName, packageTitle } from '../../constants/serverValues';
 import { t, formatLocaleDateTime } from '../../i18n';
 import { errorText } from '../../services/http/serverMessages';
 import { KeyRound, RefreshCw, ShieldCheck } from 'lucide-react';
@@ -143,7 +144,7 @@ export function ApiLicense() {
                           <dl className="license-details">
                             <div>
                               <dt>{t('Gói')}</dt>
-                              <dd>{detail.data.package.name}</dd>
+                              <dd>{packageTitle(detail.data.package.name)}</dd>
                             </div>
                             <div>
                               <dt>{t('Trạng thái gói')}</dt>
@@ -241,7 +242,7 @@ export function ApiLicense() {
                     )}
                     <p>
                       {t(
-                        'Dùng thử và gói Personal hỗ trợ tối đa {max} người được chăm sóc. Quyền truy cập từng người vẫn theo liên kết.',
+                        'Dùng thử và gói Gia đình hỗ trợ tối đa {max} người được chăm sóc. Quyền truy cập từng người vẫn theo liên kết.',
                         { max: maxVius },
                       )}
                     </p>
@@ -264,7 +265,7 @@ export function ApiLicense() {
           title={t('Hủy gia hạn gói')}
           description={t(
             'Hủy gia hạn gói {name}? Bạn vẫn dùng được tới hết kỳ hiện tại ({date}); sau đó gói không tự gia hạn.',
-            { name: detail.data.package.name, date: dateLabel(periodEnd) },
+            { name: packageName(detail.data.package.name), date: dateLabel(periodEnd) },
           )}
           onClose={() => setCancelling(false)}
           onConfirm={async () => {

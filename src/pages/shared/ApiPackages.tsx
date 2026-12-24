@@ -1,4 +1,4 @@
-import { serverValue } from '../../constants/serverValues';
+import { packageName, packageTitle, serverValue } from '../../constants/serverValues';
 import { RefreshCw } from 'lucide-react';
 import { PageJump } from '../../components/PageJump';
 import { t, msg, labelMap, formatMoney } from '../../i18n';
@@ -24,8 +24,8 @@ import {
 import type { Person } from '../../models/domain';
 
 const packageTypeLabels: Record<string, string> = labelMap({
-  Personal: msg('Gia đình (Personal)'),
-  Business: msg('Trung tâm (Business)'),
+  Personal: msg('Dành cho gia đình'),
+  Business: msg('Dành cho trung tâm'),
 });
 
 const editorFields: FieldSpec[] = [
@@ -152,8 +152,8 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
           admin
             ? t('Tạo gói, đặt giá và mở bán hoặc ngừng bán.')
             : personal
-              ? t('Chọn gói Personal dành cho gia đình và thanh toán qua PayOS.')
-              : t('Chọn gói Business dành cho trung tâm và thanh toán qua PayOS.')
+              ? t('Chọn gói dành cho gia đình và thanh toán qua PayOS.')
+              : t('Chọn gói dành cho trung tâm và thanh toán qua PayOS.')
         }
       />
       {notice && <Toast message={notice} onDismiss={() => setNotice('')} />}
@@ -206,7 +206,7 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
               {items.map((p) => (
                 <article key={p.id} className="package-card stack">
                   <header>
-                    <h2>{p.name}</h2>
+                    <h2>{packageTitle(p.name)}</h2>
                     <p className="package-meta">{serverValue(p.packageType, packageTypeLabels)}</p>
                   </header>
                   <p>
@@ -244,7 +244,7 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
                     (canCheckout(p, actor) ? (
                       <div className="row">
                         <button className="btn primary" onClick={() => setCheckout(p)}>
-                          {t('Chọn gói {name}', { name: p.name })}
+                          {t('Chọn gói {name}', { name: packageName(p.name) })}
                         </button>
                       </div>
                     ) : (
@@ -271,7 +271,7 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
                   {items.map((p) => (
                     <tr key={p.id}>
                       <td>
-                        <strong>{p.name}</strong>
+                        <strong>{packageTitle(p.name)}</strong>
                         {/* Codes and sale state are for the Admin; buyers only need the plan. */}
                         {admin ? (
                           <>
@@ -322,7 +322,7 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
                         <td>
                           {canCheckout(p, actor) ? (
                             <button className="btn primary" onClick={() => setCheckout(p)}>
-                              {t('Chọn gói {name}', { name: p.name })}
+                              {t('Chọn gói {name}', { name: packageName(p.name) })}
                             </button>
                           ) : (
                             <span>{t('Gói chưa hỗ trợ thanh toán trực tuyến.')}</span>
@@ -338,7 +338,7 @@ function Packages({ actor, admin }: { actor: Person; admin: boolean }) {
                                 setNotice('');
                                 setSelected(p.id);
                               }}
-                              aria-label={t('Chi tiết ') + p.name}
+                              aria-label={t('Chi tiết ') + packageTitle(p.name)}
                             >
                               {t('Chi tiết / Sửa')}
                             </button>

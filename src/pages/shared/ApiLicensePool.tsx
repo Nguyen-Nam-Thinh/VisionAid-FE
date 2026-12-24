@@ -1,3 +1,4 @@
+import { packageName, packageTitle } from '../../constants/serverValues';
 import { KeyRound, Package, RefreshCw, UserCheck } from 'lucide-react';
 import { PageTabs } from '../../components/PageTabs';
 import { t, formatLocaleDateTime } from '../../i18n';
@@ -54,7 +55,7 @@ export function OrganizationPool({
           {t('Tải lại')}
         </button>
         <Link className="btn small primary" to="/packages">
-          {t('Chọn gói Business')}
+          {t('Chọn gói Trung tâm')}
         </Link>
         {!embedded && (
           <Link className="btn small" to="/center-admin/payments">
@@ -64,13 +65,13 @@ export function OrganizationPool({
       </div>
       {query.error instanceof ServiceError && query.error.status === 404 ? (
         <p className="notice">
-          {t('Tổ chức chưa có kho suất sử dụng. Chọn gói Business để bắt đầu.')}
+          {t('Tổ chức chưa có kho suất sử dụng. Chọn gói Trung tâm để bắt đầu.')}
         </p>
       ) : (
         <State loading={query.isPending} error={query.error} retry={() => query.refetch()}>
           {item && (
             <>
-              <h2>{item.package.name}</h2>
+              <h2>{packageTitle(item.package.name)}</h2>
               <dl className="license-details">
                 <div>
                   <dt>{t('Trạng thái')}</dt>
@@ -107,7 +108,7 @@ export function OrganizationPool({
                     {t(
                       'Đã hẹn đổi sang gói {name} ({seats} suất) vào {time}. Trước thời điểm đó, cấp suất sử dụng mới bị giới hạn ở số suất của gói mới.',
                       {
-                        name: item.pendingChange.package.name,
+                        name: packageName(item.pendingChange.package.name),
                         seats: item.pendingChange.newTotalLicenses,
                         time: formatLocaleDateTime(item.pendingChange.effectiveAt),
                       },
@@ -122,7 +123,7 @@ export function OrganizationPool({
                 <Confirm
                   title={t('Hủy hẹn đổi gói')}
                   description={t('Kho tiếp tục dùng gói {name} sau khi hết kỳ.', {
-                    name: item.package.name,
+                    name: packageName(item.package.name),
                   })}
                   onClose={() => setCancelling(false)}
                   onConfirm={async () => {

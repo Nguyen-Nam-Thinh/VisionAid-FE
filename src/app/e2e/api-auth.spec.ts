@@ -4798,11 +4798,11 @@ test('U1: trial, 402 keeps session, subscription recovery and refreshed status',
   await expect(page.getByRole('region', { name: 'Thông tin gói dịch vụ' })).toContainText(
     'Gói dịch vụ đang hoạt động',
   );
-  await expect(page.getByText('Personal', { exact: true })).toBeVisible();
+  await expect(page.getByText('Gói Gia đình', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Menu tài khoản' }).click();
   await page.getByRole('menuitem', { name: 'Đăng xuất' }).click();
   await expect(page).toHaveURL(/\/auth\/login$/);
-  await expect(page.getByText('Personal', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Gói Gia đình', { exact: true })).toHaveCount(0);
 });
 
 test('UC-80: cancel renewal confirms, maps org-key error and keeps access until period end', async ({
@@ -4862,7 +4862,7 @@ test('UC-80: cancel renewal confirms, maps org-key error and keeps access until 
   await page.goto('/license');
   await page.getByRole('button', { name: 'Hủy gia hạn', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Hủy gia hạn gói' });
-  await expect(dialog).toContainText('Hủy gia hạn gói Personal?');
+  await expect(dialog).toContainText('Hủy gia hạn gói Gia đình?');
   await dialog.getByRole('button', { name: 'Hủy', exact: true }).click();
   expect(deletes).toBe(0);
   await page.getByRole('button', { name: 'Hủy gia hạn', exact: true }).click();
@@ -5139,7 +5139,7 @@ test('U2 Admin: create, detail popup, immutable fields, server errors and deacti
   await expect(page.getByText('New package test', { exact: true })).toBeVisible();
   expect(writes).toBe(1);
   await page.getByRole('button', { name: 'Chi tiết Personal test', exact: true }).click();
-  await expect(dialog.getByText(/PERSONAL.*Personal.*không thể thay đổi/)).toBeVisible();
+  await expect(dialog.getByText(/PERSONAL.*Dành cho gia đình.*không thể thay đổi/)).toBeVisible();
   await expect(dialog.getByLabel('Mã gói')).toHaveCount(0);
   await dialog.getByLabel('Giá mỗi kỳ (VND) *', { exact: true }).fill('234000');
   await dialog.getByLabel('Đang mở bán').uncheck();
@@ -6196,7 +6196,7 @@ for (const initial of ['None', 'Active', 'Expired']) {
       await expect(
         page.getByRole('region', { name: 'Kho suất sử dụng của tổ chức' }),
       ).toContainText('50');
-    await page.getByRole('link', { name: 'Chọn gói Business' }).click();
+    await page.getByRole('link', { name: 'Chọn gói Trung tâm' }).click();
     await page.getByRole('button', { name: 'Chọn gói Business test' }).click();
     await page.getByRole('button', { name: 'Tạo đơn thanh toán', exact: true }).click();
     await expect(page.getByRole('link', { name: 'Tiếp tục sang PayOS' })).toBeVisible();
@@ -6547,7 +6547,7 @@ test('license gate: unpaid caregiver is sent to plans, paid caregiver opens lice
   await expect(
     page.getByRole('heading', { name: 'Cần gói dịch vụ để dùng chức năng này' }),
   ).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Chọn gói Personal' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Chọn gói Gia đình' })).toHaveAttribute(
     'href',
     '/packages',
   );
@@ -6566,7 +6566,7 @@ test('license gate: unpaid caregiver is sent to plans, paid caregiver opens lice
   };
   pastGrace = true;
   await page.reload();
-  await expect(page.getByRole('link', { name: 'Gia hạn gói Personal' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Gia hạn gói Gia đình' })).toBeVisible();
   await expect(page.getByText(/quá thời gian gia hạn/)).toBeVisible();
   pastGrace = false;
 
@@ -6845,7 +6845,7 @@ test('FE-35: Super Admin revenue report with date and grouping filters', async (
   await expect(page.getByText(/4\.500\.000/).first()).toBeVisible();
   await expect(page.getByRole('region', { name: 'Theo kênh' })).toContainText('Trung tâm');
   await expect(page.getByRole('region', { name: 'Theo loại giao dịch' })).toContainText(
-    'Mua gói Business',
+    'Mua gói Trung tâm',
   );
   await expect(page.getByRole('region', { name: 'Trung tâm có doanh thu cao nhất' })).toContainText(
     'Trung tâm Ánh Sáng',

@@ -134,7 +134,7 @@ export function createLicenseKeysApi(get = apiGet, write = apiWrite) {
       )
         throw new ServiceError(
           t(
-            'Kho đã hết suất hoặc không còn hiệu lực. Kiểm tra gói Business trước khi tạo mã kích hoạt.',
+            'Kho đã hết suất hoặc không còn hiệu lực. Kiểm tra gói Trung tâm trước khi tạo mã kích hoạt.',
           ),
           422,
         );

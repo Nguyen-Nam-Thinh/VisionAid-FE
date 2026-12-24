@@ -61,11 +61,11 @@ export type RevenueReport = z.infer<typeof reportSchema>;
 export type RevenueFilters = { dateFrom: string; dateTo: string; groupBy: 'Day' | 'Month' };
 
 export const transactionTypeLabels: Record<z.infer<typeof transactionType>, string> = labelMap({
-  SubscriptionNew: msg('Mua gói Personal'),
-  SubscriptionRenew: msg('Gia hạn gói Personal'),
-  LicensePurchase: msg('Mua gói Business'),
-  LicenseTopup: msg('Mua thêm suất sử dụng Business'),
-  LicenseUpgrade: msg('Nâng gói Business'),
+  SubscriptionNew: msg('Mua gói Gia đình'),
+  SubscriptionRenew: msg('Gia hạn gói Gia đình'),
+  LicensePurchase: msg('Mua gói Trung tâm'),
+  LicenseTopup: msg('Mua thêm suất sử dụng cho trung tâm'),
+  LicenseUpgrade: msg('Nâng gói Trung tâm'),
   Refund: msg('Hoàn tiền'),
 });
 export const channelLabels: Record<string, string> = labelMap({

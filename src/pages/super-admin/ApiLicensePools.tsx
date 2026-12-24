@@ -1,3 +1,4 @@
+import { packageTitle } from '../../constants/serverValues';
 import { RefreshCw } from 'lucide-react';
 import { PageJump } from '../../components/PageJump';
 import { t, formatLocaleDateTime, formatNumber } from '../../i18n';
@@ -154,7 +155,7 @@ function Pools({ actor }: { actor: Person }) {
                             </>
                           )}
                         </td>
-                        <td>{pool.package.name}</td>
+                        <td>{packageTitle(pool.package.name)}</td>
                         <td>
                           {t('{used}/{total} ({percent}%)', {
                             used: formatNumber(pool.usedLicenses),

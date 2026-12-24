@@ -65,7 +65,10 @@ const sentences: [RegExp, MessageId][] = [
   [/account is deactivated/i, msg('Tài khoản đã bị khóa. Hãy liên hệ quản trị viên.')],
   [/current password is incorrect/i, msg('Mật khẩu hiện tại không đúng.')],
   [/new password must be different/i, msg('Mật khẩu mới phải khác mật khẩu hiện tại.')],
-  [/already registered/i, msg('Email này đã được dùng cho một tài khoản khác. Hãy dùng email khác.')],
+  [
+    /already registered/i,
+    msg('Email này đã được dùng cho một tài khoản khác. Hãy dùng email khác.'),
+  ],
   [
     /invalid or expired reset token/i,
     msg('Mã khôi phục không đúng hoặc đã hết hạn. Hãy yêu cầu email mới.'),
@@ -88,10 +91,13 @@ const sentences: [RegExp, MessageId][] = [
     /phone number must be a valid/i,
     msg('Nhập số di động Việt Nam 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09.'),
   ],
-  [/license pool is full/i, msg('Kho đã hết suất sử dụng. Hãy mua thêm gói Business rồi thử lại.')],
+  [
+    /license pool is full/i,
+    msg('Kho đã hết suất sử dụng. Hãy mua thêm gói Trung tâm rồi thử lại.'),
+  ],
   [
     /license pool is not active|license pool has expired/i,
-    msg('Kho suất sử dụng không còn hiệu lực. Hãy kiểm tra gói Business.'),
+    msg('Kho suất sử dụng không còn hiệu lực. Hãy kiểm tra gói Trung tâm.'),
   ],
   [/license key has expired/i, msg('Mã kích hoạt đã hết hạn. Hãy xin trung tâm mã mới.')],
   [
