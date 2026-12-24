@@ -3746,4 +3746,25 @@ export const en = {
   'Đang lưu…': 'Saving…',
   'Xác nhận lưu quyền': 'Confirm and save permissions',
   'Xác nhận tạo liên kết': 'Confirm and create link',
+  'Google, qua mạng': 'Google, online',
+  'Đường dẫn web': 'Web link',
+  'Chuyển khoản': 'Bank transfer',
+  'Mạng Wi-Fi': 'Wi-Fi network',
+  'Văn bản': 'Text',
+  'Căn cước công dân': 'Citizen ID card',
+  'Tính năng Nhìn giúp tôi đang tắt.': 'The "Look for me" feature is off.',
+  'Đã hết lượt mô tả hình ảnh bằng AI trong ngày.':
+    'The daily limit of AI image descriptions was reached.',
+  'Không đọc được chữ nào trong ảnh.': 'No text could be read in the photo.',
+  'Máy chủ đọc chữ đang bận nên chưa kiểm tra lại được các con số.':
+    'The text reading server was busy, so the numbers could not be checked.',
+  'Các con số trong câu trả lời chưa được kiểm tra lại.':
+    'The numbers in the answer were not checked.',
+  'Các con số trong câu trả lời có thể chưa chính xác.':
+    'The numbers in the answer may be inaccurate.',
+  'Câu hỏi liên quan đến an toàn nên AI không trả lời.':
+    'The question was about safety, so the AI did not answer it.',
+  'AI chưa trả lời được yêu cầu này.': 'The AI could not answer this request.',
+  'Danh thiếp': 'Contact card',
+  'Tin nhắn SMS': 'Text message',
 } satisfies Record<string, EnMessage>;
