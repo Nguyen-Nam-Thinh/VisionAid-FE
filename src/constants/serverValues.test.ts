@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { qrContentText } from './serverValues';
+import { activityErrorText, qrContentText } from './serverValues';
 
 it('reads a VietQR bank transfer code as bank and account', () => {
   const vietQr =
@@ -10,4 +10,13 @@ it('reads a VietQR bank transfer code as bank and account', () => {
 it('keeps any other QR content as scanned', () => {
   expect(qrContentText('https://visionaid.net')).toBe('https://visionaid.net');
   expect(qrContentText(null)).toBe('');
+});
+
+it('says activity log reasons in plain words, never as a code', () => {
+  expect(activityErrorText('Vision assist: NumbersUnchecked')).toBe(
+    'Các con số trong câu trả lời chưa được kiểm tra lại.',
+  );
+  expect(activityErrorText('Vision assist: SomethingNew')).toBe(
+    'AI chưa trả lời được yêu cầu này.',
+  );
 });

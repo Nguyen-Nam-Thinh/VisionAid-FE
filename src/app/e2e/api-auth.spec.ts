@@ -3944,7 +3944,7 @@ test('TC-FE53-01..04 · Center Admin fleet: every VIU from one request, Safe/Ale
   // An old position is shown as a badge only.
   const old = page.getByRole('row').filter({ hasText: 'Cô Bình' });
   await expect(old.getByText('Dữ liệu cũ hơn 2 phút')).toBeVisible();
-  await expect(old.getByText('An toàn', { exact: true })).toBeVisible();
+  await expect(old.getByText('Không có cảnh báo', { exact: true })).toBeVisible();
   // One request, organization taken from the token, no per-VIU live calls.
   // (a realtime resync may repeat it, but it is never split per VIU).
   expect(fleetCalls.length).toBeGreaterThan(0);
@@ -3960,7 +3960,7 @@ test('TC-FE53-01..04 · Center Admin fleet: every VIU from one request, Safe/Ale
   await expect(page.getByRole('cell', { name: /^Bác An/ })).toBeVisible();
   await expect(page.getByRole('cell', { name: /^Cô Bình/ })).toHaveCount(0);
   await expect(page.locator('.gps-marker')).toHaveCount(1);
-  await filters.getByRole('button', { name: 'An toàn', exact: true }).click();
+  await filters.getByRole('button', { name: 'Không có cảnh báo', exact: true }).click();
   await expect(page.getByRole('cell', { name: /^Bác An/ })).toHaveCount(0);
   await expect(page.getByRole('cell', { name: /^Cô Bình/ })).toBeVisible();
   await expect(page.getByRole('cell', { name: /^Chú Cường/ })).toBeVisible();
@@ -7176,7 +7176,7 @@ test('UC-74: export the filtered activity history as a CSV download', async ({ p
   expect(lines[0]).not.toMatch(/\bid\b|userId/);
   expect(csv).toContain('"Hóa đơn, ""điện"" tháng 10"');
   expect(csv).toContain(`"'=HYPERLINK(""http://x"")"`);
-  expect(csv).toContain('90.0%');
+  expect(csv).toContain('90,0%');
   expect(csv).not.toContain(viuId);
   expect(sizes).toContain('100');
   await expect(page.getByText('Đã xuất 2 bản ghi.')).toBeVisible();

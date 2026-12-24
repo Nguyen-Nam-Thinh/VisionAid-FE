@@ -3,7 +3,7 @@ import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
 import { BarChart3, CircleCheck, CircleX, Clock, ListChecks, RefreshCw } from 'lucide-react';
 import { PageTabs } from '../../components/PageTabs';
-import { t, msg, labelMap, tText, formatNumber } from '../../i18n';
+import { t, msg, labelMap, tText, formatNumber, formatPercent } from '../../i18n';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -196,7 +196,7 @@ function valueText(key: string, value: string | number | boolean | null) {
   if (key === 'metricDate') return String(value).split('-').reverse().join('/');
   if (key.endsWith('At')) return formatTime(String(value));
   if (key.endsWith('Ms')) return value + ' ms';
-  if (key === 'avgConfidence') return (Number(value) * 100).toFixed(1) + '%';
+  if (key === 'avgConfidence') return formatPercent(Number(value));
   if (key === 'channel') return channelLabels[String(value)] ?? t('Khác');
   if (key === 'notificationType')
     // Every type the BE records (payment, renewal, escalation…), not only the routable ones.

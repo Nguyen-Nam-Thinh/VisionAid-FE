@@ -155,6 +155,9 @@ export const formatLocaleDateTime = (
 ) => toDate(value).toLocaleString(intlLocale(), options);
 export const formatNumber = (value: number, options: Intl.NumberFormatOptions = {}) =>
   new Intl.NumberFormat(intlLocale(), options).format(value);
+/** A 0–1 score as a percentage with one decimal: "64,5%" in Vietnamese, "64.5%" in English. */
+export const formatPercent = (score: number) =>
+  `${formatNumber(score * 100, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 /** Money keeps the API currency code (VND) after the amount, as the UI showed before. */
 export const formatMoney = (amount: number, currency: string, maximumFractionDigits = 2) =>
   `${formatNumber(amount, { maximumFractionDigits })} ${currency}`;
