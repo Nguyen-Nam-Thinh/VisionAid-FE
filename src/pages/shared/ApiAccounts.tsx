@@ -60,7 +60,7 @@ async function ensureFreeLicense(actor: Person) {
   } catch (error) {
     if (error instanceof ServiceError && error.status === 404)
       throw new ServiceError(
-        t('Trung tâm chưa có gói dịch vụ Business nên chưa tạo được người khiếm thị.'),
+        t('Trung tâm chưa có gói dịch vụ nên chưa tạo được người khiếm thị.'),
         422,
       );
     throw error;
@@ -590,7 +590,7 @@ function AccountEditor({
               )
                 throw new Error(
                   t(
-                    '{p0} Kiểm tra dữ liệu và kho suất sử dụng; nếu hết suất, mua thêm gói Business rồi thử lại.',
+                    '{p0} Kiểm tra dữ liệu và kho suất sử dụng; nếu hết suất, mua thêm gói Trung tâm rồi thử lại.',
                     { p0: errorText(error, t('Không thể tạo tài khoản.')) },
                   ),
                   { cause: error },

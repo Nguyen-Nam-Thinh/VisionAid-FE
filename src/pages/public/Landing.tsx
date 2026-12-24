@@ -475,7 +475,7 @@ export function Landing() {
             <h2 id="audience-title">{t('Dành cho gia đình và trung tâm.')}</h2>
             <p>
               {t(
-                'Gia đình sử dụng Personal; trung tâm sử dụng Business. Đăng nhập để xem gói, giá và quyền lợi hiện được cung cấp cho tài khoản của bạn.',
+                'Có gói riêng cho gia đình và cho trung tâm. Đăng nhập để xem gói, giá và quyền lợi hiện được cung cấp cho tài khoản của bạn.',
               )}
             </p>
             <Link className="btn" to="/auth/login">
@@ -484,7 +484,7 @@ export function Landing() {
           </div>
           <div className="lp-audience-list" data-sc-in data-sc-stagger="80">
             <article>
-              <h3>{t('Personal · Gia đình')}</h3>
+              <h3>{t('Gói Gia đình')}</h3>
               <p>
                 {t(
                   'Người chăm sóc quản lý người thân được liên kết, thông tin hỗ trợ và quyền sử dụng dành cho gia đình. Tạo tài khoản người chăm sóc để bắt đầu.',
@@ -492,7 +492,7 @@ export function Landing() {
               </p>
             </article>
             <article>
-              <h3>{t('Business · Trung tâm')}</h3>
+              <h3>{t('Gói Trung tâm')}</h3>
               <p>
                 {t(
                   'Trung tâm quản lý kho suất sử dụng, phân công nhân viên và theo dõi người được chăm sóc trong tổ chức. Nhân viên dùng tài khoản do trung tâm cấp.',

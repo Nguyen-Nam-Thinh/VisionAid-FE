@@ -776,12 +776,12 @@ export const en = {
   'Đồng hành mỗi ngày': 'Support every day',
   'Theo dõi thông tin được chia sẻ, quản lý địa điểm và phối hợp khi có cảnh báo.':
     'Follow shared information, manage places and coordinate when alerts happen.',
-  'Gia đình sử dụng Personal; trung tâm sử dụng Business. Đăng nhập để xem gói, giá và quyền lợi hiện được cung cấp cho tài khoản của bạn.':
-    'Families use Personal; centers use Business. Sign in to see the plans, prices and benefits currently offered to your account.',
-  'Personal · Gia đình': 'Personal · Family',
+  'Có gói riêng cho gia đình và cho trung tâm. Đăng nhập để xem gói, giá và quyền lợi hiện được cung cấp cho tài khoản của bạn.':
+    'There are separate plans for families and centers. Sign in to see the plans, prices and benefits currently offered to your account.',
+  'Gói Gia đình': 'Personal · Family',
   'Người chăm sóc quản lý người thân được liên kết, thông tin hỗ trợ và quyền sử dụng dành cho gia đình. Tạo tài khoản người chăm sóc để bắt đầu.':
     'Caregivers manage linked loved ones, support information and family usage rights. Create a caregiver account to get started.',
-  'Business · Trung tâm': 'Business · Center',
+  'Gói Trung tâm': 'Business · Center',
   'Trung tâm quản lý kho suất sử dụng, phân công nhân viên và theo dõi người được chăm sóc trong tổ chức. Nhân viên dùng tài khoản do trung tâm cấp.':
     'Centers manage the license pool, assign staff and follow care recipients in the organization. Staff use accounts issued by the center.',
   'Người dùng độc lập · Trung tâm đồng hành': 'Standalone · Center-supported',
@@ -819,7 +819,7 @@ export const en = {
     'Email, role and organization stay unchanged: {email} · {p3}',
   'Tổ chức: {p1} · Vai trò: {p3}': 'Organization: {p1} · Role: {p3}',
   'Lưu hồ sơ': 'Save profile',
-  '{p0} Kiểm tra dữ liệu và kho suất sử dụng; nếu hết suất, mua thêm gói Business rồi thử lại.':
+  '{p0} Kiểm tra dữ liệu và kho suất sử dụng; nếu hết suất, mua thêm gói Trung tâm rồi thử lại.':
     '{p0} Check the data and the license pool; if seats are exhausted, buy another Business plan and try again.',
   'Chưa xác nhận được kết quả lưu. Đóng hộp thoại và tải lại hoặc tìm theo email trước khi gửi lại để tránh tạo trùng tài khoản.':
     'The save result was not confirmed. Close the form and reload/search the email before resubmitting to avoid duplicate accounts.',
@@ -875,15 +875,15 @@ export const en = {
     'The server has not found usage plan information for this account.',
   Gói: 'Plan',
   'Trạng thái gói': 'Plan status',
-  'Dùng thử và gói Personal hỗ trợ tối đa {max} người được chăm sóc. Quyền truy cập từng người vẫn theo liên kết.':
+  'Dùng thử và gói Gia đình hỗ trợ tối đa {max} người được chăm sóc. Quyền truy cập từng người vẫn theo liên kết.':
     'Trial and Personal support up to {max} care recipients. Access to each person still follows the link.',
   'Xem kho suất sử dụng của tổ chức': 'View the organization license pool',
   'Chỉ quản trị trung tâm có tổ chức được xem kho suất sử dụng.':
     'Only center administrators with an organization can view the license pool.',
   'Kho suất sử dụng của tổ chức': 'Organization license pool',
   'Tải lại kho suất sử dụng': 'Reload license pool',
-  'Chọn gói Business': 'Choose a Business plan',
-  'Tổ chức chưa có kho suất sử dụng. Chọn gói Business để bắt đầu.':
+  'Chọn gói Trung tâm': 'Choose a Business plan',
+  'Tổ chức chưa có kho suất sử dụng. Chọn gói Trung tâm để bắt đầu.':
     'The organization has no license pool yet. Choose a Business plan to get started.',
   'Tổng số suất': 'Total licenses',
   'Đã sử dụng': 'Used',
@@ -1032,9 +1032,9 @@ export const en = {
   'Thời hạn gói (ngày)': 'Plan duration (days)',
   'Tài khoản này không cần chọn gói cá nhân. Gói dịch vụ do tổ chức quản lý.':
     'This account does not need a personal plan. Licenses are managed by the organization.',
-  'Chọn gói Personal dành cho gia đình và thanh toán qua PayOS.':
+  'Chọn gói dành cho gia đình và thanh toán qua PayOS.':
     'Choose a Personal plan and create a PayOS payment order.',
-  'Chọn gói Business dành cho trung tâm và thanh toán qua PayOS.':
+  'Chọn gói dành cho trung tâm và thanh toán qua PayOS.':
     'Choose a Business plan and create a PayOS payment order.',
   'Thêm gói': 'Add plan',
   'Tải lại danh mục': 'Reload catalog',
@@ -1062,8 +1062,8 @@ export const en = {
     'Code: {code} · Type: {packageType} · cannot be changed',
   'Tạo gói': 'Create plan',
   'Lưu gói': 'Save plan',
-  'Thanh toán gói Business': 'Pay for Business plan',
-  'Thanh toán gói Personal': 'Pay for Personal plan',
+  'Thanh toán gói Trung tâm': 'Pay for Business plan',
+  'Thanh toán gói Gia đình': 'Pay for Personal plan',
   'Gói đã chọn': 'Selected plan',
   'Giá đang xem': 'Displayed price',
   'Máy chủ sẽ kiểm tra lại gói và tạo đơn. Chỉ thanh toán khi bạn tiếp tục sang PayOS và xác nhận chuyển tiền.':
@@ -1081,7 +1081,7 @@ export const en = {
     'The request may have created a transaction on the server. Check the history before creating another.',
   'Luồng thanh toán này dành cho người chăm sóc gia đình hoặc quản trị trung tâm có tổ chức.':
     'This payment flow is for personal Caregivers or center administrators with an organization.',
-  'Chọn gói Personal': 'Choose a Personal plan',
+  'Chọn gói Gia đình': 'Choose a Personal plan',
   'Giao dịch của tôi': 'My transactions',
   'Mã đơn': 'Order code',
   'Số tiền': 'Amount',
@@ -1226,15 +1226,15 @@ export const en = {
     'License assigned. Pool quantities are reloaded from the server.',
   'Nếu báo lỗi hoặc mất kết nối, kiểm tra lại danh sách trước khi gửi lại. Hết suất hoặc hết hạn:':
     'If an error occurs or the connection drops, check the list again before resubmitting. Out of seats or expired:',
-  'xem gói Business': 'see Business plans',
+  'xem gói Trung tâm': 'see Business plans',
   'Thu hồi suất sử dụng': 'Revoke license',
   'Thu hồi suất sử dụng của {fullName}? Người này sẽ mất quyền sử dụng theo gói của tổ chức. Tài khoản và phân công chăm sóc vẫn được giữ.':
     'Revoke the license of {fullName}? They will lose usage rights under the organization license. The account and care assignment are kept.',
   'Đã thu hồi suất sử dụng. Số lượng trong kho được tải lại từ máy chủ.':
     'License revoked. Pool quantities are reloaded from the server.',
-  'Gói Personal của bạn đã hết hạn và quá thời gian gia hạn. Gia hạn qua PayOS hoặc kích hoạt mã do trung tâm cấp để dùng lại chức năng này.':
+  'Gói Gia đình của bạn đã hết hạn và quá thời gian gia hạn. Gia hạn qua PayOS hoặc kích hoạt mã do trung tâm cấp để dùng lại chức năng này.':
     'Your Personal plan has expired and its grace period is over. Renew via PayOS or activate a key issued by a center to use this feature again.',
-  'Gia hạn gói Personal': 'Renew Personal plan',
+  'Gia hạn gói Gia đình': 'Renew Personal plan',
   'Kích hoạt bằng mã': 'Activate with a key',
   'Khi chưa có gói, bạn vẫn nhận và xử lý': 'Without a plan you can still receive and handle',
   'và xem': 'and view',
@@ -1306,7 +1306,7 @@ export const en = {
   'Một lỗi bất ngờ khiến màn hình không hiển thị được. Thao tác đang gửi có thể chưa hoàn tất. Hãy tải lại và kiểm tra trước khi làm lại.':
     'An unexpected error prevented the screen from displaying. An action being sent may not have completed. Reload and check before trying again.',
   'Cần gói dịch vụ để dùng chức năng này': 'A service plan is required for this feature',
-  'Tài khoản của bạn chưa có gói Personal. Đăng ký gói qua PayOS hoặc kích hoạt mã do trung tâm cấp để mở chức năng này.':
+  'Tài khoản của bạn chưa có gói Gia đình. Đăng ký gói qua PayOS hoặc kích hoạt mã do trung tâm cấp để mở chức năng này.':
     'Your account does not have a Personal plan yet. Subscribe via PayOS or activate a key issued by a center to unlock this feature.',
   'Tài khoản này không dùng trên Web': 'This account is not used on the Web',
   'Người khiếm thị sử dụng VisionAid qua ứng dụng di động. Web dành cho người chăm sóc, quản trị trung tâm và quản trị hệ thống.':
@@ -1619,9 +1619,9 @@ export const en = {
     'Invalid license assignment data. Please reload.',
   'Không thể cấp suất sử dụng cho tài khoản đã khóa hoặc xóa.':
     'Cannot assign a license to a locked or deleted account.',
-  'Kho suất sử dụng không còn hiệu lực. Hãy kiểm tra gói Business.':
+  'Kho suất sử dụng không còn hiệu lực. Hãy kiểm tra gói Trung tâm.':
     'The license pool is no longer valid. Check the Business plan.',
-  'Kho đã hết suất sử dụng. Hãy mua thêm gói Business rồi thử lại.':
+  'Kho đã hết suất sử dụng. Hãy mua thêm gói Trung tâm rồi thử lại.':
     'The pool is out of licenses. Buy another Business plan and try again.',
   'Chưa xác nhận được kết quả cấp suất sử dụng. Tải lại danh sách trước khi thử lại.':
     'The license assignment result was not confirmed. Reload the list before retrying.',
@@ -1636,7 +1636,7 @@ export const en = {
   'Chưa xác nhận được kết quả. Kiểm tra trạng thái với quản trị viên trước khi thử lại.':
     'The result was not confirmed. Check the status with an administrator before retrying.',
   'Ghi chú tối đa 500 ký tự.': 'The note can be at most 500 characters.',
-  'Kho đã hết suất hoặc không còn hiệu lực. Kiểm tra gói Business trước khi tạo mã kích hoạt.':
+  'Kho đã hết suất hoặc không còn hiệu lực. Kiểm tra gói Trung tâm trước khi tạo mã kích hoạt.':
     'The pool is out of seats or no longer valid. Check the Business plan before creating a key.',
   'Chưa đọc được mã kích hoạt đã tạo. Không tạo lại; liên hệ quản trị viên để kiểm tra kết quả.':
     'Could not read the created key. Do not create another; contact an administrator to check the result.',
@@ -1887,9 +1887,9 @@ export const en = {
   'Không có dữ liệu trong kỳ.': 'No data in this period.',
   'Kỳ báo cáo: {from} → {to}': 'Report period: {from} → {to}',
   'Loại giao dịch': 'Transaction type',
-  'Mua gói Business': 'Business plan purchase',
-  'Mua gói Personal': 'Personal plan purchase',
-  'Mua thêm suất sử dụng Business': 'Business license top-up',
+  'Mua gói Trung tâm': 'Business plan purchase',
+  'Mua gói Gia đình': 'Personal plan purchase',
+  'Mua thêm suất sử dụng cho trung tâm': 'Business license top-up',
   'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.':
     'The start date must be on or before the end date.',
   'Ngày không hợp lệ.': 'Invalid date.',
@@ -1959,11 +1959,11 @@ export const en = {
   'Mã kích hoạt không hợp lệ, đã được kích hoạt hoặc đã hết hạn.':
     'The key is invalid, already activated or expired.',
   'Mã kích hoạt đã hết hạn.': 'The key has expired.',
-  'Kho suất sử dụng đã hết suất. Mua thêm gói Business.':
+  'Kho suất sử dụng đã hết suất. Mua thêm gói Trung tâm.':
     'The license pool is out of seats. Buy another Business plan.',
-  'Kho suất sử dụng không còn hiệu lực. Kiểm tra gói Business.':
+  'Kho suất sử dụng không còn hiệu lực. Kiểm tra gói Trung tâm.':
     'The license pool is no longer valid. Check the Business plan.',
-  'Tổ chức chưa có kho suất sử dụng. Mua gói Business trước.':
+  'Tổ chức chưa có kho suất sử dụng. Mua gói Trung tâm trước.':
     'The organization has no license pool yet. Buy a Business plan first.',
   'Người này đã được cấp suất sử dụng.': 'This person already has a license.',
   'Đã quá thời gian gia hạn. Vui lòng mua hoặc gia hạn gói.':
@@ -2121,7 +2121,7 @@ export const en = {
     'When on, before the expiry date the server sends the center administrator a PayOS payment link by email and notification. Applies only while the pool is active; nothing is charged automatically.',
   'Gói do trung tâm cấp được gia hạn theo kho suất sử dụng của tổ chức.':
     'Center-issued plans renew with the organization license pool.',
-  'Gói dùng thử không tự gia hạn. Mua gói Personal để bật tự gia hạn.':
+  'Gói dùng thử không tự gia hạn. Mua gói Gia đình để bật tự gia hạn.':
     'Trial plans do not auto-renew. Buy a Personal plan to turn on auto-renew.',
   'Gói không còn hiệu lực nên không đổi được tự gia hạn. Hãy mua gói mới.':
     'This plan is no longer valid, so auto-renew cannot be changed. Please buy a new plan.',
@@ -2378,7 +2378,7 @@ export const en = {
   'Kỳ mới sau khi kho hết hạn': 'New period after expiry',
   'Nâng gói': 'Upgrade',
   'Hạ gói vào cuối kỳ': 'Downgrade at end of period',
-  'Chỉ quản trị viên trung tâm được đổi gói Business.':
+  'Chỉ quản trị viên trung tâm được đổi gói Trung tâm.':
     'Only a center admin with an organization can change the Business package.',
   'Chưa đọc được báo giá đổi gói. Hãy tải lại.':
     'Could not read the package change quote. Please reload.',
@@ -2404,7 +2404,7 @@ export const en = {
     'Cheaper than the current package: schedule the switch for the end of the period, no payment needed.',
   'Cần thu hồi {count} gói dịch vụ đang dùng trước khi đổi sang gói này.':
     'Revoke {count} licenses in use before switching to this package.',
-  'Nâng gói Business': 'Business upgrade',
+  'Nâng gói Trung tâm': 'Business upgrade',
   'Hộp thư thông báo': 'Notification inbox',
   'Tra cứu thông báo': 'Notification lookup',
   'Xem bản đồ': 'View map',
@@ -2787,8 +2787,6 @@ export const en = {
   'ở gần': 'nearby',
   'ở khoảng vừa': 'at a medium distance',
   'ở xa': 'far away',
-  'Gia đình (Personal)': 'Family (Personal)',
-  'Trung tâm (Business)': 'Center (Business)',
   'Đóng điều hướng': 'Close navigation',
   '30 ngày qua': 'Last 30 days',
   'Báo cáo trung tâm': 'Center reports',
@@ -3344,7 +3342,7 @@ export const en = {
   'Kho đã hết suất sử dụng. Hãy thu hồi một suất hoặc mua thêm gói trước khi tạo người mới.':
     'The pool has no free license. Revoke one or buy more before creating a new person.',
   'Không xác thực được email.': 'The email could not be verified.',
-  'Trung tâm chưa có gói dịch vụ Business nên chưa tạo được người khiếm thị.':
+  'Trung tâm chưa có gói dịch vụ nên chưa tạo được người khiếm thị.':
     'The centre has no Business package yet, so a visually impaired user cannot be created.',
   'Đang xác thực email…': 'Verifying your email…',
   'Đến trang đăng nhập': 'Go to sign in',

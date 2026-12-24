@@ -89,8 +89,8 @@ export const errorCodeMessages: Record<string, string> = labelMap({
   ),
   LICENSE_KEY_INVALID: msg('Mã kích hoạt không hợp lệ, đã được kích hoạt hoặc đã hết hạn.'),
   LICENSE_KEY_EXPIRED: msg('Mã kích hoạt đã hết hạn.'),
-  LICENSE_POOL_FULL: msg('Kho suất sử dụng đã hết suất. Mua thêm gói Business.'),
-  LICENSE_POOL_NOT_ACTIVE: msg('Kho suất sử dụng không còn hiệu lực. Kiểm tra gói Business.'),
+  LICENSE_POOL_FULL: msg('Kho suất sử dụng đã hết suất. Mua thêm gói Trung tâm.'),
+  LICENSE_POOL_NOT_ACTIVE: msg('Kho suất sử dụng không còn hiệu lực. Kiểm tra gói Trung tâm.'),
   ORG_STAFF_CANNOT_BUY_PERSONAL: msg(
     'Tài khoản thuộc trung tâm không mua gói cá nhân; gói dịch vụ do trung tâm cấp.',
   ),
@@ -102,7 +102,7 @@ export const errorCodeMessages: Record<string, string> = labelMap({
   ),
   SUBSCRIPTION_NOT_ACTIVE: msg('Gói không còn hiệu lực. Tải lại hoặc mua gói mới.'),
   AUTO_RENEW_REQUIRES_ACTIVE: msg('Chỉ bật tự gia hạn được khi gói trả phí đang hoạt động.'),
-  LICENSE_POOL_NOT_FOUND: msg('Tổ chức chưa có kho suất sử dụng. Mua gói Business trước.'),
+  LICENSE_POOL_NOT_FOUND: msg('Tổ chức chưa có kho suất sử dụng. Mua gói Trung tâm trước.'),
   LICENSE_POOL_ALREADY_SUSPENDED: msg(
     'Kho suất sử dụng đã ở trạng thái tạm ngưng. Tải lại để xem trạng thái mới.',
   ),

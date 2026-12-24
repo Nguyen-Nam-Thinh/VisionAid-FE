@@ -1,3 +1,4 @@
+import { packageTitle } from '../../constants/serverValues';
 import { initialsOf } from '../../components/Avatar';
 import { t, formatNumber, formatMoney, formatLocaleDateTime } from '../../i18n';
 import { useAuditTargetNames } from '../super-admin/auditTargets';
@@ -434,7 +435,7 @@ function PlanPanel({ actor }: { actor: Person }) {
           {plan && (
             <div className="plan-summary">
               <p className="plan-name">
-                <strong>{plan.package.name}</strong>
+                <strong>{packageTitle(plan.package.name)}</strong>
                 <Badge tone={['Active', 'Trial'].includes(plan.status) ? 'green' : 'amber'}>
                   {subscriptionLabels[plan.status]}
                 </Badge>

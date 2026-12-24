@@ -179,7 +179,7 @@ export function LicenseAssignments({ actor }: { actor: Person }) {
             {t(
               'Nếu báo lỗi hoặc mất kết nối, kiểm tra lại danh sách trước khi gửi lại. Hết suất hoặc hết hạn:',
             )}{' '}
-            <Link to="/packages">{t('xem gói Business')}</Link>.
+            <Link to="/packages">{t('xem gói Trung tâm')}</Link>.
           </p>
           {vius.isLoading ? (
             <p role="status">{t('Đang tải danh sách người được chăm sóc…')}</p>

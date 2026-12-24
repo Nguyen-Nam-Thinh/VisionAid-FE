@@ -1,3 +1,4 @@
+import { packageTitle } from '../../constants/serverValues';
 import { CalendarRange, Clock, Receipt, RefreshCw, TrendingUp, Users, Wallet } from 'lucide-react';
 import { t, formatMoney, formatNumber } from '../../i18n';
 import { useState } from 'react';
@@ -211,8 +212,8 @@ function ReportView({ data }: { data: RevenueReport }) {
           head={t('Gói')}
           money={money}
           rows={data.byPackage.map((p) => ({
-            label: p.packageName,
-            // "Business · Business" says nothing; show who the package is for instead.
+            label: packageTitle(p.packageName),
+            // The name alone does not say it for custom plans: show who the package is for instead.
             extra:
               p.packageType === 'Business'
                 ? t('Dành cho trung tâm')

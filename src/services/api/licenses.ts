@@ -120,7 +120,7 @@ export async function getPoolChangeQuote(
   get = apiGet,
 ) {
   if (!isOrganizationBuyer(user))
-    throw new ServiceError(t('Chỉ quản trị viên trung tâm được đổi gói Business.'), 403);
+    throw new ServiceError(t('Chỉ quản trị viên trung tâm được đổi gói Trung tâm.'), 403);
   if (!z.string().uuid().safeParse(packageId).success)
     throw new ServiceError(t('Mã gói không hợp lệ.'), 400);
   const parsed = changeQuote.safeParse(
@@ -138,7 +138,7 @@ export async function schedulePoolChange(
   write = apiWrite,
 ) {
   if (!isOrganizationBuyer(user))
-    throw new ServiceError(t('Chỉ quản trị viên trung tâm được đổi gói Business.'), 403);
+    throw new ServiceError(t('Chỉ quản trị viên trung tâm được đổi gói Trung tâm.'), 403);
   if (![poolId, packageId].every((id) => z.string().uuid().safeParse(id).success))
     throw new ServiceError(t('Kho hoặc gói không hợp lệ. Hãy tải lại.'), 400);
   const parsed = pool.safeParse(
@@ -152,7 +152,7 @@ export async function schedulePoolChange(
 }
 export async function cancelPoolChange(user: Person, poolId: string, write = apiWrite) {
   if (!isOrganizationBuyer(user))
-    throw new ServiceError(t('Chỉ quản trị viên trung tâm được đổi gói Business.'), 403);
+    throw new ServiceError(t('Chỉ quản trị viên trung tâm được đổi gói Trung tâm.'), 403);
   if (!z.string().uuid().safeParse(poolId).success)
     throw new ServiceError(t('Kho suất sử dụng không hợp lệ. Hãy tải lại.'), 400);
   const parsed = pool.safeParse(
@@ -315,7 +315,7 @@ export function autoRenewBlock(sub: MySubscription) {
     return t('Gói do trung tâm cấp được gia hạn theo kho suất sử dụng của tổ chức.');
   if (sub.status === 'Active' || (sub.status === 'Trial' && sub.autoRenew)) return null;
   return sub.status === 'Trial'
-    ? t('Gói dùng thử không tự gia hạn. Mua gói Personal để bật tự gia hạn.')
+    ? t('Gói dùng thử không tự gia hạn. Mua gói Gia đình để bật tự gia hạn.')
     : t('Gói không còn hiệu lực nên không đổi được tự gia hạn. Hãy mua gói mới.');
 }
 
