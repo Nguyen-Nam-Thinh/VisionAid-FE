@@ -21,14 +21,14 @@ export function LicenseGate({ children, licensed }: { children: ReactNode; licen
       description={
         block === 'expired'
           ? t(
-              'Gói Personal của bạn đã hết hạn và quá thời gian gia hạn. Gia hạn qua PayOS hoặc kích hoạt mã do trung tâm cấp để dùng lại chức năng này.',
+              'Gói Gia đình của bạn đã hết hạn và quá thời gian gia hạn. Gia hạn qua PayOS hoặc kích hoạt mã do trung tâm cấp để dùng lại chức năng này.',
             )
           : undefined
       }
       actions={
         <>
           <Link className="btn primary" to="/packages">
-            {block === 'expired' ? t('Gia hạn gói Personal') : t('Chọn gói Personal')}
+            {block === 'expired' ? t('Gia hạn gói Gia đình') : t('Chọn gói Gia đình')}
           </Link>
           <Link className="btn" to="/license">
             {t('Kích hoạt bằng mã')}

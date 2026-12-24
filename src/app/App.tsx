@@ -611,7 +611,7 @@ function Shell() {
                   days: graceDays,
                 },
               )}{' '}
-              <Link to="/packages">{t('Gia hạn gói Personal')}</Link>
+              <Link to="/packages">{t('Gia hạn gói Gia đình')}</Link>
             </p>
           )}
           <Suspense

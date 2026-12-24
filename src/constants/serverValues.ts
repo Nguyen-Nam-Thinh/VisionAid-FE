@@ -1,4 +1,4 @@
-import { labelMap, msg, t } from '../i18n';
+import { getLocale, labelMap, msg, t } from '../i18n';
 
 // Plain-language copy for the English enum values and model labels the backend stores
 // (BE enums, YOLO/COCO object classes). Unknown values fall back to the raw text so nothing is hidden.
@@ -44,6 +44,20 @@ export const decisionLabels: Record<string, string> = labelMap({
   TURN_RIGHT: msg('Rẽ phải'),
   PROCEED: msg('Đi tiếp'),
 });
+
+/**
+ * The two built-in plans are stored with English names ("Personal", "Business"). Vietnamese shows a
+ * Vietnamese name; names an admin typed stay as they are. Use this after the word "gói".
+ */
+export function packageName(name: string) {
+  if (getLocale() !== 'vi') return name;
+  return name === 'Personal' ? t('Gia đình') : name === 'Business' ? t('Trung tâm') : name;
+}
+/** The same name on its own (heading, table cell): "Gói Gia đình". */
+export function packageTitle(name: string) {
+  if (getLocale() !== 'vi') return name;
+  return name === 'Personal' ? t('Gói Gia đình') : name === 'Business' ? t('Gói Trung tâm') : name;
+}
 
 export const engineLabels: Record<string, string> = labelMap({
   Jev: msg('Máy chủ (AI)'),

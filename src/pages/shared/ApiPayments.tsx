@@ -1,3 +1,4 @@
+import { packageName, packageTitle } from '../../constants/serverValues';
 import { t, formatLocaleDateTime } from '../../i18n';
 import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
@@ -78,7 +79,7 @@ function PoolChangeSummary({
             {quote.currentPackage && (
               <div>
                 <dt>{t('Gói hiện tại')}</dt>
-                <dd>{quote.currentPackage.name}</dd>
+                <dd>{packageTitle(quote.currentPackage.name)}</dd>
               </div>
             )}
             <div>
@@ -147,7 +148,7 @@ function PoolChangeSummary({
                   await schedulePoolChange(actor, quote.poolId!, item.id);
                   onScheduled(
                     t('Đã hẹn đổi sang gói {name} vào {time}.', {
-                      name: item.name,
+                      name: packageName(item.name),
                       time: formatLocaleDateTime(quote.effectiveAt),
                     }),
                   );
@@ -202,7 +203,7 @@ export function PackageCheckout({
   return (
     <Dialog
       title={
-        isOrganizationBuyer(actor) ? t('Thanh toán gói Business') : t('Thanh toán gói Personal')
+        isOrganizationBuyer(actor) ? t('Thanh toán gói Trung tâm') : t('Thanh toán gói Gia đình')
       }
       onClose={() => {
         if (!busy.current) onClose();
@@ -213,7 +214,7 @@ export function PackageCheckout({
           <div>
             <dt>{t('Gói đã chọn')}</dt>
             <dd>
-              <strong>{item.name}</strong>
+              <strong>{packageTitle(item.name)}</strong>
             </dd>
           </div>
           <div>
@@ -358,7 +359,7 @@ function PaymentHistory({ actor }: { actor: Person }) {
                 <RefreshCw size={16} aria-hidden="true" /> {t('Tải lại')}
               </button>
               <Link className="btn primary" to="/packages">
-                {isOrganizationBuyer(actor) ? t('Chọn gói Business') : t('Chọn gói Personal')}
+                {isOrganizationBuyer(actor) ? t('Chọn gói Trung tâm') : t('Chọn gói Gia đình')}
               </Link>
             </>
           }

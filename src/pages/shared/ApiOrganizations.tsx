@@ -1,3 +1,4 @@
+import { packageTitle } from '../../constants/serverValues';
 import { Building2, RefreshCw } from 'lucide-react';
 import { PageJump } from '../../components/PageJump';
 import { errorText } from '../../services/http/serverMessages';
@@ -746,7 +747,7 @@ function OrganizationPoolAdmin({ user, org }: { user: Person; org: Organization 
               <dl className="record-details">
                 <div>
                   <dt>{t('Gói')}</dt>
-                  <dd>{pool.data.package.name}</dd>
+                  <dd>{packageTitle(pool.data.package.name)}</dd>
                 </div>
                 <div>
                   <dt>{t('Trạng thái')}</dt>

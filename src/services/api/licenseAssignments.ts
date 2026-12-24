@@ -67,12 +67,12 @@ export function createLicenseAssignmentsApi(get = apiGet, write = apiWrite) {
       const pool = await getOrganizationPool(actor, undefined, get);
       if (pool.status !== 'Active' || (pool.expiresAt && Date.parse(pool.expiresAt) <= Date.now()))
         throw new ServiceError(
-          t('Kho suất sử dụng không còn hiệu lực. Hãy kiểm tra gói Business.'),
+          t('Kho suất sử dụng không còn hiệu lực. Hãy kiểm tra gói Trung tâm.'),
           422,
         );
       if (pool.availableLicenses < 1)
         throw new ServiceError(
-          t('Kho đã hết suất sử dụng. Hãy mua thêm gói Business rồi thử lại.'),
+          t('Kho đã hết suất sử dụng. Hãy mua thêm gói Trung tâm rồi thử lại.'),
           422,
         );
       const result = await write(`/api/licenses/assignments/${viuId}/assign`, {
